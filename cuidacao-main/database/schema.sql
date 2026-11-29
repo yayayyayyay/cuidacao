@@ -1,0 +1,99 @@
+CREATE TABLE IF NOT EXISTS map_locations (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('saude', 'ambiental', 'animal', 'popular')),
+  badge TEXT NOT NULL,
+  color TEXT NOT NULL,
+  latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+  description TEXT NOT NULL,
+  address TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  hours TEXT NOT NULL,
+  category_id TEXT NOT NULL DEFAULT '',
+  category_name TEXT NOT NULL DEFAULT '',
+  domain TEXT NOT NULL DEFAULT 'health',
+  icon_type TEXT NOT NULL DEFAULT 'clinic',
+  has_popular_pharmacy INTEGER NOT NULL DEFAULT 0,
+  opening_hours TEXT NOT NULL DEFAULT '{}',
+  services TEXT NOT NULL DEFAULT '[]',
+  overall_score REAL NOT NULL DEFAULT 0,
+  total_reviews INTEGER NOT NULL DEFAULT 0,
+  avg_wait_time REAL NOT NULL DEFAULT 0,
+  avg_accessibility REAL NOT NULL DEFAULT 0,
+  avg_humanized_care REAL NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_map_locations_category
+  ON map_locations(category);
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 2 AND 120),
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  neighborhood TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'citizen' CHECK (role IN ('citizen', 'admin')),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  csrf_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_expiration ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  bucket_key TEXT PRIMARY KEY,
+  failures INTEGER NOT NULL DEFAULT 0,
+  window_started_at TEXT NOT NULL,
+  locked_until TEXT
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  protocol TEXT NOT NULL UNIQUE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal')),
+  incident_type TEXT NOT NULL CHECK (length(incident_type) BETWEEN 5 AND 160),
+  location TEXT NOT NULL CHECK (length(location) BETWEEN 3 AND 300),
+  description TEXT NOT NULL CHECK (length(description) BETWEEN 10 AND 2000),
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
+);
+CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
+
+CREATE TABLE IF NOT EXISTS report_status_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  report_id INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  previous_status TEXT CHECK (previous_status IS NULL OR previous_status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida')),
+  new_status TEXT NOT NULL CHECK (new_status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida')),
+  changed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  changed_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_report_history_report ON report_status_history(report_id, changed_at);
+
+CREATE TABLE IF NOT EXISTS report_photos (
+  id TEXT PRIMARY KEY,
+  report_id INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  storage_key TEXT NOT NULL UNIQUE,
+  content_type TEXT NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  file_size INTEGER NOT NULL CHECK (file_size BETWEEN 1 AND 5242880),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_report_photos_report ON report_photos(report_id);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  report_id INTEGER REFERENCES reports(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('report_received', 'report_status')),
+  message TEXT NOT NULL CHECK (length(message) BETWEEN 1 AND 500),
+  created_at TEXT NOT NULL,
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);

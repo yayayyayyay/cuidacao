@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light" data-font="default">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#159947" />
@@ -18,7 +18,10 @@
 
   <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <!-- Estilos do Aplicativo -->
   <link rel="stylesheet" href="style.css" />
@@ -77,12 +80,12 @@
           <!-- Formulário de Login -->
           <form id="loginForm" onsubmit="handleLoginSubmit(event)">
             <div class="form-field">
-              <label for="loginIdentifier">E-mail, CPF ou Cartão SUS</label>
+              <label for="loginIdentifier">E-mail</label>
               <input
-                type="text"
+                type="email"
                 id="loginIdentifier"
                 class="form-input"
-                placeholder="Digite seu CPF, e-mail ou CNS"
+                placeholder="voce@exemplo.com"
                 required
               />
             </div>
@@ -106,20 +109,7 @@
               </div>
             </div>
 
-            <div class="login-aux-row">
-              <label class="remember-label">
-                <input type="checkbox" checked />
-                <span>Manter conectado</span>
-              </label>
-              <button type="button" class="text-link-btn" onclick="handleForgotPassword()">Esqueci a senha</button>
-            </div>
-
             <button type="submit" class="btn-main">Acessar Plataforma</button>
-
-            <div class="demo-autofill-bar">
-              <span>Acesso rápido para avaliação:</span>
-              <button type="button" class="text-link-btn" onclick="fillDemoCredentials()">Preencher credenciais de teste</button>
-            </div>
           </form>
 
           <!-- Formulário de Cadastro -->
@@ -130,8 +120,8 @@
             </div>
 
             <div class="form-field">
-              <label for="regDoc">CPF ou Cartão Nacional de Saúde (SUS)</label>
-              <input type="text" id="regDoc" class="form-input" placeholder="000.000.000-00" required />
+              <label for="regEmail">E-mail</label>
+              <input type="email" id="regEmail" class="form-input" placeholder="voce@exemplo.com" autocomplete="email" required />
             </div>
 
             <div class="form-field">
@@ -150,15 +140,19 @@
 
             <div class="form-field">
               <label for="regPassword">Criar Senha</label>
-              <input type="password" id="regPassword" class="form-input" placeholder="Mínimo de 6 caracteres" minlength="6" required />
+              <input type="password" id="regPassword" class="form-input" placeholder="Mínimo de 8 caracteres" minlength="8" maxlength="128" autocomplete="new-password" required />
             </div>
 
             <button type="submit" class="btn-main">Concluir Cadastro e Entrar</button>
           </form>
+
+          <button type="button" class="btn-outline" onclick="openAppScreen('mapa')">
+            Explorar o mapa sem entrar
+          </button>
         </div>
 
         <p class="login-footer-note">
-          Acesso autenticado integrado aos serviços de assistência farmacêutica, zeladoria ambiental e rede de proteção animal.
+        Acesse consultas informativas, o mapa de serviços e o registro de denúncias.
         </p>
       </div>
     </div>
@@ -322,7 +316,7 @@
         <!-- Alternador Rápido: Catálogo RENAME vs Busca por Farmácia Popular -->
         <div class="pill-row" style="margin-bottom:12px;">
           <button type="button" id="subTabMedCatalogo" class="pill-btn active" onclick="switchSaudeSubTab('catalogo')">
-            Catálogo RENAME e Alertas
+            Catálogo informativo
           </button>
           <button type="button" id="subTabFarmaciaPop" class="pill-btn" onclick="switchSaudeSubTab('popular')">
             Buscar Farmácia Popular
@@ -362,7 +356,7 @@
               </button>
             </div>
             <p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); line-height:1.4;">
-              Apresente documento oficial com foto, Cartão Nacional de Saúde (SUS) e receita médica válida. Ative o alerta em qualquer item abaixo para ser avisado quando novos lotes chegarem.
+              Este catálogo é apenas informativo e não consulta estoque. Confirme disponibilidade e requisitos diretamente com a unidade de saúde.
             </p>
           </div>
 
@@ -374,10 +368,10 @@
           <div class="app-card subtle-banner">
             <span class="badge-pill">Programa Farmácia Popular</span>
             <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; margin-bottom:4px;">
-              Consulta de unidades credenciadas
+              Locais cadastrados no mapa
             </h3>
             <p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); line-height:1.4;">
-              Pesquise por CEP (integrado à base ViaCEP), bairro ou município para localizar estabelecimentos credenciados pelo Ministério da Saúde.
+              A lista usa somente locais marcados no mapa do site. Esses dados são demonstrativos e não confirmam credenciamento no Programa Farmácia Popular. Confirme a participação com o Ministério da Saúde ou com o estabelecimento.
             </p>
           </div>
 
@@ -411,7 +405,7 @@
           </div>
 
           <div class="section-heading">
-            <h2>Estabelecimentos Credenciados</h2>
+            <h2>Locais marcados no mapa</h2>
             <span id="fpCountLabel" style="font-size:calc(0.73rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);"></span>
           </div>
 
@@ -477,9 +471,9 @@
               <input
                 type="file"
                 id="denunciaImagemInput"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 class="hidden-file-input"
-                onchange="handleImageFileSelect(this, 'denunciaImgPreviewWrap', 'denunciaImgPreview')"
+                onchange="handleReportPhotoSelect(this)"
               />
               <div id="denunciaImgPreviewWrap" class="img-preview-wrap" style="display:none;">
                 <img id="denunciaImgPreview" src="" alt="Prévia da imagem da denúncia" class="img-preview-thumb" />
@@ -501,6 +495,10 @@
       <section id="screen-comunidade" class="app-screen">
         <div class="screen-header-bar">
           <h2>Mural Comunitário</h2>
+        </div>
+
+        <div class="app-card subtle-banner" role="note">
+          Este mural é demonstrativo e salvo somente neste navegador. As publicações não são enviadas ao servidor nem compartilhadas com outras pessoas.
         </div>
 
         <div class="app-card">
@@ -562,25 +560,60 @@
         <div id="communityFeedList"></div>
       </section>
 
-      <!-- ==================== TELA 5: MAPA DE ONGs ==================== -->
+      <!-- ==================== TELA 5: MAPA DE SAÚDE ÚNICA ==================== -->
       <section id="screen-mapa" class="app-screen">
         <div class="screen-header-bar">
-          <h2>Rede de ONGs e Apoio Social</h2>
+          <h2>Mapa de serviços</h2>
         </div>
 
-        <div class="pill-row">
-          <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todas as ONGs</button>
-          <button type="button" class="pill-btn" data-mapfilter="saude" onclick="filterMapPoints('saude', this)">Saúde Pública</button>
-          <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
-          <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
-          <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
+        <label class="map-search-field" for="mapLocationSearch">
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="mapLocationSearch"
+            type="search"
+            placeholder="Buscar locais, serviços ou endereços"
+            oninput="searchMapLocations(this.value)"
+          />
+        </label>
+
+        <div class="map-filter-chip-row" aria-label="Filtrar por área">
+          <button type="button" class="pill-btn active" data-mapfilter="all" onclick="filterMapPoints('all', this)">Todos</button>
+          <button type="button" class="pill-btn" data-mapfilter="health" onclick="filterMapPoints('health', this)">Saúde</button>
+          <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Saúde animal</button>
+          <button type="button" class="pill-btn" data-mapfilter="environment" onclick="filterMapPoints('environment', this)">Meio ambiente</button>
         </div>
 
-        <!-- Contentor do Leaflet -->
-        <div id="mobile-map"></div>
+        <div class="map-filter-chip-row" aria-label="Filtrar por categoria">
+          <button type="button" class="pill-btn active" data-map-category="all" onclick="setMapCategoryFilter('all')">Todas as categorias</button>
+          <button type="button" class="pill-btn" data-map-category="cat-1" onclick="setMapCategoryFilter('cat-1')">UBS / USAFA</button>
+          <button type="button" class="pill-btn" data-map-category="cat-2" onclick="setMapCategoryFilter('cat-2')">UPA / Hospital</button>
+          <button type="button" class="pill-btn" data-map-category="cat-3" onclick="setMapCategoryFilter('cat-3')">Farmácias</button>
+          <button type="button" class="pill-btn" data-map-category="farmacia_popular" onclick="setMapCategoryFilter('farmacia_popular')">Farmácia Popular</button>
+          <button type="button" class="pill-btn" data-map-category="cat-4" onclick="setMapCategoryFilter('cat-4')">Ecopontos</button>
+          <button type="button" class="pill-btn" data-map-category="cat-5" onclick="setMapCategoryFilter('cat-5')">Parques</button>
+          <button type="button" class="pill-btn" data-map-category="cat-6" onclick="setMapCategoryFilter('cat-6')">Zoonoses</button>
+        </div>
 
-        <!-- Lista de ONGs sincronizada -->
-        <div id="mapLocationsContainer"></div>
+        <div class="map-radius-field">
+          <label for="mapRadiusFilter">Raio da busca</label>
+          <select id="mapRadiusFilter" onchange="setMapRadius(this.value)">
+            <option value="3000">3 km</option>
+            <option value="8000">8 km</option>
+            <option value="15000">15 km</option>
+            <option value="25000" selected>25 km</option>
+          </select>
+        </div>
+
+        <div class="map-controls-row">
+          <button id="mapOpenNowFilter" type="button" class="pill-btn" aria-pressed="false" onclick="toggleMapOpenNowFilter()">Aberto agora</button>
+          <button id="pharmacyLayerToggle" type="button" class="pill-btn active" aria-pressed="true" onclick="togglePharmacyLayer()">Farmácias visíveis</button>
+          <button type="button" class="pill-btn" onclick="centerMapOnMyLocation()">Minha localização</button>
+          <button id="mapStyleToggle" type="button" class="pill-btn" onclick="toggleMapStyle()">Ver mapa de ruas</button>
+        </div>
+
+        <div id="mobile-map" role="application" aria-label="Mapa interativo de serviços do Guarujá"></div>
+        <p id="mapLocationCount" class="map-location-count" aria-live="polite"></p>
+        <div id="mapLocationsContainer" aria-live="polite"></div>
       </section>
 
       <!-- ==================== TELA 6: CONFIGURAÇÕES E ACESSIBILIDADE ==================== -->
@@ -607,6 +640,9 @@
             </svg>
             <span>Encerrar sessão</span>
           </button>
+          <a id="settingsAdminLink" class="btn-outline admin-profile-link" href="/admin.html" hidden>
+            Abrir painel administrativo
+          </a>
         </div>
 
         <!-- Aparência -->
@@ -675,12 +711,12 @@
         <h3 class="settings-section-title" style="margin-top:18px;">Notificações do Usuário</h3>
         <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
           <label class="pref-toggle-row">
-            <span>Alertas de reposição de estoque de medicamentos</span>
-            <input type="checkbox" id="prefMedAlerts" checked onchange="showToast('Preferência atualizada.')" />
+            <span>Alertas de reposição de estoque de medicamentos (indisponível)</span>
+            <input type="checkbox" id="prefMedAlerts" disabled aria-label="Alertas de estoque indisponíveis" />
           </label>
           <label class="pref-toggle-row">
-            <span>Comunicados de mutirões e ações das ONGs</span>
-            <input type="checkbox" checked onchange="showToast('Preferência atualizada.')" />
+            <span>Comunicados de mutirões e ações das ONGs (indisponível)</span>
+            <input type="checkbox" disabled aria-label="Comunicados indisponíveis" />
           </label>
         </div>
       </section>
