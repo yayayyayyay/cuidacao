@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel administrativo — cuidAÇÃO</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17251b; background: #f2f7f3; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1 { color: #0f7033; }
+    .filters, .report { background: white; border: 1px solid #d5e5db; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; }
+    label { display: grid; gap: 4px; }
+    input, select, button { min-height: 40px; padding: 8px; border: 1px solid #9db5a5; border-radius: 6px; font: inherit; }
+    button { cursor: pointer; background: #0f7033; color: white; border-color: #0f7033; }
+    .report-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .report p { line-height: 1.5; }
+    .report-photos { display: grid; gap: 8px; margin: 12px 0; }
+    .report-photos img { display: block; max-width: min(100%, 520px); max-height: 360px; border-radius: 8px; border: 1px solid #d5e5db; object-fit: contain; }
+    #message { min-height: 1.5em; }
+    a { color: #0f7033; }
+    @media (max-width: 600px) { body { padding: 12px; } .filters > * { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">← Voltar ao cuidAÇÃO</a></p>
+    <h1>Painel de denúncias</h1>
+    <p>Área restrita. Neste painel, a equipe administrativa pode consultar denúncias e alterar somente o status.</p>
+    <p id="message" role="status" aria-live="polite">Verificando sessão…</p>
+    <section id="adminContent" hidden>
+      <form class="filters" id="filters">
+        <label>Protocolo ou local
+          <input type="search" id="search" maxlength="100" />
+        </label>
+        <label>Bairro ou localidade
+          <input type="search" id="neighborhood" maxlength="100" />
+        </label>
+        <label>Categoria
+          <select id="category">
+            <option value="">Todas</option>
+            <option value="ambiental">Ambiental</option>
+            <option value="animal">Proteção animal</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="status">
+            <option value="">Todos</option>
+            <option value="recebida">Recebida</option>
+            <option value="em_analise">Em análise</option>
+            <option value="encaminhada">Encaminhada</option>
+            <option value="em_atendimento">Em atendimento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+        </label>
+        <button type="submit">Aplicar filtros</button>
+      </form>
+      <section id="reports" aria-label="Denúncias"></section>
+    </section>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>
