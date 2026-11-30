@@ -83,7 +83,112 @@ function renderStarIcons(count) {
 /* ==========================================================================
 2. AUTENTICAÇÃO E SESSÃO OBRIGATÓRIA DO USUÁRIO
    ========================================================================== */
+const DEFAULT_ACCOUNT_PREFS = {
+  theme: "light",
+  fontIdx: 1,
+  prefMedAlerts: true,
+  prefOngAlerts: true
+};
+
 let currentUser = getJsonStorage("cuidacao_user_session", null);
+
+function getAccountKey(user) {
+  if (!user) return "";
+  return String(user.email || user.documento || "").trim().toLowerCase();
+}
+
+function getAllAccountProfiles() {
+  return getJsonStorage("cuidacao_account_profiles", {});
+}
+
+function saveAccountProfileRecord(user, prefsOverride) {
+  const key = getAccountKey(user);
+  if (!key) return;
+  const profiles = getAllAccountProfiles();
+  const existing = profiles[key] || {};
+  const mergedPrefs = Object.assign(
+    {},
+    DEFAULT_ACCOUNT_PREFS,
+    existing.prefs || {},
+    prefsOverride || {}
+  );
+  profiles[key] = {
+    nome: user.nome,
+    documento: user.documento,
+    bairro: user.bairro,
+    email: user.email,
+    prefs: mergedPrefs
+  };
+  setJsonStorage("cuidacao_account_profiles", profiles);
+  return profiles[key];
+}
+
+function getCurrentAccountPrefs() {
+  const key = getAccountKey(currentUser);
+  if (!key) return Object.assign({}, DEFAULT_ACCOUNT_PREFS);
+  const profiles = getAllAccountProfiles();
+  const rec = profiles[key];
+  return Object.assign({}, DEFAULT_ACCOUNT_PREFS, (rec && rec.prefs) || {});
+}
+
+function updateCurrentAccountPrefs(partialPrefs) {
+  if (!currentUser) return;
+  saveAccountProfileRecord(currentUser, partialPrefs);
+}
+
+function applyAccountPreferencesToUI(prefs) {
+  const p = Object.assign({}, DEFAULT_ACCOUNT_PREFS, prefs || {});
+  applyAppTheme(p.theme);
+  applyFontScaleByIndex(p.fontIdx, false);
+  const medChk = document.getElementById("prefMedAlerts");
+  const ongChk = document.getElementById("prefOngAlerts");
+  if (medChk) medChk.checked = Boolean(p.prefMedAlerts);
+  if (ongChk) ongChk.checked = Boolean(p.prefOngAlerts);
+}
+
+function saveAccountNotificationPrefs() {
+  const medChk = document.getElementById("prefMedAlerts");
+  const ongChk = document.getElementById("prefOngAlerts");
+  updateCurrentAccountPrefs({
+    prefMedAlerts: medChk ? medChk.checked : true,
+    prefOngAlerts: ongChk ? ongChk.checked : true
+  });
+  showToast("Preferências de notificação salvas na sua conta.");
+}
+
+function toggleEditProfileForm(forceState) {
+  const form = document.getElementById("editProfileForm");
+  const btn = document.getElementById("btnToggleEditProfile");
+  if (!form) return;
+  const shouldOpen = typeof forceState === "boolean" ? forceState : form.style.display === "none";
+  form.style.display = shouldOpen ? "block" : "none";
+  if (btn) btn.style.display = shouldOpen ? "none" : "inline-flex";
+  if (shouldOpen && currentUser) {
+    const nEl = document.getElementById("editProfileName");
+    const bEl = document.getElementById("editProfileBairro");
+    if (nEl) nEl.value = currentUser.nome || "";
+    if (bEl) bEl.value = currentUser.bairro || "";
+    if (nEl) nEl.focus();
+  }
+}
+
+function handleProfileSave(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+  const nome = (document.getElementById("editProfileName")?.value || "").trim();
+  const bairro = (document.getElementById("editProfileBairro")?.value || "").trim();
+  if (!nome || !bairro) {
+    showToast("Preencha nome e bairro.");
+    return;
+  }
+  currentUser.nome = nome;
+  currentUser.bairro = bairro;
+  setJsonStorage("cuidacao_user_session", currentUser);
+  saveAccountProfileRecord(currentUser);
+  syncUserInterfaceWithSession();
+  toggleEditProfileForm(false);
+  showToast("Perfil da conta atualizado.");
+}
 
 function switchAuthTab(mode) {
   const loginForm = document.getElementById("loginForm");
@@ -145,13 +250,24 @@ function handleLoginSubmit(e) {
 
   displayName = displayName.replace(/\b\w/g, l => l.toUpperCase());
 
-  currentUser = {
-    nome: displayName,
-    documento: identifier,
-    bairro: "Vicente de Carvalho",
-    email: identifier // Simulando um ID único
-  };
+  const profiles = getAllAccountProfiles();
+  const existingProfile = profiles[identifier.toLowerCase()];
 
+  currentUser = existingProfile
+    ? {
+        nome: existingProfile.nome,
+        documento: existingProfile.documento,
+        bairro: existingProfile.bairro,
+        email: existingProfile.email
+      }
+    : {
+        nome: displayName,
+        documento: identifier,
+        bairro: "Vicente de Carvalho",
+        email: identifier
+      };
+
+  saveAccountProfileRecord(currentUser);
   setJsonStorage("cuidacao_user_session", currentUser);
   completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
 }
@@ -174,6 +290,7 @@ function handleRegisterSubmit(e) {
     email: doc
   };
 
+  saveAccountProfileRecord(currentUser, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
   setJsonStorage("cuidacao_user_session", currentUser);
   completeAuthentication(`Cadastro concluído. Bem-vindo(a), ${currentUser.nome}.`);
 }
@@ -182,16 +299,24 @@ function completeAuthentication(toastMsg) {
   const overlay = document.getElementById("loginScreenOverlay");
   if (overlay) overlay.classList.add("hidden");
   syncUserInterfaceWithSession();
+  applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
+  if (typeof renderCommunityFeed === "function") renderCommunityFeed();
+  openAppScreen("inicio");
   if (toastMsg) showToast(toastMsg);
 }
 
 function handleLogout() {
   currentUser = null;
   setStorage("cuidacao_user_session", "");
+  toggleEditProfileForm(false);
+  applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
+  if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
+  if (typeof renderCommunityFeed === "function") renderCommunityFeed();
   const overlay = document.getElementById("loginScreenOverlay");
   if (overlay) overlay.classList.remove("hidden");
   switchAuthTab("login");
-  showToast("Sessão encerrada com segurança.");
+  showToast("Sessão encerrada. Preferências padrão restauradas.");
 }
 
 function syncUserInterfaceWithSession() {
@@ -233,7 +358,7 @@ function syncUserInterfaceWithSession() {
 function toggleQuickThemeFromLogin() {
   const current = document.documentElement.getAttribute("data-theme") || "light";
   const next = current === "dark" ? "light" : "dark";
-  setAppTheme(next);
+  applyAppTheme(next);
 }
 
 /* ==========================================================================
@@ -1991,43 +2116,49 @@ function applyAppTheme(mode) {
 }
 
 function setAppTheme(mode) {
-  setStorage("cuidacao_theme", mode);
+  updateCurrentAccountPrefs({ theme: mode });
   applyAppTheme(mode);
-  const label = mode === "light" ? "Modo Claro ativado." : mode === "dark" ? "Modo Escuro ativado." : "Tema Automático ativado.";
+  const label = mode === "light" ? "Modo Claro salvo na sua conta." : mode === "dark" ? "Modo Escuro salvo na sua conta." : "Tema Automático salvo na sua conta.";
   showToast(label);
 }
 
 osDarkModeMatcher.addEventListener("change", () => {
-  const saved = getStorage("cuidacao_theme", "light");
-  if (saved === "auto") applyAppTheme("auto");
+  const prefs = getCurrentAccountPrefs();
+  if (prefs.theme === "auto") applyAppTheme("auto");
 });
 
 /* ==========================================================================
 12. ACESSIBILIDADE: ESCALA TIPOGRÁFICA
    ========================================================================== */
-const fontLevels = ["small", "default", "large"];
-const fontNames = ["Compacto", "Padrão", "Ampliado"];
+const fontLevels = ["small", "default", "large", "xlarge", "xxlarge"];
+const fontNames = ["Compacto", "Padrão", "Ampliado", "Grande", "Máximo"];
 
-function applyFontScaleByIndex(indexValue) {
-  const idx = Math.max(0, Math.min(2, parseInt(indexValue, 10)));
+function applyFontScaleByIndex(indexValue, persist = true) {
+  const maxIdx = fontLevels.length - 1;
+  const parsed = parseInt(indexValue, 10);
+  const idx = Math.max(0, Math.min(maxIdx, Number.isNaN(parsed) ? 1 : parsed));
   document.documentElement.setAttribute("data-font", fontLevels[idx]);
 
   const slider = document.getElementById("fontSlider");
   if (slider) slider.value = String(idx);
 
-  [0, 1, 2].forEach(i => {
+  fontLevels.forEach((_, i) => {
     const lbl = document.getElementById("fontLbl-" + i);
     if (lbl) lbl.classList.toggle("active-label", i === idx);
   });
 
-  setStorage("cuidacao_font_idx", String(idx));
+  if (persist) {
+    updateCurrentAccountPrefs({ fontIdx: idx });
+  }
 }
 
 function stepFontSize(delta) {
-  const cur = parseInt(getStorage("cuidacao_font_idx", "1"), 10);
-  const next = Math.max(0, Math.min(2, cur + delta));
-  applyFontScaleByIndex(next);
-  showToast("Escala tipográfica: " + fontNames[next]);
+  const maxIdx = fontLevels.length - 1;
+  const cur = parseInt(getCurrentAccountPrefs().fontIdx, 10);
+  const base = Number.isNaN(cur) ? 1 : cur;
+  const next = Math.max(0, Math.min(maxIdx, base + delta));
+  applyFontScaleByIndex(next, true);
+  showToast("Escala tipográfica salva na conta: " + fontNames[next]);
 }
 
 /* ==========================================================================
@@ -2059,11 +2190,12 @@ function showToast(message) {
 14. INICIALIZAÇÃO
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = getStorage("cuidacao_theme", "light");
-  applyAppTheme(savedTheme);
-
-  const savedFont = getStorage("cuidacao_font_idx", "1");
-  applyFontScaleByIndex(savedFont);
+  if (currentUser) {
+    saveAccountProfileRecord(currentUser);
+    applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  } else {
+    applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
+  }
 
   syncUserInterfaceWithSession();
   updateNotificationBadge();

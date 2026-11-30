@@ -188,14 +188,6 @@
       </button>
 
       <div class="app-header-actions">
-        <!-- Atalho Rápido de Acessibilidade -->
-        <button class="circle-btn green-a11y" onclick="openAppScreen('configuracoes')" title="Acessibilidade e Aparência" aria-label="Acessibilidade">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="5" r="2"/>
-            <path d="M5 9h14M12 9v11M9 20l3-6 3 6"/>
-          </svg>
-        </button>
-
         <!-- Notificações -->
         <button class="circle-btn" onclick="openNotificationsSheet()" title="Notificações" aria-label="Notificações">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -649,16 +641,38 @@
             <div class="user-profile-info">
               <strong id="settingsUserName">Morador Conectado</strong>
               <span id="settingsUserMeta">Cadastro verificado</span>
+              <span class="account-prefs-note">Tema, fonte e alertas salvos nesta conta</span>
             </div>
           </div>
-          <button type="button" class="btn-outline logout-btn" onclick="handleLogout()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-            <span>Encerrar sessão</span>
-          </button>
+
+          <form id="editProfileForm" class="edit-profile-form" style="display:none;" onsubmit="handleProfileSave(event)">
+            <div class="form-field">
+              <label for="editProfileName">Nome de Exibição</label>
+              <input type="text" id="editProfileName" class="form-input" placeholder="Seu nome" required maxlength="60" />
+            </div>
+            <div class="form-field">
+              <label for="editProfileBairro">Bairro</label>
+              <input type="text" id="editProfileBairro" class="form-input" placeholder="Ex.: Vicente de Carvalho" required maxlength="60" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn-main" style="flex:1;">Salvar perfil</button>
+              <button type="button" class="btn-outline" style="width:auto;" onclick="toggleEditProfileForm(false)">Cancelar</button>
+            </div>
+          </form>
+
+          <div class="profile-card-actions">
+            <button type="button" class="btn-outline" id="btnToggleEditProfile" onclick="toggleEditProfileForm()">
+              Editar perfil
+            </button>
+            <button type="button" class="btn-outline logout-btn" onclick="handleLogout()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Encerrar sessão</span>
+            </button>
+          </div>
         </div>
 
         <!-- Aparência -->
@@ -689,7 +703,7 @@
         </div>
 
         <!-- Acessibilidade: Tamanho das Letras -->
-        <h3 class="settings-section-title">Escala Tipográfica</h3>
+        <h3 class="settings-section-title">Acessibilidade · Escala Tipográfica</h3>
         <div style="display:flex; gap:8px; margin-top:8px;">
           <button type="button" class="btn-outline" onclick="stepFontSize(-1)">A- Reduzir</button>
           <button type="button" class="btn-outline" onclick="stepFontSize(1)">A+ Ampliar</button>
@@ -701,7 +715,7 @@
             id="fontSlider"
             class="font-range-input"
             min="0"
-            max="2"
+            max="4"
             step="1"
             value="1"
             oninput="applyFontScaleByIndex(this.value)"
@@ -713,6 +727,8 @@
           <span id="fontLbl-0" onclick="applyFontScaleByIndex(0)" style="cursor:pointer;">Compacto</span>
           <span id="fontLbl-1" class="active-label" onclick="applyFontScaleByIndex(1)" style="cursor:pointer;">Padrão</span>
           <span id="fontLbl-2" onclick="applyFontScaleByIndex(2)" style="cursor:pointer;">Ampliado</span>
+          <span id="fontLbl-3" onclick="applyFontScaleByIndex(3)" style="cursor:pointer;">Grande</span>
+          <span id="fontLbl-4" onclick="applyFontScaleByIndex(4)" style="cursor:pointer;">Máximo</span>
         </div>
 
         <button type="button" class="btn-outline" onclick="applyFontScaleByIndex(1); showToast('Escala tipográfica padrão restaurada.');">
@@ -728,11 +744,11 @@
         <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
           <label class="pref-toggle-row">
             <span>Alertas de reposição de estoque de medicamentos</span>
-            <input type="checkbox" id="prefMedAlerts" checked onchange="showToast('Preferência atualizada.')" />
+            <input type="checkbox" id="prefMedAlerts" checked onchange="saveAccountNotificationPrefs()" />
           </label>
           <label class="pref-toggle-row">
             <span>Comunicados de mutirões e ações das ONGs</span>
-            <input type="checkbox" checked onchange="showToast('Preferência atualizada.')" />
+            <input type="checkbox" id="prefOngAlerts" checked onchange="saveAccountNotificationPrefs()" />
           </label>
         </div>
       </section>

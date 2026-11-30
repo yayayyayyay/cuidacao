@@ -41,10 +41,12 @@ html[data-theme="dark"] {
   --focus-ring: 0 0 0 3px rgba(37, 196, 96, 0.22);
 }
 
-/* Escala de Acessibilidade das Letras */
+/* Escala de Acessibilidade das Letras (5 níveis, até 150% para leitura confortável) */
 html[data-font="small"] { --font-scale: 0.92; }
 html[data-font="default"] { --font-scale: 1.00; }
-html[data-font="large"] { --font-scale: 1.14; }
+html[data-font="large"] { --font-scale: 1.16; }
+html[data-font="xlarge"] { --font-scale: 1.32; }
+html[data-font="xxlarge"] { --font-scale: 1.50; }
 
 * {
   box-sizing: border-box;
@@ -1442,4 +1444,60 @@ html[data-theme="dark"] .theme-card-btn.active {
 
 .btn-back-subview:hover {
   border-color: var(--brand-primary);
+}
+
+
+/* ==========================================================================
+   CONTA PESSOAL E EDIÇÃO DE PERFIL
+   ========================================================================== */
+.account-prefs-note {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: calc(0.68rem * var(--font-scale));
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.profile-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.profile-card-actions .btn-outline {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.edit-profile-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+
+/* Adaptação de layout para escalas Grande e Máximo (acessibilidade) */
+html[data-font="xlarge"] .app-card,
+html[data-font="xxlarge"] .app-card,
+html[data-font="xlarge"] .text-preview-card,
+html[data-font="xxlarge"] .text-preview-card {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+html[data-font="xlarge"] .nav-tab span,
+html[data-font="xxlarge"] .nav-tab span {
+  font-size: 0.68rem;
+}
+
+.slider-labels {
+  gap: 4px;
+}
+
+.slider-labels span {
+  font-size: calc(0.66rem * min(var(--font-scale), 1.18));
+  text-align: center;
 }
