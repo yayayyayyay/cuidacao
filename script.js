@@ -86,6 +86,12 @@ function renderStarIcons(count) {
 const DEFAULT_ACCOUNT_PREFS = {
   theme: "light",
   fontIdx: 1,
+  highContrast: false,
+  boldText: false,
+  readingSpacing: false,
+  largeTargets: false,
+  reduceMotion: false,
+  vlibras: false,
   prefMedAlerts: true,
   prefOngAlerts: true
 };
@@ -140,10 +146,67 @@ function applyAccountPreferencesToUI(prefs) {
   const p = Object.assign({}, DEFAULT_ACCOUNT_PREFS, prefs || {});
   applyAppTheme(p.theme);
   applyFontScaleByIndex(p.fontIdx, false);
-  const medChk = document.getElementById("prefMedAlerts");
-  const ongChk = document.getElementById("prefOngAlerts");
-  if (medChk) medChk.checked = Boolean(p.prefMedAlerts);
-  if (ongChk) ongChk.checked = Boolean(p.prefOngAlerts);
+
+  const root = document.documentElement;
+  root.setAttribute("data-high-contrast", p.highContrast ? "true" : "false");
+  root.setAttribute("data-bold-text", p.boldText ? "true" : "false");
+  root.setAttribute("data-reading-spacing", p.readingSpacing ? "true" : "false");
+  root.setAttribute("data-large-targets", p.largeTargets ? "true" : "false");
+  root.setAttribute("data-reduce-motion", p.reduceMotion ? "true" : "false");
+
+  const bindChk = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = Boolean(val);
+  };
+  bindChk("prefHighContrast", p.highContrast);
+  bindChk("prefBoldText", p.boldText);
+  bindChk("prefReadingSpacing", p.readingSpacing);
+  bindChk("prefLargeTargets", p.largeTargets);
+  bindChk("prefReduceMotion", p.reduceMotion);
+  bindChk("prefVLibras", p.vlibras);
+  bindChk("prefMedAlerts", p.prefMedAlerts);
+  bindChk("prefOngAlerts", p.prefOngAlerts);
+
+  toggleVLibrasWidget(Boolean(p.vlibras));
+}
+
+function saveAccountAccessibilityPrefs() {
+  const readChk = (id) => Boolean(document.getElementById(id)?.checked);
+  const next = {
+    highContrast: readChk("prefHighContrast"),
+    boldText: readChk("prefBoldText"),
+    readingSpacing: readChk("prefReadingSpacing"),
+    largeTargets: readChk("prefLargeTargets"),
+    reduceMotion: readChk("prefReduceMotion"),
+    vlibras: readChk("prefVLibras")
+  };
+  updateCurrentAccountPrefs(next);
+  applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  showToast("Acessibilidade salva na sua conta.");
+}
+
+let vlibrasScriptLoaded = false;
+function toggleVLibrasWidget(enabled) {
+  const root = document.getElementById("vlibrasRoot");
+  if (!root) return;
+  root.style.display = enabled ? "block" : "none";
+  if (enabled && !vlibrasScriptLoaded) {
+    vlibrasScriptLoaded = true;
+    const s = document.createElement("script");
+    s.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    s.async = true;
+    s.onload = () => {
+      try {
+        if (window.VLibras && window.VLibras.Widget) {
+          new window.VLibras.Widget("https://vlibras.gov.br/app");
+        }
+      } catch (err) {}
+    };
+    s.onerror = () => {
+      vlibrasScriptLoaded = false;
+    };
+    document.body.appendChild(s);
+  }
 }
 
 function saveAccountNotificationPrefs() {
@@ -716,18 +779,33 @@ function renderMedicamentosList() {
         </div>
 
         <div class="med-actions-bar">
-          <span class="status-indicator">
-            <span class="status-dot"></span>
+          <span class="status-indicator" aria-label="Status: Disponível na rede">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
             <span>Disponível na rede</span>
           </span>
-          <button
-            type="button"
-            class="pill-btn ${isSubscribed ? 'active' : ''}"
-            onclick="toggleMedArrivalAlert(${med.id})"
-          >
-            ${isSubscribed ? ICONS.check : ICONS.bell}
-            <span>${isSubscribed ? 'Alerta de chegada ativo' : 'Receber aviso de chegada'}</span>
-          </button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button
+              type="button"
+              class="pill-btn tts-btn"
+              onclick="speakMedicamento(${med.id}, this)"
+              aria-label="Ouvir informações de ${med.nome}"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span>Ouvir</span>
+            </button>
+            <button
+              type="button"
+              class="pill-btn ${isSubscribed ? 'active' : ''}"
+              onclick="toggleMedArrivalAlert(${med.id})"
+            >
+              ${isSubscribed ? ICONS.check : ICONS.bell}
+              <span>${isSubscribed ? 'Alerta ativo' : 'Avisar chegada'}</span>
+            </button>
+          </div>
         </div>
       </article>
     `;
@@ -1202,6 +1280,7 @@ function openNewsDetail(id) {
 }
 
 function closeNewsDetailSheet() {
+  if (typeof stopSpeaking === "function") stopSpeaking();
   document.getElementById("newsDetailSheet").classList.remove("open");
 }
 
@@ -1274,6 +1353,20 @@ function renderCommunityFeed() {
           >
             ${isSupported ? ICONS.starFilled : ICONS.starOutline}
             <span>${isSupported ? 'Apoiado' : 'Apoiar'} (${post.curtidas})</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="speakCommunityPost(${post.id}, this)"
+            class="pill-btn tts-btn"
+            style="padding:5px 11px;"
+            aria-label="Ouvir comunicado de ${post.autor}"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <span>Ouvir</span>
           </button>
         </div>
 
@@ -1733,8 +1826,9 @@ function renderDenunciasHistory() {
       ${d.descricao ? `<p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); margin-top:5px; line-height:1.38;">${d.descricao}</p>` : ""}
       ${d.imagem ? `<img src="${d.imagem}" alt="Evidência fotográfica do protocolo ${d.protocolo}" class="attached-media-img" />` : ""}
       <div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between;">
-        <span class="status-indicator">
-          <span class="status-dot"></span>
+        <span class="status-indicator" aria-label="Status do protocolo: ${d.status}">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
           <span>Status: ${d.status}</span>
         </span>
       </div>
@@ -2047,6 +2141,7 @@ function filterMapPoints(type, btnEl) {
 function openAppScreen(screenId) {
   if (typeof closeDenunciaForm === "function") closeDenunciaForm();
   if (typeof closeMuralForm === "function") closeMuralForm();
+  if (typeof stopSpeaking === "function") stopSpeaking();
   if (!currentUser) {
     const overlay = document.getElementById("loginScreenOverlay");
     if (overlay) overlay.classList.remove("hidden");
@@ -2227,3 +2322,124 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
+
+
+/* ==========================================================================
+15. LEITURA EM VOZ ALTA (TTS pt-BR) E DITADO POR VOZ (ACESSIBILIDADE)
+   ========================================================================== */
+let activeTtsButton = null;
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+  if (activeTtsButton) {
+    activeTtsButton.classList.remove("active");
+    const span = activeTtsButton.querySelector("span");
+    const orig = activeTtsButton.getAttribute("data-orig-label");
+    if (span && orig) span.textContent = orig;
+    activeTtsButton = null;
+  }
+}
+
+function speakText(text, btnEl) {
+  if (!("speechSynthesis" in window)) {
+    showToast("Leitura em voz alta não suportada neste navegador.");
+    return;
+  }
+  if (activeTtsButton && activeTtsButton === btnEl) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+
+  const utter = new SpeechSynthesisUtterance(String(text || "").trim());
+  utter.lang = "pt-BR";
+  utter.rate = 0.96;
+
+  if (btnEl) {
+    const span = btnEl.querySelector("span");
+    if (span && !btnEl.getAttribute("data-orig-label")) {
+      btnEl.setAttribute("data-orig-label", span.textContent);
+    }
+    if (span) span.textContent = "Parar";
+    btnEl.classList.add("active");
+    activeTtsButton = btnEl;
+  }
+
+  utter.onend = () => stopSpeaking();
+  utter.onerror = () => stopSpeaking();
+  window.speechSynthesis.speak(utter);
+}
+
+function speakMedicamento(medId, btnEl) {
+  const med = medicamentosData.find(m => m.id === medId);
+  if (!med) return;
+  const msg = `${med.nome}, ${med.dosagem}. Receituário: ${med.receita}. Documentos necessários: ${med.docs}. Disponível em: ${med.locais}.`;
+  speakText(msg, btnEl);
+}
+
+function speakCommunityPost(postId, btnEl) {
+  const post = communityData.find(p => p.id === postId);
+  if (!post) return;
+  const msg = `Comunicado de ${post.autor}, área ${post.tema}. ${post.texto}`;
+  speakText(msg, btnEl);
+}
+
+function speakCurrentNews(btnEl) {
+  const title = document.getElementById("detailNewsTitle")?.textContent || "";
+  const text = document.getElementById("detailNewsText")?.textContent || "";
+  if (!title && !text) return;
+  speakText(`${title}. ${text}`, btnEl);
+}
+
+let activeRecognition = null;
+function startVoiceDictation(targetInputId, btnEl) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    showToast("Ditado direto indisponível aqui. Use o microfone do teclado do celular.");
+    return;
+  }
+  const input = document.getElementById(targetInputId);
+  if (!input) return;
+
+  if (activeRecognition) {
+    try { activeRecognition.stop(); } catch (err) {}
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+    return;
+  }
+
+  const recognition = new SpeechRec();
+  recognition.lang = "pt-BR";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  activeRecognition = recognition;
+
+  if (btnEl) btnEl.classList.add("recording");
+  showToast("Ouvindo... pode falar agora.");
+
+  recognition.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    if (transcript) {
+      const current = input.value.trim();
+      const maxLen = parseInt(input.getAttribute("maxlength") || "400", 10);
+      input.value = (current ? `${current} ${transcript}` : transcript).slice(0, maxLen);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      showToast("Texto transcrito por voz.");
+    }
+  };
+  recognition.onerror = () => {
+    showToast("Não foi possível captar o áudio. Tente novamente ou digite.");
+  };
+  recognition.onend = () => {
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+  };
+  try {
+    recognition.start();
+  } catch (err) {
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+  }
+}

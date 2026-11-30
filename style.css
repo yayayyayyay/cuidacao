@@ -1501,3 +1501,120 @@ html[data-font="xxlarge"] .nav-tab span {
   font-size: calc(0.66rem * min(var(--font-scale), 1.18));
   text-align: center;
 }
+
+
+/* ==========================================================================
+   RECURSOS AVANÇADOS DE ACESSIBILIDADE (SALVOS POR CONTA)
+   ========================================================================== */
+:focus-visible {
+  outline: 2.5px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.status-symbol {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand-primary);
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.voice-dictate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: calc(0.7rem * var(--font-scale));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voice-dictate-btn.recording {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+/* 1. Modo Alto Contraste */
+html[data-high-contrast="true"] {
+  --border-color: #111827;
+  --text-secondary: #111827;
+  --text-muted: #1f2937;
+}
+
+html[data-theme="dark"][data-high-contrast="true"] {
+  --app-bg: #000000;
+  --card-bg: #0b1410;
+  --card-secondary: #111f18;
+  --input-bg: #000000;
+  --border-color: #4ade80;
+  --text-primary: #ffffff;
+  --text-secondary: #f3f4f6;
+  --text-muted: #d1fae5;
+  --brand-primary: #4ade80;
+}
+
+html[data-high-contrast="true"] .app-card,
+html[data-high-contrast="true"] .med-card,
+html[data-high-contrast="true"] .form-input,
+html[data-high-contrast="true"] .btn-outline,
+html[data-high-contrast="true"] .pill-btn {
+  border-width: 2px !important;
+}
+
+/* 2. Texto em Negrito */
+html[data-bold-text="true"] body,
+html[data-bold-text="true"] p,
+html[data-bold-text="true"] span,
+html[data-bold-text="true"] label,
+html[data-bold-text="true"] input,
+html[data-bold-text="true"] select,
+html[data-bold-text="true"] textarea,
+html[data-bold-text="true"] button {
+  font-weight: 700 !important;
+}
+
+/* 3. Espaçamento de Leitura */
+html[data-reading-spacing="true"] body,
+html[data-reading-spacing="true"] p,
+html[data-reading-spacing="true"] .med-row,
+html[data-reading-spacing="true"] .text-preview-card {
+  line-height: 1.75 !important;
+  letter-spacing: 0.03em !important;
+  word-spacing: 0.08em !important;
+}
+
+/* 4. Botões Ampliados (área de toque >= 48px) */
+html[data-large-targets="true"] button,
+html[data-large-targets="true"] .btn-main,
+html[data-large-targets="true"] .btn-outline,
+html[data-large-targets="true"] .pill-btn,
+html[data-large-targets="true"] .form-input,
+html[data-large-targets="true"] .pref-toggle-row {
+  min-height: 48px !important;
+}
+
+html[data-large-targets="true"] .pref-toggle-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+
+/* 5. Reduzir Animações */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

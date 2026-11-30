@@ -483,7 +483,18 @@
               </div>
 
               <div class="form-field">
-                <label for="denunciaDescInput">Descrição Técnica do Relato</label>
+                <div class="field-label-row">
+                  <label for="denunciaDescInput">Descrição Técnica do Relato</label>
+                  <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('denunciaDescInput', this)" aria-label="Ditar descrição por voz">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" y1="19" x2="12" y2="23"/>
+                      <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    <span>Falar</span>
+                  </button>
+                </div>
                 <textarea id="denunciaDescInput" rows="3" class="form-input" placeholder="Relate os detalhes observados para orientar a equipe de vistoria..." required maxlength="300"></textarea>
                 <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
                    <span id="contadorCaracteresDenuncia" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 300</span>
@@ -570,7 +581,18 @@
               </div>
 
               <div class="form-field">
-                <label for="postTexto">Comunicado para a Comunidade</label>
+                <div class="field-label-row">
+                  <label for="postTexto">Comunicado para a Comunidade</label>
+                  <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('postTexto', this)" aria-label="Ditar comunicado por voz">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" y1="19" x2="12" y2="23"/>
+                      <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    <span>Falar</span>
+                  </button>
+                </div>
                 <textarea id="postTexto" rows="3" class="form-input" placeholder="Informe local, data, horário e orientações para participação..." required maxlength="400"></textarea>
                  <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
                    <span id="contadorCaracteresMural" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 400</span>
@@ -736,7 +758,44 @@
         </button>
 
         <div class="text-preview-card">
-          Exemplo de adaptação dinâmica dos textos da interface para leitura confortável e acessível.
+          <p id="a11yPreviewSampleText" style="margin:0 0 8px 0;">Exemplo de adaptação dinâmica dos textos da interface para leitura confortável e acessível.</p>
+          <button type="button" class="pill-btn tts-btn" onclick="speakText('Exemplo de adaptação dinâmica dos textos da interface do CuidAção para leitura confortável e acessível.', this)" aria-label="Ouvir texto de exemplo em voz alta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>Testar leitura em voz alta</span>
+          </button>
+        </div>
+
+        <!-- Recursos Avançados de Acessibilidade -->
+        <h3 class="settings-section-title" style="margin-top:18px;">Recursos de Acessibilidade</h3>
+        <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
+          <label class="pref-toggle-row">
+            <span>Modo Alto Contraste (bordas e textos reforçados)</span>
+            <input type="checkbox" id="prefHighContrast" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
+          <label class="pref-toggle-row">
+            <span>Texto em Negrito (melhor nitidez para leitura)</span>
+            <input type="checkbox" id="prefBoldText" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
+          <label class="pref-toggle-row">
+            <span>Espaçamento de Leitura (linhas e letras mais amplas)</span>
+            <input type="checkbox" id="prefReadingSpacing" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
+          <label class="pref-toggle-row">
+            <span>Botões Ampliados (área de toque facilitada)</span>
+            <input type="checkbox" id="prefLargeTargets" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
+          <label class="pref-toggle-row">
+            <span>Reduzir Animações e Movimentos</span>
+            <input type="checkbox" id="prefReduceMotion" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
+          <label class="pref-toggle-row">
+            <span>Intérprete de Libras (VLibras — versão web)</span>
+            <input type="checkbox" id="prefVLibras" onchange="saveAccountAccessibilityPrefs()" />
+          </label>
         </div>
 
         <!-- Preferências Gerais -->
@@ -826,16 +885,33 @@
         <h3 id="detailNewsTitle" style="font-size:calc(0.96rem * var(--font-scale)); font-weight:700; margin-bottom:4px;"></h3>
         <p id="detailNewsDate" style="font-size:calc(0.70rem * var(--font-scale)); color:var(--text-muted); margin-bottom:10px;"></p>
         <p id="detailNewsText" style="font-size:calc(0.81rem * var(--font-scale)); color:var(--text-secondary); line-height:1.52; margin-bottom:16px;"></p>
-        <button type="button" class="btn-main" onclick="closeNewsDetailSheet(); openAppScreen('saude');">Consultar Catálogo de Medicamentos</button>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn-outline tts-btn" id="btnSpeakNews" onclick="speakCurrentNews(this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <span>Ouvir notícia em voz alta</span>
+          </button>
+          <button type="button" class="btn-main" onclick="closeNewsDetailSheet(); openAppScreen('saude');">Consultar Catálogo de Medicamentos</button>
+        </div>
       </div>
     </div>
 
     <!-- ==================== TOAST IN-APP ==================== -->
-    <div id="appToast" class="inapp-toast">
+    <div id="appToast" class="inapp-toast" role="status" aria-live="polite" aria-atomic="true">
       <span id="appToastMsg">Operação concluída</span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="20 6 9 17 4 12"/>
       </svg>
+    </div>
+  </div>
+
+  <!-- Widget VLibras (ativado sob demanda nas Configurações de Acessibilidade) -->
+  <div id="vlibrasRoot" vw class="enabled" style="display:none;">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
     </div>
   </div>
 
