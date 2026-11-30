@@ -93,7 +93,8 @@ const DEFAULT_ACCOUNT_PREFS = {
   reduceMotion: false,
   vlibras: false,
   prefMedAlerts: true,
-  prefOngAlerts: true
+  prefOngAlerts: true,
+  favoriteMeds: []
 };
 
 let currentUser = getJsonStorage("cuidacao_user_session", null);
@@ -123,6 +124,7 @@ function saveAccountProfileRecord(user, prefsOverride) {
     documento: user.documento,
     bairro: user.bairro,
     email: user.email,
+    password: user.password || existing.password || "",
     prefs: mergedPrefs
   };
   setJsonStorage("cuidacao_account_profiles", profiles);
@@ -316,6 +318,11 @@ function handleLoginSubmit(e) {
   const profiles = getAllAccountProfiles();
   const existingProfile = profiles[identifier.toLowerCase()];
 
+  if (existingProfile && existingProfile.password && existingProfile.password !== password) {
+    showToast("Senha incorreta para esta conta.");
+    return;
+  }
+
   currentUser = existingProfile
     ? {
         nome: existingProfile.nome,
@@ -340,9 +347,17 @@ function handleRegisterSubmit(e) {
   const nome = document.getElementById("regName").value.trim();
   const doc = document.getElementById("regDoc").value.trim();
   const bairro = document.getElementById("regBairro").value;
+  const regPass = (document.getElementById("regPassword")?.value || "").trim();
 
-  if (!nome || !doc) {
-    showToast("Preencha todos os campos obrigatórios.");
+  if (!nome || !doc || regPass.length < 6) {
+    showToast("Preencha todos os campos e use uma senha de pelo menos 6 caracteres.");
+    return;
+  }
+
+  const profiles = getAllAccountProfiles();
+  if (profiles[doc.toLowerCase()] && profiles[doc.toLowerCase()].password) {
+    showToast("Já existe uma conta cadastrada com este documento. Faça login.");
+    switchAuthTab("login");
     return;
   }
 
@@ -350,7 +365,8 @@ function handleRegisterSubmit(e) {
     nome,
     documento: doc,
     bairro,
-    email: doc
+    email: doc,
+    password: regPass
   };
 
   saveAccountProfileRecord(currentUser, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
@@ -365,6 +381,7 @@ function completeAuthentication(toastMsg) {
   applyAccountPreferencesToUI(getCurrentAccountPrefs());
   if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
+  if (typeof renderMedicamentosList === "function") renderMedicamentosList();
   openAppScreen("inicio");
   if (toastMsg) showToast(toastMsg);
 }
@@ -726,12 +743,34 @@ function renderMedicamentosList() {
   const container = document.getElementById("medicamentosListContainer");
   if (!container) return;
 
+  const favMeds = Array.isArray(getCurrentAccountPrefs().favoriteMeds)
+    ? getCurrentAccountPrefs().favoriteMeds
+    : [];
+
   const filtered = medicamentosData.filter(m => {
-    const catMatch = currentMedCat === "todos" || m.categoria === currentMedCat;
+    const catMatch = currentMedCat === "todos"
+      ? true
+      : currentMedCat === "favoritos"
+        ? favMeds.includes(m.id)
+        : m.categoria === currentMedCat;
     const q = currentMedQuery.toLowerCase().trim();
     const queryMatch = !q || m.nome.toLowerCase().includes(q) || m.dosagem.toLowerCase().includes(q);
     return catMatch && queryMatch;
   });
+
+  if (filtered.length === 0 && currentMedCat === "favoritos" && !currentMedQuery.trim()) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:20px 14px;">
+        <p style="font-size:calc(0.83rem * var(--font-scale)); font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
+          Nenhum medicamento salvo nos seus favoritos ainda.
+        </p>
+        <span style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-muted); display:block;">
+          Toque na estrela "Salvar" em qualquer remédio de uso contínuo para encontrá-lo rapidamente aqui.
+        </span>
+      </div>
+    `;
+    return;
+  }
 
   if (filtered.length === 0) {
     const safeQuery = currentMedQuery.replace(/"/g, "&quot;");
@@ -753,6 +792,7 @@ function renderMedicamentosList() {
 
   container.innerHTML = filtered.map(med => {
     const isSubscribed = subscribedMedAlerts.includes(med.id);
+    const isFav = favMeds.includes(med.id);
     return `
       <article class="med-card">
         <div class="med-header">
@@ -785,6 +825,15 @@ function renderMedicamentosList() {
             <span>Disponível na rede</span>
           </span>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button
+              type="button"
+              class="pill-btn ${isFav ? 'active' : ''}"
+              onclick="toggleFavoriteMed(${med.id})"
+              aria-label="${isFav ? 'Remover dos meus remédios' : 'Salvar em meus remédios'}"
+            >
+              ${isFav ? ICONS.starFilled : ICONS.starOutline}
+              <span>${isFav ? 'Salvo' : 'Salvar'}</span>
+            </button>
             <button
               type="button"
               class="pill-btn tts-btn"
@@ -1698,6 +1747,7 @@ const defaultDenunciasHistory = [
     local: "R. Brg. Eduardo Gomes, próx. nº 480 — Paecara",
     descricao: "Acúmulo de resíduos de construção civil obstruindo a drenagem pluvial e o passeio público.",
     imagem: "",
+    coords: [-23.9438, -46.2865],
     status: "Equipe técnica acionada",
     autorEmail: "sistema"
   },
@@ -1709,6 +1759,7 @@ const defaultDenunciasHistory = [
     local: "Praça central — Vila Maia",
     descricao: "Animal de porte médio sem tutor identificado necessitando de acolhimento e triagem veterinária.",
     imagem: "",
+    coords: [-23.9895, -46.2610],
     status: "Em análise técnica",
     autorEmail: "sistema"
   }
@@ -1779,6 +1830,8 @@ function selectDenunciaType(type) {
   populateDenunciaOptions(type);
 }
 
+let lastCapturedDenunciaCoords = null;
+
 function useGpsLocation() {
   const locInput = document.getElementById("denunciaLocalInput");
   if (locInput) {
@@ -1787,6 +1840,7 @@ function useGpsLocation() {
         navigator.geolocation.getCurrentPosition((position) => {
             const lat = position.coords.latitude.toFixed(5);
             const lng = position.coords.longitude.toFixed(5);
+            lastCapturedDenunciaCoords = [parseFloat(lat), parseFloat(lng)];
             locInput.value = `Lat: ${lat}, Lng: ${lng} (GPS)`;
             showToast("Localização capturada com sucesso.");
         }, (error) => {
@@ -1799,13 +1853,47 @@ function useGpsLocation() {
   }
 }
 
+let currentDenunciaFilter = "todos";
+
+function filterDenunciasHistory(cat, btnEl) {
+  currentDenunciaFilter = cat;
+  document.querySelectorAll("[data-denfilter]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderDenunciasHistory();
+}
+
+function copyProtocolo(protocolo) {
+  const text = `#${protocolo}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(`Protocolo ${text} copiado!`))
+      .catch(() => showToast(`Protocolo: ${text}`));
+  } else {
+    showToast(`Protocolo: ${text}`);
+  }
+}
+
 function renderDenunciasHistory() {
   const container = document.getElementById("denunciasHistoryList");
   if (!container) return;
 
   const userEmail = currentUser ? currentUser.email : "";
+  const list = currentDenunciaFilter === "todos"
+    ? denunciasHistory
+    : denunciasHistory.filter(d => d.categoria === currentDenunciaFilter);
 
-  container.innerHTML = denunciasHistory.map(d => `
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 14px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+          Nenhum protocolo encontrado para esta categoria.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = list.map(d => `
     <div class="app-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
         <span class="badge-pill" style="margin:0;">Protocolo #${d.protocolo}</span>
@@ -1831,6 +1919,9 @@ function renderDenunciasHistory() {
           <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
           <span>Status: ${d.status}</span>
         </span>
+        <button type="button" class="pill-btn" style="padding:4px 10px; font-size:calc(0.68rem * var(--font-scale));" onclick="copyProtocolo('${d.protocolo}')">
+          <span>Copiar nº</span>
+        </button>
       </div>
     </div>
   `).join("");
@@ -1894,17 +1985,24 @@ function handleDenunciaSubmit(e) {
   const protocoloNum = Math.floor(100000 + Math.random() * 900000);
   const protocolo = `DEN-${protocoloNum}`;
 
+  let parsedCoords = lastCapturedDenunciaCoords;
+  if (!parsedCoords) {
+    const m = local.match(/Lat:\s*(-?\d+\.\d+),\s*Lng:\s*(-?\d+\.\d+)/i);
+    if (m) parsedCoords = [parseFloat(m[1]), parseFloat(m[2])];
+  }
   denunciasHistory.unshift({
     id: Date.now(),
     protocolo,
     categoria: cat,
     tipo,
     local,
+    coords: parsedCoords || null,
     descricao,
     imagem,
     status: "Protocolo Registrado",
     autorEmail: currentUser.email
   });
+  lastCapturedDenunciaCoords = null;
 
   setJsonStorage("cuidacao_denuncias", denunciasHistory);
   renderDenunciasHistory();
@@ -2077,9 +2175,37 @@ function renderMapPoints(filterType) {
 
   if (leafletMarkersGroup) leafletMarkersGroup.clearLayers();
 
-  const filtered = filterType === "todos"
-    ? ongsLocations.filter(loc => loc.type !== "popular")
-    : ongsLocations.filter(loc => loc.type === filterType);
+  const denunciaPoints = denunciasHistory
+    .filter(d => Array.isArray(d.coords) && d.coords.length === 2)
+    .map(d => ({
+      id: `den-${d.id}`,
+      name: d.tipo,
+      type: "ocorrencias",
+      badge: `Ocorrência • #${d.protocolo} (${d.categoria})`,
+      color: "#f59e0b",
+      coords: d.coords,
+      atuacao: d.descricao || "Ocorrência registrada pela comunidade.",
+      address: d.local,
+      contact: `Status: ${d.status}`,
+      hours: "Registro comunitário via GPS"
+    }));
+
+  const filtered = filterType === "ocorrencias"
+    ? denunciaPoints
+    : filterType === "todos"
+      ? [...ongsLocations.filter(loc => loc.type !== "popular"), ...denunciaPoints]
+      : ongsLocations.filter(loc => loc.type === filterType);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 14px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+          Nenhum ponto com localização disponível nesta categoria.
+        </p>
+      </div>
+    `;
+    return;
+  }
 
   filtered.forEach(loc => {
     if (leafletMarkersGroup && typeof L !== "undefined") {
@@ -2095,6 +2221,7 @@ function renderMapPoints(filterType) {
         .addTo(leafletMarkersGroup);
     }
 
+    const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.coords[0]},${loc.coords[1]}`;
     const card = document.createElement("div");
     card.className = "app-card";
     card.style.cursor = "pointer";
@@ -2117,6 +2244,11 @@ function renderMapPoints(filterType) {
           ${ICONS.clock}
           <span>${loc.hours}</span>
         </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <a href="${routeUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-align:center; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="event.stopPropagation();">
+          <span>Traçar rota no Google Maps</span>
+        </a>
       </div>
     `;
     card.onclick = () => {
@@ -2442,4 +2574,25 @@ function startVoiceDictation(targetInputId, btnEl) {
     activeRecognition = null;
     if (btnEl) btnEl.classList.remove("recording");
   }
+}
+
+
+function toggleFavoriteMed(medId) {
+  if (!currentUser) {
+    showToast("Faça login para salvar seus medicamentos.");
+    return;
+  }
+  const prefs = getCurrentAccountPrefs();
+  const favs = Array.isArray(prefs.favoriteMeds) ? [...prefs.favoriteMeds] : [];
+  const idx = favs.indexOf(medId);
+  if (idx >= 0) {
+    favs.splice(idx, 1);
+    updateCurrentAccountPrefs({ favoriteMeds: favs });
+    showToast("Removido de Meus Remédios.");
+  } else {
+    favs.push(medId);
+    updateCurrentAccountPrefs({ favoriteMeds: favs });
+    showToast("Salvo em Meus Remédios na sua conta.");
+  }
+  renderMedicamentosList();
 }

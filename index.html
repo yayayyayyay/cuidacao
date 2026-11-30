@@ -352,6 +352,7 @@
           <div class="pill-row">
             <button type="button" class="pill-btn active" data-medfilter="todos" onclick="filterMedByCategory('todos', this)">Todos</button>
             <button type="button" class="pill-btn" data-medfilter="pressao" onclick="filterMedByCategory('pressao', this)">Hipertensão</button>
+            <button type="button" class="pill-btn" data-medfilter="favoritos" onclick="filterMedByCategory('favoritos', this)">★ Meus Remédios</button>
             <button type="button" class="pill-btn" data-medfilter="diabetes" onclick="filterMedByCategory('diabetes', this)">Diabetes</button>
             <button type="button" class="pill-btn" data-medfilter="antibiotico" onclick="filterMedByCategory('antibiotico', this)">Antibióticos</button>
             <button type="button" class="pill-btn" data-medfilter="dor" onclick="filterMedByCategory('dor', this)">Dor e Febre</button>
@@ -442,6 +443,12 @@
 
           <div class="section-heading">
             <h2>Protocolos Registrados</h2>
+          </div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button type="button" class="pill-btn active" data-denfilter="todos" onclick="filterDenunciasHistory('todos', this)">Todos</button>
+            <button type="button" class="pill-btn" data-denfilter="Ambiental" onclick="filterDenunciasHistory('Ambiental', this)">Ambiental</button>
+            <button type="button" class="pill-btn" data-denfilter="Proteção Animal" onclick="filterDenunciasHistory('Proteção Animal', this)">Proteção Animal</button>
+            <button type="button" class="pill-btn" data-denfilter="Outros" onclick="filterDenunciasHistory('Outros', this)">Outros</button>
           </div>
           <div id="denunciasHistoryList"></div>
         </div>
@@ -640,6 +647,7 @@
           <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
           <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
           <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
+          <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Ocorrências</button>
         </div>
 
         <!-- Contentor do Leaflet -->
