@@ -434,145 +434,184 @@
 
       <!-- ==================== TELA 3: DENÚNCIAS ==================== -->
       <section id="screen-denuncias" class="app-screen">
-        <div class="screen-header-bar">
-          <h2>Central de Fiscalização e Denúncias</h2>
+        <div id="denunciasListView">
+          <div class="screen-header-bar">
+            <h2>Central de Fiscalização e Denúncias</h2>
+          </div>
+
+          <button type="button" id="btnOpenDenunciaForm" class="btn-main cta-action-btn" onclick="openDenunciaForm()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span>Fazer Denúncia</span>
+          </button>
+
+          <div class="section-heading">
+            <h2>Protocolos Registrados</h2>
+          </div>
+          <div id="denunciasHistoryList"></div>
         </div>
 
-        <div class="pill-row">
-          <button type="button" id="pillDenAmbiental" class="pill-btn active" onclick="selectDenunciaType('ambiental')">
-            Ocorrência Ambiental
-          </button>
-          <button type="button" id="pillDenAnimal" class="pill-btn" onclick="selectDenunciaType('animal')">
-            Proteção e Bem-Estar Animal
-          </button>
-        </div>
+        <div id="denunciaFormView" class="subview-panel" style="display:none;">
+          <div class="subview-header">
+            <button type="button" class="btn-back-subview" onclick="closeDenunciaForm()" aria-label="Voltar para protocolos registrados">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Voltar</span>
+            </button>
+            <h2>Nova Denúncia</h2>
+          </div>
 
-        <div class="app-card">
-          <form onsubmit="handleDenunciaSubmit(event)">
-            <input type="hidden" id="denunciaCatInput" value="Ambiental" />
+          <div class="app-card">
+            <form id="denunciaForm" onsubmit="handleDenunciaSubmit(event)">
+              <div class="form-field">
+                <label for="denunciaSelectTipo">Natureza da Ocorrência</label>
+                <select id="denunciaSelectTipo" class="form-input" required onchange="handleDenunciaTipoChange()"></select>
+              </div>
 
-            <div class="form-field">
-              <label for="denunciaSelectTipo">Natureza da Ocorrência</label>
-              <select id="denunciaSelectTipo" class="form-input" required></select>
-            </div>
+              <div class="form-field" id="denunciaOutroWrap" style="display:none;">
+                <label for="denunciaOutroInput">Especifique a Ocorrência</label>
+                <input type="text" id="denunciaOutroInput" class="form-input" placeholder="Descreva qual é a natureza da ocorrência..." maxlength="100" />
+              </div>
 
-            <div class="form-field">
-              <label for="denunciaLocalInput">Endereço ou Ponto de Referência</label>
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Ex.: Av. Dom Pedro I, próximo ao nº 900" required />
-                <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+              <div class="form-field">
+                <label for="denunciaLocalInput">Endereço ou Ponto de Referência</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Ex.: Av. Dom Pedro I, próximo ao nº 900" required />
+                  <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                    </svg>
+                    <span>GPS</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="denunciaDescInput">Descrição Técnica do Relato</label>
+                <textarea id="denunciaDescInput" rows="3" class="form-input" placeholder="Relate os detalhes observados para orientar a equipe de vistoria..." required maxlength="300"></textarea>
+                <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+                   <span id="contadorCaracteresDenuncia" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 300</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="denunciaImagemInput">Evidência Fotográfica (Opcional)</label>
+                <label for="denunciaImagemInput" class="upload-file-label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
                   </svg>
-                  <span>GPS</span>
-                </button>
+                  <span>Selecionar imagem do dispositivo</span>
+                </label>
+                <input
+                  type="file"
+                  id="denunciaImagemInput"
+                  accept="image/*"
+                  class="hidden-file-input"
+                  onchange="handleImageFileSelect(this, 'denunciaImgPreviewWrap', 'denunciaImgPreview')"
+                />
+                <div id="denunciaImgPreviewWrap" class="img-preview-wrap" style="display:none;">
+                  <img id="denunciaImgPreview" src="" alt="Prévia da imagem da denúncia" class="img-preview-thumb" />
+                  <button type="button" class="remove-img-btn" onclick="clearSelectedImage('denunciaImagemInput', 'denunciaImgPreviewWrap', 'denunciaImgPreview')">Remover imagem</button>
+                </div>
               </div>
-            </div>
 
-            <div class="form-field">
-              <label for="denunciaDescInput">Descrição Técnica do Relato</label>
-              <textarea id="denunciaDescInput" rows="3" class="form-input" placeholder="Relate os detalhes observados para orientar a equipe de vistoria..." required maxlength="300"></textarea>
-              <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
-                 <span id="contadorCaracteresDenuncia" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 300</span>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="denunciaImagemInput">Evidência Fotográfica (Opcional)</label>
-              <label for="denunciaImagemInput" class="upload-file-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                  <circle cx="8.5" cy="8.5" r="1.5"/>
-                  <polyline points="21 15 16 10 5 21"/>
-                </svg>
-                <span>Selecionar imagem do dispositivo</span>
-              </label>
-              <input
-                type="file"
-                id="denunciaImagemInput"
-                accept="image/*"
-                class="hidden-file-input"
-                onchange="handleImageFileSelect(this, 'denunciaImgPreviewWrap', 'denunciaImgPreview')"
-              />
-              <div id="denunciaImgPreviewWrap" class="img-preview-wrap" style="display:none;">
-                <img id="denunciaImgPreview" src="" alt="Prévia da imagem da denúncia" class="img-preview-thumb" />
-                <button type="button" class="remove-img-btn" onclick="clearSelectedImage('denunciaImagemInput', 'denunciaImgPreviewWrap', 'denunciaImgPreview')">Remover imagem</button>
-              </div>
-            </div>
-
-            <button type="submit" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
-          </form>
+              <button type="submit" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
+            </form>
+          </div>
         </div>
-
-        <div class="section-heading">
-          <h2>Protocolos Registrados</h2>
-        </div>
-        <div id="denunciasHistoryList"></div>
       </section>
 
       <!-- ==================== TELA 4: COMUNIDADE ==================== -->
       <section id="screen-comunidade" class="app-screen">
-        <div class="screen-header-bar">
-          <h2>Mural Comunitário</h2>
+        <div id="comunidadeListView">
+          <div class="screen-header-bar">
+            <h2>Mural Comunitário</h2>
+          </div>
+
+          <button type="button" id="btnOpenMuralForm" class="btn-main cta-action-btn" onclick="openMuralForm()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>Publicar no Mural</span>
+          </button>
+
+          <div class="section-heading">
+            <h2>Iniciativas em Destaque</h2>
+            <span style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Ordenado por relevância</span>
+          </div>
+          <div id="communityFeedList"></div>
         </div>
 
-        <div class="app-card">
-          <form onsubmit="handlePostSubmit(event)">
-            <div class="form-field">
-              <label for="postAutor">Responsável ou Coletivo</label>
-              <input type="text" id="postAutor" class="form-input" placeholder="Ex.: Associação de Moradores Vila Maia" required disabled/>
-            </div>
+        <div id="muralFormView" class="subview-panel" style="display:none;">
+          <div class="subview-header">
+            <button type="button" class="btn-back-subview" onclick="closeMuralForm()" aria-label="Voltar para o mural comunitário">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Voltar</span>
+            </button>
+            <h2>Publicar no Mural</h2>
+          </div>
 
-            <div class="form-field">
-              <label for="postTema">Área Temática</label>
-              <select id="postTema" class="form-input">
-                <option value="Ação Comunitária">Ação Comunitária</option>
-                <option value="Preservação Ambiental">Preservação Ambiental</option>
-                <option value="Proteção Animal">Proteção Animal</option>
-                <option value="Saúde Pública">Saúde Pública</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="postTexto">Comunicado para a Comunidade</label>
-              <textarea id="postTexto" rows="2" class="form-input" placeholder="Informe local, data, horário e orientações para participação..." required maxlength="400"></textarea>
-               <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
-                 <span id="contadorCaracteresMural" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 400</span>
+          <div class="app-card">
+            <form id="muralForm" onsubmit="handlePostSubmit(event)">
+              <div class="form-field">
+                <label for="postAutor">Responsável ou Coletivo</label>
+                <input type="text" id="postAutor" class="form-input" placeholder="Ex.: Associação de Moradores Vila Maia" required disabled/>
               </div>
-            </div>
 
-            <div class="form-field">
-              <label for="postImagemInput">Imagem da Ação (Opcional)</label>
-              <label for="postImagemInput" class="upload-file-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                  <circle cx="8.5" cy="8.5" r="1.5"/>
-                  <polyline points="21 15 16 10 5 21"/>
-                </svg>
-                <span>Anexar fotografia da galeria</span>
-              </label>
-              <input
-                type="file"
-                id="postImagemInput"
-                accept="image/*"
-                class="hidden-file-input"
-                onchange="handleImageFileSelect(this, 'postImgPreviewWrap', 'postImgPreview')"
-              />
-              <div id="postImgPreviewWrap" class="img-preview-wrap" style="display:none;">
-                <img id="postImgPreview" src="" alt="Prévia da imagem da publicação" class="img-preview-thumb" />
-                <button type="button" class="remove-img-btn" onclick="clearSelectedImage('postImagemInput', 'postImgPreviewWrap', 'postImgPreview')">Remover imagem</button>
+              <div class="form-field">
+                <label for="postTema">Área Temática</label>
+                <select id="postTema" class="form-input">
+                  <option value="Ação Comunitária">Ação Comunitária</option>
+                  <option value="Preservação Ambiental">Preservação Ambiental</option>
+                  <option value="Proteção Animal">Proteção Animal</option>
+                  <option value="Saúde Pública">Saúde Pública</option>
+                </select>
               </div>
-            </div>
 
-            <button type="submit" class="btn-main">Publicar no Mural</button>
-          </form>
-        </div>
+              <div class="form-field">
+                <label for="postTexto">Comunicado para a Comunidade</label>
+                <textarea id="postTexto" rows="3" class="form-input" placeholder="Informe local, data, horário e orientações para participação..." required maxlength="400"></textarea>
+                 <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+                   <span id="contadorCaracteresMural" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 400</span>
+                </div>
+              </div>
 
-        <div class="section-heading">
-          <h2>Iniciativas em Destaque</h2>
-          <span style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Ordenado por relevância</span>
+              <div class="form-field">
+                <label for="postImagemInput">Imagem da Ação (Opcional)</label>
+                <label for="postImagemInput" class="upload-file-label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span>Anexar fotografia da galeria</span>
+                </label>
+                <input
+                  type="file"
+                  id="postImagemInput"
+                  accept="image/*"
+                  class="hidden-file-input"
+                  onchange="handleImageFileSelect(this, 'postImgPreviewWrap', 'postImgPreview')"
+                />
+                <div id="postImgPreviewWrap" class="img-preview-wrap" style="display:none;">
+                  <img id="postImgPreview" src="" alt="Prévia da imagem da publicação" class="img-preview-thumb" />
+                  <button type="button" class="remove-img-btn" onclick="clearSelectedImage('postImagemInput', 'postImgPreviewWrap', 'postImgPreview')">Remover imagem</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-main">Publicar no Mural</button>
+            </form>
+          </div>
         </div>
-        <div id="communityFeedList"></div>
       </section>
 
       <!-- ==================== TELA 5: MAPA DE ONGs ==================== -->

@@ -1429,7 +1429,28 @@ function handlePostSubmit(e) {
   }
   clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
   updateMuralCounter(); // Reset do contador
+  closeMuralForm();
   showToast("Comunicado publicado no mural comunitário.");
+}
+
+function openMuralForm() {
+  const listView = document.getElementById("comunidadeListView");
+  const formView = document.getElementById("muralFormView");
+  if (listView) listView.style.display = "none";
+  if (formView) formView.style.display = "block";
+  if (currentUser) {
+    const autorEl = document.getElementById("postAutor");
+    if (autorEl) autorEl.value = currentUser.nome;
+  }
+  const scrollArea = document.querySelector(".app-main");
+  if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+function closeMuralForm() {
+  const listView = document.getElementById("comunidadeListView");
+  const formView = document.getElementById("muralFormView");
+  if (formView) formView.style.display = "none";
+  if (listView) listView.style.display = "block";
 }
 
 /* ==========================================================================
@@ -1477,24 +1498,67 @@ const defaultDenunciasHistory = [
 
 let denunciasHistory = getJsonStorage("cuidacao_denuncias", defaultDenunciasHistory);
 
+function populateDenunciaOptions(preferredGroup) {
+  const select = document.getElementById("denunciaSelectTipo");
+  if (!select) return;
+
+  const ambOpts = denunciaTypes.ambiental
+    .map(opt => `<option value="${opt}" data-cat="Ambiental">${opt}</option>`)
+    .join("");
+  const aniOpts = denunciaTypes.animal
+    .map(opt => `<option value="${opt}" data-cat="Proteção Animal">${opt}</option>`)
+    .join("");
+
+  select.innerHTML = `
+    <optgroup label="Ocorrência Ambiental">${ambOpts}</optgroup>
+    <optgroup label="Proteção e Bem-Estar Animal">${aniOpts}</optgroup>
+    <optgroup label="Outra Ocorrência"><option value="Outros" data-cat="Outros">Outros</option></optgroup>
+  `;
+
+  if (preferredGroup === "animal" && denunciaTypes.animal.length > 0) {
+    select.value = denunciaTypes.animal[0];
+  } else if (denunciaTypes.ambiental.length > 0) {
+    select.value = denunciaTypes.ambiental[0];
+  }
+  handleDenunciaTipoChange();
+}
+
+function handleDenunciaTipoChange() {
+  const select = document.getElementById("denunciaSelectTipo");
+  const outroWrap = document.getElementById("denunciaOutroWrap");
+  const outroInput = document.getElementById("denunciaOutroInput");
+  if (!select || !outroWrap || !outroInput) return;
+
+  const isOutros = select.value === "Outros";
+  outroWrap.style.display = isOutros ? "flex" : "none";
+  outroInput.required = isOutros;
+  if (isOutros) {
+    outroInput.focus();
+  } else {
+    outroInput.value = "";
+  }
+}
+
+function openDenunciaForm(preferredGroup) {
+  const listView = document.getElementById("denunciasListView");
+  const formView = document.getElementById("denunciaFormView");
+  populateDenunciaOptions(preferredGroup);
+  if (listView) listView.style.display = "none";
+  if (formView) formView.style.display = "block";
+  const scrollArea = document.querySelector(".app-main");
+  if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+function closeDenunciaForm() {
+  const listView = document.getElementById("denunciasListView");
+  const formView = document.getElementById("denunciaFormView");
+  if (formView) formView.style.display = "none";
+  if (listView) listView.style.display = "block";
+}
+
 function selectDenunciaType(type) {
   openAppScreen("denuncias");
-  const catInput = document.getElementById("denunciaCatInput");
-  const select = document.getElementById("denunciaSelectTipo");
-  const pillAmb = document.getElementById("pillDenAmbiental");
-  const pillAni = document.getElementById("pillDenAnimal");
-
-  if (type === "animal") {
-    catInput.value = "Proteção Animal";
-    pillAni.classList.add("active");
-    pillAmb.classList.remove("active");
-    select.innerHTML = denunciaTypes.animal.map(opt => `<option value="${opt}">${opt}</option>`).join("");
-  } else {
-    catInput.value = "Ambiental";
-    pillAmb.classList.add("active");
-    pillAni.classList.remove("active");
-    select.innerHTML = denunciaTypes.ambiental.map(opt => `<option value="${opt}">${opt}</option>`).join("");
-  }
+  populateDenunciaOptions(type);
 }
 
 function useGpsLocation() {
@@ -1577,8 +1641,25 @@ function handleDenunciaSubmit(e) {
       showToast("Faça login para registrar uma ocorrência.");
       return;
   }
-  const cat = document.getElementById("denunciaCatInput").value;
-  const tipo = document.getElementById("denunciaSelectTipo").value;
+  const select = document.getElementById("denunciaSelectTipo");
+  const selectedOpt = select.options[select.selectedIndex];
+  const cat = (selectedOpt && selectedOpt.getAttribute("data-cat")) || "Outros";
+  let tipo = select.value;
+
+  if (tipo === "Outros") {
+      const outroTexto = (document.getElementById("denunciaOutroInput")?.value || "").trim();
+      if (!outroTexto) {
+          showToast("Por favor, especifique a natureza da ocorrência.");
+          document.getElementById("denunciaOutroInput")?.focus();
+          return;
+      }
+      if (contemLinguagemInadequada(outroTexto)) {
+          showToast("Ops! Linguagem inadequada detectada. Por favor, seja objetivo e respeitoso no relato.");
+          return;
+      }
+      tipo = outroTexto;
+  }
+
   const local = document.getElementById("denunciaLocalInput").value.trim();
   const descricao = document.getElementById("denunciaDescInput").value.trim();
   const imgPreview = document.getElementById("denunciaImgPreview");
@@ -1610,8 +1691,12 @@ function handleDenunciaSubmit(e) {
   renderDenunciasHistory();
   document.getElementById("denunciaLocalInput").value = "";
   document.getElementById("denunciaDescInput").value = "";
+  const outroInput = document.getElementById("denunciaOutroInput");
+  if (outroInput) outroInput.value = "";
+  populateDenunciaOptions();
   clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
   updateDenunciaCounter();
+  closeDenunciaForm();
   showToast(`Ocorrência registrada sob o protocolo #${protocolo}.`);
 }
 
@@ -1835,6 +1920,8 @@ function filterMapPoints(type, btnEl) {
 10. NAVEGAÇÃO ENTRE TELAS DO APLICATIVO
    ========================================================================== */
 function openAppScreen(screenId) {
+  if (typeof closeDenunciaForm === "function") closeDenunciaForm();
+  if (typeof closeMuralForm === "function") closeMuralForm();
   if (!currentUser) {
     const overlay = document.getElementById("loginScreenOverlay");
     if (overlay) overlay.classList.remove("hidden");
@@ -1984,7 +2071,7 @@ window.addEventListener("DOMContentLoaded", () => {
   renderMedicamentosList();
   renderFarmaciaPopularResults();
   renderNewsCards();
-  selectDenunciaType("ambiental");
+  populateDenunciaOptions("ambiental");
   renderDenunciasHistory();
   renderCommunityFeed();
   renderMapPoints("todos");
@@ -1993,5 +2080,18 @@ window.addEventListener("DOMContentLoaded", () => {
   // Garante retorno à tela de Início após inicializar o seletor de denúncias
   if (currentUser) {
     openAppScreen("inicio");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const denForm = document.getElementById("denunciaFormView");
+    if (denForm && denForm.style.display !== "none") {
+      closeDenunciaForm();
+    }
+    const muralForm = document.getElementById("muralFormView");
+    if (muralForm && muralForm.style.display !== "none") {
+      closeMuralForm();
+    }
   }
 });
