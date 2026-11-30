@@ -37,6 +37,8 @@ def initialize_database(db_path=DATABASE_PATH):
 
     with closing(sqlite3.connect(db_path)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA synchronous = NORMAL")
         connection.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
         columns = {
             row[1]
@@ -138,7 +140,53 @@ def initialize_database(db_path=DATABASE_PATH):
                 for location in seed_locations
             ],
         )
-        connection.execute("PRAGMA user_version = 3")
+        # Migração v4: preferências por conta em users, GPS + categoria 'outros' em reports
+        user_cols = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
+        if "prefs_json" not in user_cols:
+            connection.execute("ALTER TABLE users ADD COLUMN prefs_json TEXT NOT NULL DEFAULT '{}'")
+
+        report_cols = {row[1] for row in connection.execute("PRAGMA table_info(reports)")}
+        if "latitude" not in report_cols:
+            connection.execute("ALTER TABLE reports ADD COLUMN latitude REAL")
+        if "longitude" not in report_cols:
+            connection.execute("ALTER TABLE reports ADD COLUMN longitude REAL")
+
+        # Se tabela reports antiga não aceitar categoria 'outros', recria preservando todos os dados
+        reports_sql_row = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'reports'"
+        ).fetchone()
+        if reports_sql_row and "'outros'" not in (reports_sql_row[0] or ""):
+            connection.execute("PRAGMA foreign_keys = OFF")
+            connection.execute(
+                """
+                CREATE TABLE reports_v4 (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  protocol TEXT NOT NULL UNIQUE,
+                  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal', 'outros')),
+                  incident_type TEXT NOT NULL CHECK (length(incident_type) BETWEEN 5 AND 160),
+                  location TEXT NOT NULL CHECK (length(location) BETWEEN 3 AND 300),
+                  latitude REAL CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+                  longitude REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+                  description TEXT NOT NULL CHECK (length(description) BETWEEN 10 AND 2000),
+                  created_at TEXT NOT NULL,
+                  status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
+                )
+                """
+            )
+            connection.execute(
+                """
+                INSERT INTO reports_v4 (id, protocol, user_id, category, incident_type, location, latitude, longitude, description, created_at, status)
+                SELECT id, protocol, user_id, category, incident_type, location, latitude, longitude, description, created_at, status FROM reports
+                """
+            )
+            connection.execute("DROP TABLE reports")
+            connection.execute("ALTER TABLE reports_v4 RENAME TO reports")
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports(user_id, created_at DESC)")
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status)")
+            connection.execute("PRAGMA foreign_keys = ON")
+
+        connection.execute("PRAGMA user_version = 4")
 
 
 @contextmanager
@@ -147,6 +195,7 @@ def database_connection(db_path=DATABASE_PATH):
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     connection.execute("PRAGMA busy_timeout = 5000")
+    connection.execute("PRAGMA temp_store = MEMORY")
     try:
         yield connection
         connection.commit()

@@ -41,6 +41,62 @@ REPORT_STATUSES = {
     "em_atendimento": "Em atendimento",
     "concluida": "Concluída",
 }
+VALID_REPORT_CATEGORIES = ("ambiental", "animal", "outros")
+DEFAULT_USER_PREFS = {
+    "theme": "light",
+    "fontIdx": 1,
+    "highContrast": False,
+    "boldText": False,
+    "readingSpacing": False,
+    "largeTargets": False,
+    "reduceMotion": False,
+    "vlibras": False,
+    "prefMedAlerts": True,
+    "prefOngAlerts": True,
+    "favoriteMeds": [],
+}
+
+
+def parse_user_prefs(raw_json):
+    prefs = dict(DEFAULT_USER_PREFS)
+    if raw_json:
+        try:
+            loaded = json.loads(raw_json)
+            if isinstance(loaded, dict):
+                prefs.update(loaded)
+        except (ValueError, TypeError):
+            pass
+    return prefs
+
+
+def sanitize_user_prefs(payload, current_prefs=None):
+    prefs = dict(DEFAULT_USER_PREFS)
+    if isinstance(current_prefs, dict):
+        prefs.update(current_prefs)
+    if "theme" in payload and payload["theme"] in ("light", "dark", "auto"):
+        prefs["theme"] = payload["theme"]
+    if "fontIdx" in payload:
+        try:
+            prefs["fontIdx"] = max(0, min(4, int(payload["fontIdx"])))
+        except (ValueError, TypeError):
+            pass
+    for key in (
+        "highContrast",
+        "boldText",
+        "readingSpacing",
+        "largeTargets",
+        "reduceMotion",
+        "vlibras",
+        "prefMedAlerts",
+        "prefOngAlerts",
+    ):
+        if key in payload:
+            prefs[key] = bool(payload[key])
+    if "favoriteMeds" in payload and isinstance(payload["favoriteMeds"], list):
+        prefs["favoriteMeds"] = [m for m in payload["favoriteMeds"][:50] if isinstance(m, (int, str))]
+    return prefs
+
+
 INCIDENT_TYPES = {
     "ambiental": {
         "Descarte irregular de resíduos sólidos ou entulho",
@@ -188,9 +244,10 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data: blob: https:; "
             "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; "
-            "script-src 'self' 'unsafe-inline' https://unpkg.com; "
-            "font-src 'self' https://fonts.gstatic.com; "
-            "connect-src 'self' https://viacep.com.br; "
+            "script-src 'self' 'unsafe-inline' https://unpkg.com https://vlibras.gov.br; "
+            "font-src 'self' https://fonts.gstatic.com https://vlibras.gov.br; "
+            "connect-src 'self' https://viacep.com.br https://vlibras.gov.br; "
+            "frame-src 'self' https://vlibras.gov.br; "
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
         )
         super().end_headers()
@@ -295,13 +352,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             row = connection.execute(
                 """
                 SELECT s.token_hash, s.csrf_hash, s.expires_at,
-                       u.id, u.name, u.email, u.neighborhood, u.role
+                       u.id, u.name, u.email, u.neighborhood, u.role, u.prefs_json
                 FROM sessions s JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = ? AND s.expires_at > ?
                 """,
                 (hash_token(token), now),
             ).fetchone()
-            connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (now,))
         return dict(row) if row else None
 
     def require_session(self, roles=None):
@@ -336,6 +392,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "email": session["email"],
             "neighborhood": session["neighborhood"],
             "role": session["role"],
+            "preferences": parse_user_prefs(session.get("prefs_json")),
         }
 
     def create_session(self, user_id):
@@ -344,15 +401,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         created_at = utc_now()
         expires_at = (datetime.now(timezone.utc) + SESSION_TTL).isoformat(timespec="seconds")
         with database_connection(DATABASE_PATH) as connection:
+            connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (created_at,))
             connection.execute(
                 "INSERT INTO sessions(token_hash, user_id, csrf_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
                 (hash_token(raw_token), user_id, hash_token(csrf_token), created_at, expires_at),
             )
             user = connection.execute(
-                "SELECT id, name, email, neighborhood, role FROM users WHERE id = ?",
+                "SELECT id, name, email, neighborhood, role, prefs_json FROM users WHERE id = ?",
                 (user_id,),
             ).fetchone()
-        return raw_token, csrf_token, dict(user)
+        return raw_token, csrf_token, self.user_payload(dict(user))
 
     def login_bucket_key(self, email):
         remote = self.client_address[0] if self.client_address else ""
@@ -612,12 +670,36 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         incident_type = fields.get("incident_type", "").strip()
         location = fields.get("location", "").strip()
         description = fields.get("description", "").strip()
-        if category not in INCIDENT_TYPES:
+        if category not in VALID_REPORT_CATEGORIES:
             self.error_json(400, "Selecione uma categoria válida.")
             return
-        if incident_type not in INCIDENT_TYPES[category]:
+        if category == "outros":
+            if not 5 <= len(incident_type) <= 160:
+                self.error_json(400, "Especifique a ocorrência com 5 a 160 caracteres.")
+                return
+        elif incident_type not in INCIDENT_TYPES[category]:
             self.error_json(400, "Selecione um tipo de ocorrência válido para a categoria.")
             return
+
+        latitude = None
+        longitude = None
+        raw_lat = fields.get("latitude", "").strip()
+        raw_lng = fields.get("longitude", "").strip()
+        if raw_lat or raw_lng:
+            try:
+                latitude = float(raw_lat)
+                longitude = float(raw_lng)
+                if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                    raise ValueError()
+            except ValueError:
+                self.error_json(400, "Coordenadas GPS inválidas.")
+                return
+        else:
+            gps_match = re.search(r"Lat:\s*(-?\d+(?:\.\d+)?),\s*Lng:\s*(-?\d+(?:\.\d+)?)", location, re.IGNORECASE)
+            if gps_match:
+                lat_val, lng_val = float(gps_match.group(1)), float(gps_match.group(2))
+                if -90 <= lat_val <= 90 and -180 <= lng_val <= 180:
+                    latitude, longitude = lat_val, lng_val
         if not 3 <= len(location) <= 300:
             self.error_json(400, "O local deve ter de 3 a 300 caracteres.")
             return
@@ -654,10 +736,10 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             with database_connection(DATABASE_PATH) as connection:
                 cursor = connection.execute(
                     """
-                    INSERT INTO reports(protocol, user_id, category, incident_type, location, description, created_at, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'recebida')
+                    INSERT INTO reports(protocol, user_id, category, incident_type, location, latitude, longitude, description, created_at, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'recebida')
                     """,
-                    (protocol, session["id"], category, incident_type, location, description, created_at),
+                    (protocol, session["id"], category, incident_type, location, latitude, longitude, description, created_at),
                 )
                 report_id = cursor.lastrowid
                 connection.execute(
@@ -765,6 +847,19 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 return
             self.send_json(200, {"status": "success", "user": self.user_payload(session)})
             return
+        if path == "/api/v1/auth/preferences":
+            session = self.require_session()
+            if not session:
+                return
+            self.send_json(200, {"status": "success", "preferences": parse_user_prefs(session.get("prefs_json"))})
+            return
+        if path == "/api/v1/community/posts":
+            with database_connection(DATABASE_PATH) as connection:
+                rows = connection.execute(
+                    "SELECT id, user_id, author_name, theme, body, likes_count, created_at FROM community_posts ORDER BY created_at DESC LIMIT 100"
+                ).fetchall()
+            self.send_json(200, {"status": "success", "count": len(rows), "data": [dict(r) for r in rows]})
+            return
         if path.startswith("/api/v1/reports"):
             session = self.require_session()
             if not session:
@@ -819,7 +914,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     if query.get("status", [""])[0] in REPORT_STATUSES:
                         clauses.append("status = ?")
                         params.append(query["status"][0])
-                    if query.get("category", [""])[0] in INCIDENT_TYPES:
+                    if query.get("category", [""])[0] in VALID_REPORT_CATEGORIES:
                         clauses.append("category = ?")
                         params.append(query["category"][0])
                     if query.get("search", [""])[0].strip():
@@ -908,10 +1003,98 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     )
             self.send_json(200, {"status": "success"})
             return
+        if path == "/api/v1/community/posts":
+            session = self.require_session()
+            if not session or not self.require_csrf(session):
+                return
+            payload = self.read_json()
+            if payload is None:
+                return
+            theme = str(payload.get("theme", "Ação Comunitária")).strip()
+            body = str(payload.get("body", "")).strip()
+            if not 2 <= len(theme) <= 80 or not 5 <= len(body) <= 600:
+                self.error_json(400, "Informe uma área temática e um comunicado de 5 a 600 caracteres.")
+                return
+            created_at = utc_now()
+            with database_connection(DATABASE_PATH) as connection:
+                cur = connection.execute(
+                    "INSERT INTO community_posts(user_id, author_name, theme, body, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (session["id"], session["name"], theme, body, created_at),
+                )
+                post = connection.execute(
+                    "SELECT id, user_id, author_name, theme, body, likes_count, created_at FROM community_posts WHERE id = ?",
+                    (cur.lastrowid,),
+                ).fetchone()
+            self.send_json(201, {"status": "success", "data": dict(post)})
+            return
         if path.startswith("/api/"):
             self.error_json(404, "Endpoint não encontrado.")
             return
         self.send_error(404, "Arquivo não encontrado.")
+
+    def do_PUT(self):
+        path = unquote(urlsplit(self.path).path)
+        if path == "/api/v1/auth/preferences":
+            session = self.require_session()
+            if not session or not self.require_csrf(session):
+                return
+            payload = self.read_json()
+            if payload is None:
+                return
+            current_prefs = parse_user_prefs(session.get("prefs_json"))
+            updated_prefs = sanitize_user_prefs(payload, current_prefs)
+            with database_connection(DATABASE_PATH) as connection:
+                connection.execute(
+                    "UPDATE users SET prefs_json = ? WHERE id = ?",
+                    (json.dumps(updated_prefs, ensure_ascii=False), session["id"]),
+                )
+            self.send_json(200, {"status": "success", "preferences": updated_prefs})
+            return
+        if path == "/api/v1/auth/profile":
+            session = self.require_session()
+            if not session or not self.require_csrf(session):
+                return
+            payload = self.read_json()
+            if payload is None:
+                return
+            name = str(payload.get("name", "")).strip()
+            neighborhood = str(payload.get("neighborhood", "")).strip()
+            if not 2 <= len(name) <= 120 or len(neighborhood) > 100:
+                self.error_json(400, "Informe nome (2 a 120 caracteres) e bairro válidos.")
+                return
+            with database_connection(DATABASE_PATH) as connection:
+                connection.execute(
+                    "UPDATE users SET name = ?, neighborhood = ? WHERE id = ?",
+                    (name, neighborhood, session["id"]),
+                )
+                row = connection.execute(
+                    "SELECT id, name, email, neighborhood, role, prefs_json FROM users WHERE id = ?",
+                    (session["id"],),
+                ).fetchone()
+            self.send_json(200, {"status": "success", "user": self.user_payload(dict(row))})
+            return
+        self.error_json(404, "Endpoint não encontrado.")
+
+    def do_DELETE(self):
+        path = unquote(urlsplit(self.path).path)
+        match = re.fullmatch(r"/api/v1/community/posts/(\d+)", path)
+        if not match:
+            self.error_json(404, "Endpoint não encontrado.")
+            return
+        session = self.require_session()
+        if not session or not self.require_csrf(session):
+            return
+        post_id = int(match.group(1))
+        with database_connection(DATABASE_PATH) as connection:
+            post = connection.execute("SELECT id, user_id FROM community_posts WHERE id = ?", (post_id,)).fetchone()
+            if not post:
+                self.error_json(404, "Publicação não encontrada.")
+                return
+            if session["role"] != "admin" and post["user_id"] != session["id"]:
+                self.error_json(403, "Você não tem permissão para excluir esta publicação.")
+                return
+            connection.execute("DELETE FROM community_posts WHERE id = ?", (post_id,))
+        self.send_json(200, {"status": "success"})
 
     def do_PATCH(self):
         path = unquote(urlsplit(self.path).path)

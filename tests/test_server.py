@@ -602,3 +602,134 @@ class ImageValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import http.cookiejar
+import urllib.request
+
+
+class OptimizationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp_dir.name) / "opt.sqlite"
+        self.upload_dir = Path(self.temp_dir.name) / "uploads"
+        self.prev_db = server.DATABASE_PATH
+        self.prev_upload = server.UPLOAD_ROOT
+        server.DATABASE_PATH = self.db_path
+        server.UPLOAD_ROOT = self.upload_dir
+        database.initialize_database(self.db_path)
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.CuidacaoRequestHandler)
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.base_url = f"http://127.0.0.1:{self.port}"
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        server.DATABASE_PATH = self.prev_db
+        server.UPLOAD_ROOT = self.prev_upload
+        self.temp_dir.cleanup()
+
+    def _json_req(self, method, path, payload=None, csrf=None):
+        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        headers = {"Content-Type": "application/json"}
+        if csrf:
+            headers["X-CSRF-Token"] = csrf
+        req = urllib.request.Request(self.base_url + path, data=data, method=method, headers=headers)
+        with self.opener.open(req) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def test_wal_mode_enabled_and_schema_v4(self):
+        with database.database_connection(self.db_path) as conn:
+            mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+            ver = conn.execute("PRAGMA user_version").fetchone()[0]
+        self.assertEqual(mode.lower(), "wal")
+        self.assertEqual(ver, 4)
+
+    def test_account_preferences_profile_and_community_posts(self):
+        st, reg = self._json_req("POST", "/api/v1/auth/register", {
+            "name": "Dona Maria",
+            "email": "maria@guaruja.test",
+            "neighborhood": "Pitangueiras",
+            "password": "SenhaForte2026!",
+        })
+        self.assertEqual(st, 201)
+        csrf = reg["csrfToken"]
+
+        st, pref = self._json_req("PUT", "/api/v1/auth/preferences", {
+            "theme": "dark",
+            "fontIdx": 4,
+            "highContrast": True,
+            "boldText": True,
+            "vlibras": True,
+            "favoriteMeds": [1, 3],
+        }, csrf=csrf)
+        self.assertEqual(st, 200)
+        self.assertEqual(pref["preferences"]["fontIdx"], 4)
+        self.assertTrue(pref["preferences"]["highContrast"])
+        self.assertEqual(pref["preferences"]["favoriteMeds"], [1, 3])
+
+        st, prof = self._json_req("PUT", "/api/v1/auth/profile", {
+            "name": "Maria das Graças",
+            "neighborhood": "Vila Maia",
+        }, csrf=csrf)
+        self.assertEqual(st, 200)
+        self.assertEqual(prof["user"]["name"], "Maria das Graças")
+        self.assertEqual(prof["user"]["preferences"]["fontIdx"], 4)
+
+        st, created = self._json_req("POST", "/api/v1/community/posts", {
+            "theme": "Saúde Pública",
+            "body": "Mutirão de vacinação neste sábado na UBS Vila Maia.",
+        }, csrf=csrf)
+        self.assertEqual(st, 201)
+        post_id = created["data"]["id"]
+
+        st, listed = self._json_req("GET", "/api/v1/community/posts")
+        self.assertEqual(st, 200)
+        self.assertEqual(listed["count"], 1)
+
+        st, deleted = self._json_req("DELETE", f"/api/v1/community/posts/{post_id}", csrf=csrf)
+        self.assertEqual(st, 200)
+
+    def test_report_outros_category_with_gps_coordinates(self):
+        _, reg = self._json_req("POST", "/api/v1/auth/register", {
+            "name": "Pedro Lucas",
+            "email": "pedro@guaruja.test",
+            "neighborhood": "Vicente de Carvalho",
+            "password": "SenhaForte2026!",
+        })
+        csrf = reg["csrfToken"]
+
+        boundary = "----CuidacaoBoundaryTest"
+        parts = []
+        for k, v in [
+            ("category", "outros"),
+            ("incident_type", "Poluição sonora em área residencial"),
+            ("location", "Av. Puglisi, 430"),
+            ("latitude", "-23.9932"),
+            ("longitude", "-46.2568"),
+            ("description", "Som automotivo em volume extremo durante toda a madrugada."),
+        ]:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
+            )
+        parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+        body = b"".join(parts)
+        req = urllib.request.Request(
+            self.base_url + "/api/v1/reports",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "X-CSRF-Token": csrf,
+            },
+        )
+        with self.opener.open(req) as resp:
+            self.assertEqual(resp.status, 201)
+            payload = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(payload["data"]["category"], "outros")
+        self.assertEqual(payload["data"]["incident_type"], "Poluição sonora em área residencial")
+        self.assertAlmostEqual(payload["data"]["latitude"], -23.9932, places=4)
+        self.assertAlmostEqual(payload["data"]["longitude"], -46.2568, places=4)

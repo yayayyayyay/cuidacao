@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.backup-*
+data/uploads/*
+!data/uploads/.gitkeep
+.env
+.DS_Store

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS users (
   neighborhood TEXT NOT NULL DEFAULT '',
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'citizen' CHECK (role IN ('citizen', 'admin')),
+  prefs_json TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL
 );
 
@@ -57,9 +58,11 @@ CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   protocol TEXT NOT NULL UNIQUE,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal')),
+  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal', 'outros')),
   incident_type TEXT NOT NULL CHECK (length(incident_type) BETWEEN 5 AND 160),
   location TEXT NOT NULL CHECK (length(location) BETWEEN 3 AND 300),
+  latitude REAL CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+  longitude REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
   description TEXT NOT NULL CHECK (length(description) BETWEEN 10 AND 2000),
   created_at TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
@@ -97,3 +100,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS community_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  author_name TEXT NOT NULL CHECK (length(author_name) BETWEEN 2 AND 120),
+  theme TEXT NOT NULL CHECK (length(theme) BETWEEN 2 AND 80),
+  body TEXT NOT NULL CHECK (length(body) BETWEEN 5 AND 600),
+  likes_count INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_community_posts_created ON community_posts(created_at DESC);
