@@ -870,6 +870,7 @@ const medicamentosData = [
 let currentMedCat = "todos";
 let currentMedQuery = "";
 let currentMedLimit = 30;
+const expandedMedIds = new Set();
 let anvisaCatalogLoaded = false;
 let anvisaCatalogLoading = false;
 let anvisaCatalogTotal = 0;
@@ -1030,43 +1031,60 @@ function renderMedicamentosList() {
   const cardsHtml = visibleItems.map(med => {
     const isSubscribed = subscribedMedAlerts.includes(med.id);
     const isFav = favMeds.includes(med.id);
+    const isOpen = expandedMedIds.has(med.id);
     const badgeLabel = med.badge || "SUS / RENAME";
     return `
-      <article class="med-card">
-        <div class="med-header">
-          <div>
+      <article class="med-card" data-med-id="${med.id}">
+        <div
+          class="med-header"
+          onclick="toggleMedCardExpand(${med.id})"
+          role="button"
+          tabindex="0"
+          aria-expanded="${isOpen ? 'true' : 'false'}"
+          style="cursor:pointer; user-select:none;"
+        >
+          <div style="flex:1; min-width:0;">
             <h3 class="med-name">${med.nome}</h3>
             <span class="med-dose">${med.dosagem}</span>
           </div>
-          <span class="badge-pill">${badgeLabel}</span>
-        </div>
-
-        <div class="med-meta-box">
-          <div class="med-row">
-            <strong>Receituário:</strong>
-            <span>${med.receita}</span>
-          </div>
-          <div class="med-row">
-            <strong>Documentos:</strong>
-            <span>${med.docs}</span>
-          </div>
-          <div class="med-row">
-            <strong>Unidades:</strong>
-            <span>${med.locais}</span>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+            <span class="badge-pill">${badgeLabel}</span>
+            <span style="font-size:calc(0.66rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);">
+              ${isOpen ? 'Ocultar ▲' : 'Detalhes ▼'}
+            </span>
           </div>
         </div>
 
-        <div class="med-actions-bar">
-          <span class="status-indicator" aria-label="Status: Registro ativo ANVISA">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
-            <span>${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}</span>
-          </span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <div class="med-details-collapse" style="display:${isOpen ? 'block' : 'none'}; margin-top:8px;">
+          <div class="med-meta-box">
+            <div class="med-row">
+              <strong>Receituário:</strong>
+              <span>${med.receita}</span>
+            </div>
+            <div class="med-row">
+              <strong>Documentos:</strong>
+              <span>${med.docs}</span>
+            </div>
+            <div class="med-row">
+              <strong>Unidades:</strong>
+              <span>${med.locais}</span>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <span class="status-indicator" aria-label="Status: ${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
+              <span>${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="med-actions-bar" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; width:100%;">
             <button
               type="button"
               class="pill-btn ${isFav ? 'active' : ''}"
-              onclick="toggleFavoriteMed(${med.id})"
+              onclick="event.stopPropagation(); toggleFavoriteMed(${med.id})"
               aria-label="${isFav ? 'Remover dos meus remédios' : 'Salvar em meus remédios'}"
             >
               ${isFav ? ICONS.starFilled : ICONS.starOutline}
@@ -1075,7 +1093,7 @@ function renderMedicamentosList() {
             <button
               type="button"
               class="pill-btn tts-btn"
-              onclick="speakMedicamento(${med.id}, this)"
+              onclick="event.stopPropagation(); speakMedicamento(${med.id}, this)"
               aria-label="Ouvir informações de ${med.nome}"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1087,10 +1105,10 @@ function renderMedicamentosList() {
             <button
               type="button"
               class="pill-btn ${isSubscribed ? 'active' : ''}"
-              onclick="toggleMedArrivalAlert(${med.id})"
+              onclick="event.stopPropagation(); toggleMedArrivalAlert(${med.id})"
             >
               ${isSubscribed ? ICONS.check : ICONS.bell}
-              <span>${isSubscribed ? 'Alerta ativo' : 'Avisar chegada'}</span>
+              <span>${isSubscribed ? 'Alerta ativo' : 'Alerta'}</span>
             </button>
           </div>
         </div>
@@ -1119,11 +1137,43 @@ function searchMedicamentos(query) {
   renderMedicamentosList();
 }
 
+function toggleMedCardExpand(medId) {
+  if (expandedMedIds.has(medId)) {
+    expandedMedIds.delete(medId);
+  } else {
+    expandedMedIds.add(medId);
+  }
+  renderMedicamentosList();
+}
+
+function toggleMedTypeMenu(forceState) {
+  const menu = document.getElementById("medTypeDropdownMenu");
+  const btn = document.getElementById("medTypeDropdownBtn");
+  if (!menu) return;
+  const isOpen = menu.style.display !== "none";
+  const nextOpen = typeof forceState === "boolean" ? forceState : !isOpen;
+  menu.style.display = nextOpen ? "block" : "none";
+  if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+}
+
 function filterMedByCategory(cat, btnEl) {
   currentMedCat = cat;
   currentMedLimit = 30;
   document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
+
+  const typeBtn = document.getElementById("medTypeDropdownBtn");
+  const typeLabel = btnEl ? btnEl.getAttribute("data-medtype") : null;
+  if (typeBtn) {
+    if (typeLabel) {
+      typeBtn.textContent = `Tipo: ${typeLabel} ▾`;
+      typeBtn.classList.add("active");
+    } else {
+      typeBtn.textContent = "Tipo de remédio ▾";
+      typeBtn.classList.remove("active");
+    }
+  }
+  toggleMedTypeMenu(false);
   renderMedicamentosList();
 }
 

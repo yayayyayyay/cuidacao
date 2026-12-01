@@ -327,7 +327,7 @@
         <!-- Alternador Rápido: Catálogo RENAME vs Busca por Farmácia Popular -->
         <div class="pill-row" style="margin-bottom:12px;">
           <button type="button" id="subTabMedCatalogo" class="pill-btn active" onclick="switchSaudeSubTab('catalogo')">
-            Catálogo RENAME e Alertas
+            Medicamentos
           </button>
           <button type="button" id="subTabFarmaciaPop" class="pill-btn" onclick="switchSaudeSubTab('popular')">
             Buscar Farmácia Popular
@@ -349,13 +349,36 @@
             />
           </div>
 
-          <div class="pill-row">
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn" data-medfilter="favoritos" onclick="filterMedByCategory('favoritos', this)">★ Favoritos</button>
             <button type="button" class="pill-btn active" data-medfilter="todos" onclick="filterMedByCategory('todos', this)">Todos</button>
-            <button type="button" class="pill-btn" data-medfilter="pressao" onclick="filterMedByCategory('pressao', this)">Hipertensão</button>
-            <button type="button" class="pill-btn" data-medfilter="favoritos" onclick="filterMedByCategory('favoritos', this)">★ Meus Remédios</button>
-            <button type="button" class="pill-btn" data-medfilter="diabetes" onclick="filterMedByCategory('diabetes', this)">Diabetes</button>
-            <button type="button" class="pill-btn" data-medfilter="antibiotico" onclick="filterMedByCategory('antibiotico', this)">Antibióticos</button>
-            <button type="button" class="pill-btn" data-medfilter="dor" onclick="filterMedByCategory('dor', this)">Dor e Febre</button>
+            <button
+              type="button"
+              id="medTypeDropdownBtn"
+              class="pill-btn"
+              style="margin-left:auto;"
+              onclick="toggleMedTypeMenu()"
+              aria-expanded="false"
+            >
+              Tipo de remédio ▾
+            </button>
+          </div>
+
+          <div
+            id="medTypeDropdownMenu"
+            class="app-card"
+            style="display:none; padding:10px; margin-bottom:10px;"
+          >
+            <div style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--text-muted); margin-bottom:8px;">
+              Filtrar por tipo de medicamento:
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="pill-btn" data-medfilter="pressao" data-medtype="Hipertensão" onclick="filterMedByCategory('pressao', this)">Hipertensão</button>
+              <button type="button" class="pill-btn" data-medfilter="diabetes" data-medtype="Diabetes" onclick="filterMedByCategory('diabetes', this)">Diabetes</button>
+              <button type="button" class="pill-btn" data-medfilter="antibiotico" data-medtype="Antibióticos" onclick="filterMedByCategory('antibiotico', this)">Antibióticos</button>
+              <button type="button" class="pill-btn" data-medfilter="dor" data-medtype="Dor e Febre" onclick="filterMedByCategory('dor', this)">Dor e Febre</button>
+              <button type="button" class="pill-btn" data-medfilter="outros" data-medtype="Outros" onclick="filterMedByCategory('outros', this)">Outros</button>
+            </div>
           </div>
 
           <div class="app-card subtle-banner">
