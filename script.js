@@ -2213,25 +2213,87 @@ function selectDenunciaType(type) {
 
 let lastCapturedDenunciaCoords = null;
 
+async function reverseGeocodeCoords(lat, lng) {
+  // 1) Nominatim (OpenStreetMap) — retorna rua, número, bairro e cidade
+  try {
+    const data = await fetchJsonWithTimeout(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=pt-BR`,
+      6000
+    );
+    const addr = data && data.address;
+    if (addr) {
+      const road = addr.road || addr.pedestrian || addr.footway || addr.path || addr.suburb || "";
+      const number = addr.house_number ? `, ${addr.house_number}` : "";
+      const bairro = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || "";
+      const cidade = addr.city || addr.town || addr.municipality || addr.village || "";
+      const uf = (addr["ISO3166-2-lvl4"] || "").replace("BR-", "") || addr.state || "";
+
+      const primeiraParte = road ? `${road}${number}` : "";
+      const segundaParte = [bairro && bairro !== road ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
+        .filter(Boolean)
+        .join(", ");
+
+      const completo = [primeiraParte, segundaParte].filter(Boolean).join(" — ");
+      if (completo) return completo;
+      if (data.display_name) return data.display_name.split(",").slice(0, 3).join(",").trim();
+    }
+  } catch (_) {
+    // Fallback para BigDataCloud
+  }
+
+  // 2) BigDataCloud (fallback gratuito sem chave)
+  try {
+    const data = await fetchJsonWithTimeout(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=pt`,
+      6000
+    );
+    if (data) {
+      const bairro = data.locality || "";
+      const cidade = data.city || "";
+      const uf = (data.principalSubdivisionCode || "").replace("BR-", "") || data.principalSubdivision || "";
+      const montado = [bairro && bairro !== cidade ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
+        .filter(Boolean)
+        .join(" — ");
+      if (montado) return montado;
+    }
+  } catch (_) {}
+
+  return null;
+}
+
 function useGpsLocation() {
   const locInput = document.getElementById("denunciaLocalInput");
-  if (locInput) {
-    if (navigator.geolocation) {
-        showToast("Obtendo localização...");
-        navigator.geolocation.getCurrentPosition((position) => {
-            const lat = position.coords.latitude.toFixed(5);
-            const lng = position.coords.longitude.toFixed(5);
-            lastCapturedDenunciaCoords = [parseFloat(lat), parseFloat(lng)];
-            locInput.value = `Lat: ${lat}, Lng: ${lng} (GPS)`;
-            showToast("Localização capturada com sucesso.");
-        }, (error) => {
-            locInput.value = "Localização GPS não disponível";
-            showToast("Erro ao obter GPS. Digite manualmente.");
-        });
-    } else {
-        locInput.value = "Localização via navegador não suportada";
-    }
+  if (!locInput) return;
+
+  if (!navigator.geolocation) {
+    locInput.value = "Localização via navegador não suportada";
+    return;
   }
+
+  showToast("Obtendo endereço via GPS...");
+  locInput.value = "Buscando endereço pela sua localização...";
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude.toFixed(5);
+      const lng = position.coords.longitude.toFixed(5);
+      lastCapturedDenunciaCoords = [parseFloat(lat), parseFloat(lng)];
+
+      const endereco = await reverseGeocodeCoords(lat, lng);
+      if (endereco) {
+        locInput.value = endereco;
+        showToast("Endereço capturado via GPS com sucesso.");
+      } else {
+        locInput.value = `Lat: ${lat}, Lng: ${lng} (GPS)`;
+        showToast("Coordenadas capturadas (não foi possível obter o nome da rua).");
+      }
+    },
+    () => {
+      locInput.value = "";
+      showToast("Não foi possível acessar o GPS. Digite o endereço manualmente.");
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
 }
 
 let currentDenunciaFilter = "todos";
