@@ -1152,82 +1152,836 @@ function switchSaudeSubTab(tab) {
    ========================================================================== */
 const farmaciaPopularData = [
   {
-    id: 201,
-    nome: "Drogaria São Paulo — Unidade Credenciada",
-    endereco: "Av. Puglisi, 430 — Pitangueiras",
-    bairro: "Pitangueiras",
-    cidade: "Guarujá",
-    uf: "SP",
-    cep: "11410-001",
-    telefone: "(13) 3386-2100",
-    horario: "Todos os dias, 07h às 23h",
-    coords: [-23.9932, -46.2568],
-    beneficios: "Elenco oficial gratuito (Hipertensão, Diabetes, Asma, Osteoporose) e subsidiado"
+    "id": 201,
+    "nome": "Drogaria São Paulo — Centro / Pitangueiras",
+    "endereco": "R. Mário Ribeiro, 832 — Centro",
+    "bairro": "Centro / Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-192",
+    "telefone": "(13) 3355-3208",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9936,
+      -46.2564
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Elenco gratuito e medicamentos em geral"
   },
   {
-    id: 202,
-    nome: "Droga Raia — Aqui Tem Farmácia Popular",
-    endereco: "Av. Dom Pedro I, 1210 — Enseada",
-    bairro: "Enseada",
-    cidade: "Guarujá",
-    uf: "SP",
-    cep: "11440-001",
-    telefone: "(13) 3355-4410",
-    horario: "Seg a Dom, 07h às 22h",
-    coords: [-23.9828, -46.2294],
-    beneficios: "Dispensação gratuita mediante CPF, documento com foto e receita médica"
+    "id": 202,
+    "nome": "Droga Raia — Centro (R. Mário Ribeiro)",
+    "endereco": "R. Mário Ribeiro, 756 — Centro",
+    "bairro": "Centro / Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-190",
+    "telefone": "(13) 99688-4933",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9932,
+      -46.2571
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Dispensação gratuita com CPF e receita"
   },
   {
-    id: 203,
-    nome: "Farma Conde — Unidade Vicente de Carvalho",
-    endereco: "Av. Thiago Ferreira, 685 — Vicente de Carvalho",
-    bairro: "Vicente de Carvalho",
-    cidade: "Guarujá",
-    uf: "SP",
-    cep: "11450-001",
-    telefone: "(13) 3342-1980",
-    horario: "Seg a Sáb, 08h às 21h",
-    coords: [-23.9401, -46.2882],
-    beneficios: "Atendimento completo do Programa Farmácia Popular e Dignidade Menstrual"
+    "id": 203,
+    "nome": "Droga Raia — Centro (Av. Emílio Carlos)",
+    "endereco": "Av. Dep. Emílio Carlos, 333 — Centro",
+    "bairro": "Centro / Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-140",
+    "telefone": "(13) 99705-2323",
+    "horario": "Seg a Sáb 24h • Dom 00h às 23h",
+    "coords": [
+      -23.9918,
+      -46.2612
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Medicamentos gratuitos e contínuos"
   },
   {
-    id: 204,
-    nome: "Drogasil — Unidade Farmácia Popular Vila Maia",
-    endereco: "Av. Adhemar de Barros, 1540 — Vila Maia",
-    bairro: "Vila Maia",
-    cidade: "Guarujá",
-    uf: "SP",
-    cep: "11430-003",
-    telefone: "(13) 3387-5090",
-    horario: "Atendimento 24h",
-    coords: [-23.9895, -46.2635],
-    beneficios: "Medicamentos gratuitos para hipertensão, diabetes e descontos de até 90%"
+    "id": 204,
+    "nome": "Farmácia Pague Menos — Centro / Pitangueiras",
+    "endereco": "Av. Puglisi, 310 — Centro",
+    "bairro": "Centro / Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-000",
+    "telefone": "4002-8282",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.9939,
+      -46.2554
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Medicamentos gratuitos e subsidiados"
   },
   {
-    id: 205,
-    nome: "Drogaria Pague Menos — Unidade Paecara",
-    endereco: "Av. Santos Dumont, 920 — Paecara",
-    bairro: "Paecara",
-    cidade: "Guarujá",
-    uf: "SP",
-    cep: "11460-002",
-    telefone: "(13) 3352-8800",
-    horario: "Seg a Sáb, 07h às 22h",
-    coords: [-23.9378, -46.2840],
-    beneficios: "Credenciada para dispensação gratuita com receita do SUS ou particular"
+    "id": 205,
+    "nome": "Drogarias Ultra Popular — Pitangueiras",
+    "endereco": "R. Mário Ribeiro, 740 — Centro / Pitangueiras",
+    "bairro": "Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-190",
+    "telefone": "(13) 3304-2467",
+    "horario": "Todos os dias, 06h às 00h",
+    "coords": [
+      -23.993,
+      -46.2574
+    ],
+    "beneficios": "Medicamentos genéricos, populares e assistência farmacêutica integral"
   },
   {
-    id: 206,
-    nome: "Drogaria Bifarma — Unidade Regional Gonzaga",
-    endereco: "Av. Ana Costa, 482 — Gonzaga",
-    bairro: "Gonzaga",
-    cidade: "Santos",
-    uf: "SP",
-    cep: "11060-002",
-    telefone: "(13) 3284-1122",
-    horario: "Seg a Dom, 07h às 23h",
-    coords: [-23.9665, -46.3328],
-    beneficios: "Cobertura regional na Baixada Santista pelo Programa Farmácia Popular"
+    "id": 206,
+    "nome": "Ao Pharmacêutico Manipulação — Pitangueiras",
+    "endereco": "Av. Leomil, 421 — Pitangueiras",
+    "bairro": "Pitangueiras",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-161",
+    "telefone": "(13) 4009-5800",
+    "horario": "Seg a Sex 09h–19h • Sáb 09h–14h",
+    "coords": [
+      -23.9951,
+      -46.2558
+    ],
+    "beneficios": "Farmácia de manipulação e assistência farmacêutica especializada"
+  },
+  {
+    "id": 207,
+    "nome": "Drogaria São Paulo — Enseada (Av. Dom Pedro I)",
+    "endereco": "Av. Dom Pedro I, 1574 — Jardim Três Marias / Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-001",
+    "telefone": "(13) 3392-2668",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9825,
+      -46.2286
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento 24h na Enseada"
+  },
+  {
+    "id": 208,
+    "nome": "Droga Raia — Enseada (Av. Dom Pedro I)",
+    "endereco": "Av. Dom Pedro I, 1695 — Jardim Três Marias / Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-001",
+    "telefone": "(13) 99720-4088",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9821,
+      -46.2275
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Elenco gratuito com CPF e receita"
+  },
+  {
+    "id": 209,
+    "nome": "Farma Conde Loja 394 — Enseada",
+    "endereco": "Av. Dom Pedro I, 921 — Jardim Três Marias / Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-001",
+    "telefone": "(11) 91357-6802",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.9844,
+      -46.2345
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Genéricos e uso contínuo"
+  },
+  {
+    "id": 210,
+    "nome": "Farma Conde Loja 380 — Cidade Atlântica / Enseada",
+    "endereco": "R. Des. Plínio de Carvalho Pinto, 110 — Baln. Cidade Atlântica",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11442-370",
+    "telefone": "(13) 3357-8616",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.981,
+      -46.2242
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Medicamentos gratuitos e descontos"
+  },
+  {
+    "id": 211,
+    "nome": "Carrefour Drogaria — Enseada / Jardim Belmar",
+    "endereco": "Av. Dom Pedro I, 2131 — Jardim Belmar / Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-002",
+    "telefone": "(13) 3398-1134",
+    "horario": "Seg a Sáb 07h–23h • Dom 07h–22h",
+    "coords": [
+      -23.9806,
+      -46.2231
+    ],
+    "beneficios": "Drogaria com atendimento farmacêutico integral e genéricos"
+  },
+  {
+    "id": 212,
+    "nome": "Doutor Guarufarma — Enseada",
+    "endereco": "Av. Dom Pedro I, 3179, Lj 2 — Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-003",
+    "telefone": "(13) 3392-5497",
+    "horario": "Seg a Sáb 07h–23h • Dom 08h–20h",
+    "coords": [
+      -23.9776,
+      -46.2136
+    ],
+    "beneficios": "Medicamentos, genéricos e entrega gratuita na região da Enseada"
+  },
+  {
+    "id": 213,
+    "nome": "S & C Drogaria — Cidade Atlântica / Enseada",
+    "endereco": "Av. Dom Pedro I, 1009 — Baln. Cidade Atlântica",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11440-001",
+    "telefone": "Atendimento presencial",
+    "horario": "Horário comercial",
+    "coords": [
+      -23.984,
+      -46.2335
+    ],
+    "beneficios": "Drogaria local na Av. Dom Pedro I"
+  },
+  {
+    "id": 214,
+    "nome": "Farmácia da Vila — Enseada",
+    "endereco": "R. Ver. Orlando Falcão, 731 — Enseada",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11441-105",
+    "telefone": "(13) 99644-1213",
+    "horario": "Seg a Sáb 08h–22h • Dom 08h–15h",
+    "coords": [
+      -23.9814,
+      -46.2389
+    ],
+    "beneficios": "Medicamentos dos principais laboratórios e orientação farmacêutica"
+  },
+  {
+    "id": 215,
+    "nome": "Rede Farma Unique — Jardim Mar e Céu / Enseada",
+    "endereco": "R. José Amieiro, 130 — Jardim Mar e Céu",
+    "bairro": "Enseada",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11443-260",
+    "telefone": "(13) 99741-7363",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9718,
+      -46.1975
+    ],
+    "beneficios": "Drogaria e delivery para moradores da Enseada e Mar e Céu"
+  },
+  {
+    "id": 216,
+    "nome": "Droga Raia — Pernambuco",
+    "endereco": "Estrada de Pernambuco, 568 — Lot. João Batista Julião",
+    "bairro": "Pernambuco",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11443-410",
+    "telefone": "(13) 99740-4077",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.9682,
+      -46.1932
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento na região do Pernambuco"
+  },
+  {
+    "id": 217,
+    "nome": "Farmácia do Cidadão — Vicente de Carvalho (SUS)",
+    "endereco": "Av. São João, 155 — Sítio Paecara (Vicente de Carvalho)",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11461-090",
+    "telefone": "(13) 3308-6536",
+    "horario": "Seg a Sex, 08h às 17h",
+    "coords": [
+      -23.943,
+      -46.2869
+    ],
+    "beneficios": "Farmácia pública municipal (SUS) — Medicamentos básicos e alto custo"
+  },
+  {
+    "id": 218,
+    "nome": "Drogaria São Paulo — Vicente de Carvalho",
+    "endereco": "Av. Thiago Ferreira, 630 — Vicente de Carvalho",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11450-000",
+    "telefone": "(13) 3352-4411",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.9398,
+      -46.2886
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Elenco gratuito e subsidiado"
+  },
+  {
+    "id": 219,
+    "nome": "Droga Raia — Vila Alice / Vicente de Carvalho",
+    "endereco": "Av. Thiago Ferreira, 787 — Vila Alice (Vicente de Carvalho)",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11450-001",
+    "telefone": "(13) 99609-1954",
+    "horario": "Seg a Sáb 07h–23h • Dom 07h–22h",
+    "coords": [
+      -23.9404,
+      -46.2879
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Dispensação gratuita com CPF e receita"
+  },
+  {
+    "id": 220,
+    "nome": "Farmácias Nissei — Vicente de Carvalho",
+    "endereco": "Av. Thiago Ferreira, 895 — Vicente de Carvalho",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11450-003",
+    "telefone": "0800 643 6464",
+    "horario": "Seg a Sáb 08h–22h • Dom 09h–21h",
+    "coords": [
+      -23.9408,
+      -46.2873
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Medicamentos e assistência farmacêutica"
+  },
+  {
+    "id": 221,
+    "nome": "Farma Conde Loja 460 — Vicente de Carvalho",
+    "endereco": "Av. Thiago Ferreira, 904 — Vicente de Carvalho",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11450-970",
+    "telefone": "(13) 3342-8449",
+    "horario": "Seg a Qui/Dom 07h–22h • Sex/Sáb 07h–23h",
+    "coords": [
+      -23.941,
+      -46.287
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Medicamentos gratuitos e contínuos"
+  },
+  {
+    "id": 222,
+    "nome": "Droga Raia — Paecara (Av. Santos Dumont)",
+    "endereco": "Av. Santos Dumont, 1332 — Paecara (Vicente de Carvalho)",
+    "bairro": "Paecara",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11460-002",
+    "telefone": "(13) 99787-4866",
+    "horario": "Todos os dias, 07h às 21h",
+    "coords": [
+      -23.9372,
+      -46.2835
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento no Paecara"
+  },
+  {
+    "id": 223,
+    "nome": "Vi Farma Drogaria Popular — Paecara",
+    "endereco": "Av. Santos Dumont, 973 — Sítio Paecara (Vicente de Carvalho)",
+    "bairro": "Paecara",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11460-003",
+    "telefone": "(13) 3395-6704",
+    "horario": "Todos os dias, 07h às 00h",
+    "coords": [
+      -23.9381,
+      -46.2846
+    ],
+    "beneficios": "Drogaria popular com medicamentos de referência, genéricos e entregas"
+  },
+  {
+    "id": 224,
+    "nome": "Drogaria Menor Preço — Sítio Paecara",
+    "endereco": "Av. São João, 673 — Sítio Paecara (Vicente de Carvalho)",
+    "bairro": "Paecara",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11461-090",
+    "telefone": "(13) 99634-3232",
+    "horario": "Seg a Sáb 08h–00h • Dom 08h–22h",
+    "coords": [
+      -23.9445,
+      -46.2858
+    ],
+    "beneficios": "Medicamentos de referência, genéricos e similares no Paecara"
+  },
+  {
+    "id": 225,
+    "nome": "Ao Pharmacêutico — Vicente de Carvalho",
+    "endereco": "R. Francisco Alves, 36 — Sítio Paecara (Vicente de Carvalho)",
+    "bairro": "Vicente de Carvalho",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11450-420",
+    "telefone": "(13) 2104-5858",
+    "horario": "Seg a Sex 09h–19h • Sáb 09h–14h",
+    "coords": [
+      -23.9415,
+      -46.2862
+    ],
+    "beneficios": "Farmácia de manipulação em Vicente de Carvalho"
+  },
+  {
+    "id": 226,
+    "nome": "Drogaria Avenida — Jardim Boa Esperança",
+    "endereco": "R. Sua Santidade Papa Paulo VI, 18 — Jardim Boa Esperança",
+    "bairro": "Jardim Boa Esperança",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11470-040",
+    "telefone": "(13) 3342-7420",
+    "horario": "Seg a Sáb 08h–22h • Dom 08h30–14h30",
+    "coords": [
+      -23.9522,
+      -46.2824
+    ],
+    "beneficios": "Drogaria local no Jardim Boa Esperança com atendimento humanizado"
+  },
+  {
+    "id": 227,
+    "nome": "Droga Raia — Vila Alzira / Astúrias",
+    "endereco": "R. César Ferragi, 179 — Vila Alzira",
+    "bairro": "Astúrias",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11420-140",
+    "telefone": "(13) 99692-8519",
+    "horario": "Seg a Sáb 24h • Dom 00h–23h",
+    "coords": [
+      -24.0006,
+      -46.2655
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento 24h na região das Astúrias"
+  },
+  {
+    "id": 228,
+    "nome": "Drogaria São Paulo — Vila Alzira / Astúrias",
+    "endereco": "Av. Gen. Rondon, 150 — Vila Alzira",
+    "bairro": "Astúrias",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11420-000",
+    "telefone": "(13) 3389-8775",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9998,
+      -46.2642
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento 24h na Av. General Rondon"
+  },
+  {
+    "id": 229,
+    "nome": "Ultrafarma Popular — Unidade Guarujá (Astúrias)",
+    "endereco": "Av. Gen. Rondon, 296 — Vila Alzira",
+    "bairro": "Astúrias",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11420-000",
+    "telefone": "(13) 3384-8165",
+    "horario": "Todos os dias, 07h às 22h",
+    "coords": [
+      -24.0002,
+      -46.2651
+    ],
+    "beneficios": "Medicamentos genéricos e populares na Vila Alzira / Astúrias"
+  },
+  {
+    "id": 230,
+    "nome": "Drogaria Santo Antônio — Unidade Astúrias",
+    "endereco": "Av. dos Caiçaras, 1171 — Jardim Las Palmas",
+    "bairro": "Astúrias",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11420-440",
+    "telefone": "(13) 3354-4771",
+    "horario": "Ter a Sáb 08h–23h • Dom/Seg 08h–22h",
+    "coords": [
+      -24.0068,
+      -46.2712
+    ],
+    "beneficios": "Medicamentos, perfumaria e entregas rápidas nas Astúrias e Las Palmas"
+  },
+  {
+    "id": 231,
+    "nome": "Home Farma — Praia do Tombo",
+    "endereco": "Estr. Alexandre Migues Rodrigues, 687 — Jardim Las Palmas",
+    "bairro": "Tombo",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11420-125",
+    "telefone": "(13) 99703-4770",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -24.0112,
+      -46.2735
+    ],
+    "beneficios": "Assistência farmacêutica e entrega gratuita na Praia do Tombo"
+  },
+  {
+    "id": 232,
+    "nome": "Droga Raia — Av. Ademar de Barros (Helena Maria)",
+    "endereco": "Av. Ademar de Barros, 2157 — Jardim Helena Maria",
+    "bairro": "Santa Rosa",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11430-003",
+    "telefone": "(13) 99789-9359",
+    "horario": "Seg a Sáb 24h • Dom 00h–23h",
+    "coords": [
+      -23.9874,
+      -46.2708
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento 24h na Av. Ademar de Barros"
+  },
+  {
+    "id": 233,
+    "nome": "Drogaria São Paulo — Jardim Helena Maria",
+    "endereco": "Av. Ademar de Barros, 2105 — Jardim Helena Maria",
+    "bairro": "Santa Rosa",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11432-501",
+    "telefone": "(13) 3389-8772",
+    "horario": "Todos os dias, 07h às 23h",
+    "coords": [
+      -23.9877,
+      -46.2703
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Elenco gratuito e contínuo"
+  },
+  {
+    "id": 234,
+    "nome": "Farma Conde Loja 464 — Vila Santa Rosa",
+    "endereco": "Av. Ademar de Barros, 2291 — Vila Santa Rosa",
+    "bairro": "Santa Rosa",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11430-003",
+    "telefone": "(13) 3379-1899",
+    "horario": "Todos os dias, 07h às 00h",
+    "coords": [
+      -23.9866,
+      -46.2718
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento estendido até meia-noite"
+  },
+  {
+    "id": 235,
+    "nome": "Drogaria Santo Antônio — Unidade Santa Rosa",
+    "endereco": "R. José Vaz Porto, 588 — Vila Santa Rosa",
+    "bairro": "Santa Rosa",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11431-190",
+    "telefone": "(13) 99732-8690",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9829,
+      -46.2752
+    ],
+    "beneficios": "Drogaria na Vila Santa Rosa com entrega rápida"
+  },
+  {
+    "id": 236,
+    "nome": "Farma Unique — Vila Santa Rosa (24h)",
+    "endereco": "Av. Miguel Mussa Gaze, 590 — Vila Santa Rosa",
+    "bairro": "Santa Rosa",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11431-120",
+    "telefone": "(13) 99741-7363",
+    "horario": "Atendimento 24 horas",
+    "coords": [
+      -23.9818,
+      -46.2764
+    ],
+    "beneficios": "Atendimento 24 horas e delivery na Vila Santa Rosa"
+  },
+  {
+    "id": 237,
+    "nome": "Magnafarma — Vila Maia",
+    "endereco": "Av. Dep. Emílio Carlos, 235 — Vila Maia",
+    "bairro": "Vila Maia",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-140",
+    "telefone": "(13) 3383-3492",
+    "horario": "Seg a Sex, 08h30 às 19h",
+    "coords": [
+      -23.9911,
+      -46.262
+    ],
+    "beneficios": "Farmácia de manipulação e medicamentos na Vila Maia"
+  },
+  {
+    "id": 238,
+    "nome": "Farmácia do Cidadão — Vila Júlia (SUS)",
+    "endereco": "R. Marivaldo Fernandes, 275 — Vila Júlia",
+    "bairro": "Vila Júlia",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11410-000",
+    "telefone": "(13) 3308-6517",
+    "horario": "Seg a Sex, 08h às 17h",
+    "coords": [
+      -23.9888,
+      -46.2652
+    ],
+    "beneficios": "Farmácia pública municipal (SUS) — Retirada gratuita e alto custo"
+  },
+  {
+    "id": 239,
+    "nome": "Farmácia Mais Brasil — Vila Lígia",
+    "endereco": "R. Agnelo Xavier, 81 — Vila Lígia",
+    "bairro": "Vila Lígia",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11430-200",
+    "telefone": "(13) 99788-2333",
+    "horario": "Todos os dias, 08h às 23h",
+    "coords": [
+      -23.9845,
+      -46.2682
+    ],
+    "beneficios": "Atendimento farmacêutico domiciliar e entrega gratuita em Guarujá"
+  },
+  {
+    "id": 240,
+    "nome": "Farmácia do Cidadão Jayro Graciola — Jardim dos Pássaros (SUS)",
+    "endereco": "R. Rouxinol, 25 — Jardim dos Pássaros",
+    "bairro": "Jardim dos Pássaros",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11432-150",
+    "telefone": "(13) 3353-1648",
+    "horario": "Seg a Sex, 08h às 17h",
+    "coords": [
+      -23.9742,
+      -46.2665
+    ],
+    "beneficios": "Farmácia pública municipal (SUS) — Medicamentos gratuitos"
+  },
+  {
+    "id": 241,
+    "nome": "Drogaria Santo Antônio — Jardim Primavera",
+    "endereco": "Al. das Margaridas, 295 — Jardim Primavera",
+    "bairro": "Santo Antônio",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11432-240",
+    "telefone": "(13) 3384-1970",
+    "horario": "Seg a Sáb 08h–22h • Dom 09h–14h",
+    "coords": [
+      -23.9781,
+      -46.2688
+    ],
+    "beneficios": "Medicamentos e entregas no Jardim Primavera / Santo Antônio"
+  },
+  {
+    "id": 242,
+    "nome": "Home Farma — Santo Antônio",
+    "endereco": "R. das Magnólias, 385 — Jardim Primavera / Santo Antônio",
+    "bairro": "Santo Antônio",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11432-320",
+    "telefone": "(13) 99703-4770",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9772,
+      -46.2676
+    ],
+    "beneficios": "Assistência farmacêutica e entrega gratuita no bairro Santo Antônio"
+  },
+  {
+    "id": 243,
+    "nome": "Drogaria Santo Antônio — Bairro Santo Antônio",
+    "endereco": "Al. das Tulipas, 660 — Bairro Santo Antônio",
+    "bairro": "Santo Antônio",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11432-250",
+    "telefone": "(13) 99614-4289",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9792,
+      -46.2695
+    ],
+    "beneficios": "Medicamentos e atendimento farmacêutico no Bairro Santo Antônio"
+  },
+  {
+    "id": 244,
+    "nome": "Rede Drogão Popular — Morrinhos",
+    "endereco": "Av. Antenor Pimentel, 140 — Morrinhos",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11495-000",
+    "telefone": "Atendimento presencial",
+    "horario": "Horário comercial",
+    "coords": [
+      -23.9631,
+      -46.2612
+    ],
+    "beneficios": "Drogaria popular na Av. Antenor Pimentel — Morrinhos"
+  },
+  {
+    "id": 245,
+    "nome": "Farma Unique — Morrinhos (Av. Antenor Pimentel)",
+    "endereco": "Av. Antenor Pimentel, 1653 — Morrinhos",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11495-000",
+    "telefone": "(13) 99741-7363",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9585,
+      -46.2584
+    ],
+    "beneficios": "Farmácia Popular Credenciada — Atendimento em Morrinhos"
+  },
+  {
+    "id": 246,
+    "nome": "Rede Farma Unique — Morrinhos (R. João Batista Redinha)",
+    "endereco": "R. João Batista Redinha, 233 — Morrinhos",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11495-017",
+    "telefone": "(13) 3353-2278",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9602,
+      -46.2598
+    ],
+    "beneficios": "Medicamentos, genéricos e delivery em Morrinhos"
+  },
+  {
+    "id": 247,
+    "nome": "Drogaria Medifarma — Morrinhos",
+    "endereco": "R. Dionísio José Lourenço, 81 — Morrinhos",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11495-022",
+    "telefone": "(13) 3383-4169",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9614,
+      -46.2606
+    ],
+    "beneficios": "Medicamentos e entregas rápidas via WhatsApp em Morrinhos"
+  },
+  {
+    "id": 248,
+    "nome": "Drogaria Kativa — Morrinhos",
+    "endereco": "R. Celina Oliveira da Silva, 57 — Morrinhos",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11495-015",
+    "telefone": "Atendimento presencial",
+    "horario": "Horário comercial",
+    "coords": [
+      -23.962,
+      -46.2592
+    ],
+    "beneficios": "Assistência farmacêutica em Morrinhos"
+  },
+  {
+    "id": 249,
+    "nome": "Drogaria Santo Antônio — Morrinhos / Jardim Brasil II",
+    "endereco": "R. Poeta Augusto Frederico Schmidt, 10 — Morrinhos / Jd. Brasil II",
+    "bairro": "Morrinhos",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11497-545",
+    "telefone": "(13) 99657-2963",
+    "horario": "Seg a Sáb 08h–22h • Dom 08h–15h",
+    "coords": [
+      -23.9562,
+      -46.2564
+    ],
+    "beneficios": "Medicamentos e entrega gratuita em Morrinhos e Jardim Brasil II"
+  },
+  {
+    "id": 250,
+    "nome": "Farma Unique — Perequê (Av. Rio Amazonas, 882)",
+    "endereco": "Av. Rio Amazonas, 882 — Balneário Praia do Perequê",
+    "bairro": "Perequê",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11446-132",
+    "telefone": "(13) 3353-2278",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9372,
+      -46.1888
+    ],
+    "beneficios": "Drogaria e delivery no Balneário Praia do Perequê"
+  },
+  {
+    "id": 251,
+    "nome": "Farma Unique — Balneário Praia do Perequê (nº 24)",
+    "endereco": "Av. Rio Amazonas, 24 — Balneário Praia do Perequê",
+    "bairro": "Perequê",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11446-480",
+    "telefone": "(13) 99741-7363",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9362,
+      -46.1825
+    ],
+    "beneficios": "Medicamentos e assistência farmacêutica no Perequê"
+  },
+  {
+    "id": 252,
+    "nome": "Drogaria Santo Antônio — Balneário Praia do Perequê",
+    "endereco": "Av. Rio Amazonas, 151 — Balneário Praia do Perequê",
+    "bairro": "Perequê",
+    "cidade": "Guarujá",
+    "uf": "SP",
+    "cep": "11446-131",
+    "telefone": "(13) 99808-7940",
+    "horario": "Todos os dias, 08h às 22h",
+    "coords": [
+      -23.9366,
+      -46.1838
+    ],
+    "beneficios": "Medicamentos e entregas rápidas na região do Perequê"
   }
 ];
 
