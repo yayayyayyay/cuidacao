@@ -77,12 +77,12 @@
           <!-- Formulário de Login -->
           <form id="loginForm" onsubmit="handleLoginSubmit(event)">
             <div class="form-field">
-              <label for="loginIdentifier">E-mail, CPF ou Cartão SUS</label>
+              <label for="loginIdentifier">E-mail</label>
               <input
-                type="text"
+                type="email"
                 id="loginIdentifier"
                 class="form-input"
-                placeholder="Digite seu CPF, e-mail ou CNS"
+                placeholder="seuemail@exemplo.com"
                 required
               />
             </div>
@@ -130,8 +130,8 @@
             </div>
 
             <div class="form-field">
-              <label for="regDoc">CPF ou Cartão Nacional de Saúde (SUS)</label>
-              <input type="text" id="regDoc" class="form-input" placeholder="000.000.000-00" required />
+              <label for="regDoc">E-mail</label>
+              <input type="email" id="regDoc" class="form-input" placeholder="seuemail@exemplo.com" required />
             </div>
 
             <div class="form-field">
