@@ -101,3 +101,49 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+
+-- Conteúdo de saúde compartilhado pelo site e pelo aplicativo.
+-- Esses dados ficam no mesmo SQLite do mapa, autenticação e denúncias.
+CREATE TABLE IF NOT EXISTS medicines (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  dosage TEXT NOT NULL,
+  category TEXT NOT NULL,
+  prescription TEXT NOT NULL,
+  documents TEXT NOT NULL,
+  pickup_locations TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_medicines_active_category ON medicines(active, category, name);
+
+CREATE TABLE IF NOT EXISTS health_news (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tag TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  body TEXT NOT NULL,
+  image_url TEXT NOT NULL DEFAULT '',
+  published_at TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_health_news_active_date ON health_news(active, published_at DESC);
+
+CREATE TABLE IF NOT EXISTS pharmacy_units (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  address TEXT NOT NULL,
+  neighborhood TEXT NOT NULL,
+  city TEXT NOT NULL,
+  state TEXT NOT NULL,
+  cep TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  hours TEXT NOT NULL,
+  benefits TEXT NOT NULL,
+  latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+  active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pharmacy_units_active_neighborhood ON pharmacy_units(active, neighborhood);

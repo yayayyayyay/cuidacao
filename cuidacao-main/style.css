@@ -1006,6 +1006,14 @@ html[data-theme="dark"] .circle-btn.green-a11y {
   height: auto;
 }
 
+.med-list-load-status {
+  grid-column: 1 / -1;
+  padding: 8px 4px 2px;
+  color: var(--text-muted);
+  font-size: calc(0.74rem * var(--font-scale));
+  text-align: center;
+}
+
 .empty-state-card {
   grid-column: 1 / -1;
 }

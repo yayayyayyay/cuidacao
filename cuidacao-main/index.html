@@ -54,6 +54,9 @@
           <button type="button" class="circle-btn green-a11y" onclick="stepFontSize(1)" title="Aumentar fonte" aria-label="Aumentar fonte">
             <span style="font-size:0.72rem; font-weight:800;">A+</span>
           </button>
+          <button type="button" class="circle-btn green-a11y" onclick="stepFontSize(-1)" title="Diminuir fonte" aria-label="Diminuir fonte">
+            <span style="font-size:0.72rem; font-weight:800;">A−</span>
+          </button>
         </div>
       </div>
 
@@ -359,8 +362,8 @@
 
         <!-- Seção Saúde em Foco -->
         <div class="section-heading" id="homeNewsHeader">
-          <h2>Saúde em Foco</h2>
-          <button type="button" onclick="openAppScreen('saude')">Ver medicamentos</button>
+          <h2>Principais Notícias de Saúde</h2>
+          <button type="button" onclick="loadLiveHealthNews(true)">Atualizar</button>
         </div>
 
         <div class="focus-list" id="homeNewsList"></div>
@@ -383,7 +386,7 @@
         <!-- Alternador Rápido: Catálogo RENAME vs Busca por Farmácia Popular -->
         <div class="pill-row" style="margin-bottom:12px;">
           <button type="button" id="subTabMedCatalogo" class="pill-btn active" onclick="switchSaudeSubTab('catalogo')">
-            Catálogo informativo
+            Catálogo RENAME e alertas
           </button>
           <button type="button" id="subTabFarmaciaPop" class="pill-btn" onclick="switchSaudeSubTab('popular')">
             Buscar Farmácia Popular
@@ -935,6 +938,9 @@
           <div class="map-controls-row">
             <button id="mapOpenNowFilter" type="button" class="pill-btn" aria-pressed="false" onclick="toggleMapOpenNowFilter()">Aberto agora</button>
             <button id="pharmacyLayerToggle" type="button" class="pill-btn active" aria-pressed="true" onclick="togglePharmacyLayer()">Farmácias visíveis</button>
+            <button id="mapStyleToggle" type="button" class="pill-btn" onclick="toggleMapStyle()" aria-label="Alternar estilo do mapa">
+              <span id="mapStyleToggleLabel">Mapa de satélite</span>
+            </button>
             <button type="button" class="pill-btn" onclick="centerMapOnMyLocation()">Minha localização</button>
           </div>
         </div>
@@ -1183,6 +1189,6 @@
   </div>
 
   <!-- Lógica do Aplicativo -->
-  <script src="script.js?v=perfil-a11y-guaruja-3"></script>
+  <script src="script.js?v=health-reference-integration-1"></script>
 </body>
 </html>

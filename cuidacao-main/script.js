@@ -667,7 +667,7 @@ async function markAllNotificationsRead() {
 /* ==========================================================================
 4. CATÁLOGO OFICIAL: GUIA DE MEDICAMENTOS (RENAME / REMUME)
    ========================================================================== */
-const medicamentosData = [
+let medicamentosData = [
   {
     id: 1,
     nome: "Losartana Potássica",
@@ -751,7 +751,28 @@ const MED_CATEGORY_LABELS = {
 
 let currentMedCat = "todos";
 let currentMedQuery = "";
+const MED_WINDOW_SIZE = 30;
+const MED_LOAD_SIZE = 15;
+let currentMedLimit = MED_WINDOW_SIZE;
+let subscribedMedAlerts = getJsonStorage("cuidacao_med_alerts", []);
 const expandedMedIds = new Set();
+let medScrollLoading = false;
+
+function toggleMedArrivalAlert(medId) {
+  const med = medicamentosData.find(item => Number(item.id) === Number(medId));
+  if (!med) return;
+  const id = Number(med.id);
+  const index = subscribedMedAlerts.indexOf(id);
+  if (index === -1) {
+    subscribedMedAlerts.push(id);
+    showToast(`Alerta ativado para ${med.nome}.`);
+  } else {
+    subscribedMedAlerts.splice(index, 1);
+    showToast(`Alerta desativado para ${med.nome}.`);
+  }
+  setJsonStorage("cuidacao_med_alerts", subscribedMedAlerts);
+  renderMedicamentosList();
+}
 
 function toggleMedCard(id) {
   const numericId = Number(id);
@@ -787,6 +808,7 @@ function renderMedicamentosList() {
     const queryMatch = !q || m.nome.toLowerCase().includes(q) || m.dosagem.toLowerCase().includes(q);
     return catMatch && queryMatch;
   });
+  const visibleMedicines = filtered.slice(0, currentMedLimit);
 
   if (filtered.length === 0) {
     container.innerHTML = `
@@ -802,7 +824,7 @@ function renderMedicamentosList() {
     return;
   }
 
-  container.innerHTML = filtered.map(med => {
+  container.innerHTML = visibleMedicines.map(med => {
     const isExpanded = expandedMedIds.has(med.id);
     const catLabel = MED_CATEGORY_LABELS[med.categoria] || "Uso geral";
     return `
@@ -846,6 +868,10 @@ function renderMedicamentosList() {
                 <span class="status-dot"></span>
                 <span>Sem consulta de estoque</span>
               </span>
+              <button type="button" class="pill-btn ${subscribedMedAlerts.includes(Number(med.id)) ? "active" : ""}" onclick="event.stopPropagation(); toggleMedArrivalAlert(${Number(med.id)})">
+                ${subscribedMedAlerts.includes(Number(med.id)) ? ICONS.check : ICONS.bell}
+                <span>${subscribedMedAlerts.includes(Number(med.id)) ? "Alerta ativo" : "Receber alerta"}</span>
+              </button>
               <button type="button" class="pill-btn" onclick="openHealthUnitsOnMap()">
                 ${ICONS.pin}
                 <span>Ver unidades no mapa</span>
@@ -855,16 +881,45 @@ function renderMedicamentosList() {
         </div>
       </article>
     `;
-  }).join("");
+  }).join("") + (visibleMedicines.length < filtered.length ? `
+    <div class="med-list-load-status" aria-live="polite">Continue rolando para ver mais medicamentos</div>
+  ` : "");
+}
+
+function loadMoreMedicamentos() {
+  if (medScrollLoading) return;
+  const filtered = medicamentosData.filter(m => {
+    const catMatch = currentMedCat === "todos" || m.categoria === currentMedCat;
+    const q = currentMedQuery.toLowerCase().trim();
+    const queryMatch = !q || m.nome.toLowerCase().includes(q) || m.dosagem.toLowerCase().includes(q);
+    return catMatch && queryMatch;
+  });
+  if (currentMedLimit >= filtered.length) return;
+
+  medScrollLoading = true;
+  currentMedLimit = Math.min(currentMedLimit + MED_LOAD_SIZE, filtered.length);
+  renderMedicamentosList();
+  window.setTimeout(() => { medScrollLoading = false; }, 100);
+}
+
+function handleMedicamentosScroll() {
+  const container = document.getElementById("medicamentosListContainer");
+  const screen = document.getElementById("screen-saude");
+  if (!container || !screen || !screen.classList.contains("active")) return;
+  if (container.getBoundingClientRect().bottom <= window.innerHeight + 350) {
+    loadMoreMedicamentos();
+  }
 }
 
 function searchMedicamentos(query) {
   currentMedQuery = query;
+  currentMedLimit = MED_WINDOW_SIZE;
   renderMedicamentosList();
 }
 
 function filterMedByCategory(cat, btnEl) {
   currentMedCat = cat;
+  currentMedLimit = MED_WINDOW_SIZE;
   document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
   renderMedicamentosList();
@@ -895,6 +950,7 @@ function switchSaudeSubTab(tab) {
 5. BUSCA POR FARMÁCIA POPULAR (API VIACEP + LOCAIS DO MAPA)
    ========================================================================== */
 let currentFpQuery = "";
+let farmaciaPopularData = [];
 const expandedFpIds = new Set();
 
 function toggleFpCard(id) {
@@ -926,11 +982,11 @@ function renderFarmaciaPopularResults() {
   const countLabel = document.getElementById("fpCountLabel");
   if (!container) return;
 
-  if (!mapLocationsLoaded) {
+  if (!farmaciaPopularData.length) {
     container.innerHTML = `
       <div class="app-card empty-state-card" style="text-align:center; padding:18px 12px;">
         <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-secondary);">
-          Carregando unidades cadastradas no mapa...
+          Carregando unidades da Farmácia Popular...
         </p>
       </div>
     `;
@@ -938,10 +994,8 @@ function renderFarmaciaPopularResults() {
   }
 
   const q = currentFpQuery.toLocaleLowerCase("pt-BR").trim();
-  const filtered = mapLocations.filter(location =>
-    location.isPharmacy &&
-    location.hasPopularPharmacy &&
-    (!q || `${location.name} ${location.address} ${location.categoryName}`.toLocaleLowerCase("pt-BR").includes(q))
+  const filtered = farmaciaPopularData.filter(location =>
+    !q || `${location.name} ${location.address} ${location.neighborhood} ${location.city} ${location.cep}`.toLocaleLowerCase("pt-BR").includes(q)
   );
 
   if (countLabel) {
@@ -964,9 +1018,7 @@ function renderFarmaciaPopularResults() {
 
   container.innerHTML = filtered.map(fp => {
     const isExpanded = expandedFpIds.has(String(fp.id));
-    const shortAddr = summarizePharmacyAddress(fp.address);
-    const status = getMapLocationStatus(fp.openingHours);
-    const services = Array.isArray(fp.services) ? fp.services.slice(0, 4) : [];
+    const shortAddr = `${fp.address} — ${fp.neighborhood}`;
     const safeId = escapeHtml(fp.id);
 
     return `
@@ -992,22 +1044,15 @@ function renderFarmaciaPopularResults() {
             <div class="med-meta-box">
               <div class="med-row">
                 <strong>Endereço:</strong>
-                <span>${escapeHtml(fp.address || "Endereço não informado")}</span>
+                <span>${escapeHtml(`${fp.address} — ${fp.neighborhood}, ${fp.city}/${fp.state} · CEP ${fp.cep}`)}</span>
               </div>
-              <div class="med-row">
-                <strong>Horário:</strong>
-                <span class="${status.open ? "fp-status-open" : ""}">${escapeHtml(status.text)}</span>
-              </div>
-              ${services.length > 0 ? `
-                <div class="med-row">
-                  <strong>Serviços:</strong>
-                  <span>${escapeHtml(services.join(" • "))}</span>
-                </div>
-              ` : ""}
+              <div class="med-row"><strong>Horário:</strong><span>${escapeHtml(fp.hours)}</span></div>
+              <div class="med-row"><strong>Telefone:</strong><span>${escapeHtml(fp.phone)}</span></div>
+              <div class="med-row"><strong>Benefícios:</strong><span>${escapeHtml(fp.benefits)}</span></div>
             </div>
 
             <div class="med-actions-bar">
-              <span class="fp-demo-note">Cadastro demonstrativo — confirme com a unidade</span>
+              <span class="fp-demo-note">Confirme credenciamento e disponibilidade com a unidade</span>
               <button
                 type="button"
                 class="pill-btn active"
@@ -1092,9 +1137,18 @@ async function focusFarmaciaPopularOnMap(id) {
   await new Promise(resolve => setTimeout(resolve, 180));
   if (mapLocationsLoadPromise) await mapLocationsLoadPromise;
   if (!leafletMapInstance || !mapLocationsLoaded) return;
-  const location = mapLocations.find(item => item.id === id && item.isPharmacy && item.hasPopularPharmacy);
+  const pharmacy = farmaciaPopularData.find(item => String(item.id) === String(id));
+  if (!pharmacy) {
+    showToast("Farmácia não encontrada no banco de dados.");
+    return;
+  }
+
+  const location = mapLocations.find(item =>
+    item.isPharmacy && item.name.toLocaleLowerCase("pt-BR").includes(pharmacy.name.split(" — ")[0].toLocaleLowerCase("pt-BR"))
+  );
   if (!location) {
-    showToast("Este local não está cadastrado como ponto Farmácia Popular no mapa.");
+    if (leafletMapInstance) leafletMapInstance.setView([pharmacy.latitude, pharmacy.longitude], 16, { animate: true });
+    showToast(`Localização destacada: ${pharmacy.name}`);
     return;
   }
 
@@ -1206,7 +1260,7 @@ function updateScopedProgressBar(barSelector, activeStep) {
 /* ==========================================================================
 8. NOTÍCIAS, COMUNIDADE, SISTEMA DE APOIO E FEEDBACKS
    ========================================================================== */
-const newsData = [
+let newsData = [
   {
     id: 1,
     tag: "Campanha de Vacinação",
@@ -1317,6 +1371,122 @@ function renderNewsCards(searchQuery = "") {
       </div>
     </article>
   `).join("");
+}
+
+// Implementação trazida da referência /home/igor/Projetos/cuidacao-main:
+// notícias de saúde atualizadas a partir do RSS, com cache local e fallback.
+const NEWS_CACHE_KEY = "cuidacao_health_news_cache_v1";
+const LIVE_HEALTH_FEEDS = [
+  { source: "Metrópoles Saúde", url: "https://www.metropoles.com/feed/saude" },
+  { source: "Agência Brasil Saúde", url: "https://agenciabrasil.ebc.com.br/rss/saude/feed.xml" }
+];
+let liveNewsLoading = false;
+
+function stripNewsHtml(value) {
+  const div = document.createElement("div");
+  div.innerHTML = String(value || "");
+  return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function formatHealthNewsDate(value) {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "Atualizado recentemente";
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+async function fetchHealthNewsFeed() {
+  for (const feed of LIVE_HEALTH_FEEDS) {
+    try {
+      const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+      const response = await fetch(endpoint);
+      if (!response.ok) continue;
+      const payload = await response.json();
+      if (!payload || payload.status !== "ok" || !Array.isArray(payload.items)) continue;
+      const items = payload.items.slice(0, 10).map((item, index) => {
+        const description = stripNewsHtml(item.description || item.content || "");
+        return {
+          id: 5000 + index,
+          tag: feed.source,
+          title: stripNewsHtml(item.title || "Notícia de Saúde"),
+          date: formatHealthNewsDate(item.pubDate),
+          desc: description.slice(0, 180),
+          img: item.thumbnail || item.enclosure?.link || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80",
+          fullText: description || "Leia a notícia completa na fonte.",
+          link: item.link || ""
+        };
+      });
+      if (items.length) return items;
+    } catch (_) {
+      // Tenta a próxima fonte e mantém o cache se estiver offline.
+    }
+  }
+  return null;
+}
+
+async function loadLiveHealthNews(showFeedback = false) {
+  if (liveNewsLoading) return;
+  liveNewsLoading = true;
+  if (!showFeedback) {
+    const cached = getJsonStorage(NEWS_CACHE_KEY, null);
+    if (Array.isArray(cached) && cached.length) {
+      newsData = cached;
+      renderNewsCards();
+    }
+  }
+  try {
+    const fresh = await fetchHealthNewsFeed();
+    if (fresh && fresh.length) {
+      newsData = fresh;
+      setJsonStorage(NEWS_CACHE_KEY, fresh);
+      renderNewsCards();
+      if (showFeedback) showToast("Principais notícias de saúde atualizadas.");
+    } else if (showFeedback) {
+      showToast("Não foi possível atualizar agora. Exibindo as notícias salvas.");
+    }
+  } finally {
+    liveNewsLoading = false;
+  }
+}
+
+async function loadHealthContent() {
+  try {
+    const [medicineResponse, newsResponse, pharmacyResponse] = await Promise.all([
+      apiRequest("/api/v1/health/medicines"),
+      apiRequest("/api/v1/health/news"),
+      apiRequest("/api/v1/health/pharmacies")
+    ]);
+    if (Array.isArray(medicineResponse.data) && medicineResponse.data.length) {
+      medicamentosData = medicineResponse.data.map(item => ({
+        id: item.id,
+        nome: item.name,
+        dosagem: item.dosage,
+        categoria: item.category,
+        receita: item.prescription,
+        docs: item.documents,
+        locais: item.pickup_locations
+      }));
+      renderMedicamentosList();
+    }
+    if (Array.isArray(newsResponse.data) && newsResponse.data.length) {
+      newsData = newsResponse.data.map(item => ({
+        id: item.id,
+        tag: item.tag,
+        title: item.title,
+        date: new Date(`${item.published_at}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }),
+        desc: item.summary,
+        img: item.image_url,
+        fullText: item.body
+      }));
+      renderNewsCards();
+    }
+    if (Array.isArray(pharmacyResponse.data)) {
+      farmaciaPopularData = pharmacyResponse.data;
+      renderFarmaciaPopularResults();
+    }
+  } catch (error) {
+    // O conteúdo inicial continua visível como fallback, mas o banco é a fonte oficial.
+    console.warn("Não foi possível carregar o conteúdo de saúde do banco:", error.message);
+  }
 }
 
 function openNewsDetail(id) {
@@ -2323,6 +2493,8 @@ let mapUserMarker = null;
 let mapReferenceCoords = [...DEFAULT_MAP_CENTER];
 
 let mapCurrentDomain = "all";
+let mapCurrentCategory = "all";
+let mapOpenNowOnly = false;
 let mapSearchQuery = "";
 let mapSearchTimer = null;
 let mapStyle = "satellite";
@@ -2472,6 +2644,14 @@ function updateMapFilterButtons() {
     const val = btn.getAttribute("data-mapfilter");
     btn.classList.toggle("active", val === mapCurrentDomain);
   });
+  document.querySelectorAll("[data-map-category]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-map-category") === mapCurrentCategory);
+  });
+  const openNowButton = document.getElementById("mapOpenNowFilter");
+  if (openNowButton) {
+    openNowButton.classList.toggle("active", mapOpenNowOnly);
+    openNowButton.setAttribute("aria-pressed", String(mapOpenNowOnly));
+  }
 }
 
 function prefersReducedMapMotion() {
@@ -2923,6 +3103,9 @@ function renderMapPoints() {
     distanceMeters: getMapDistanceMeters(location.coords)
   })).filter(location => {
     if (mapCurrentDomain !== "all" && location.domain !== mapCurrentDomain) return false;
+    if (mapCurrentCategory === "farmacia_popular" && !location.hasPopularPharmacy) return false;
+    if (mapCurrentCategory !== "all" && mapCurrentCategory !== "farmacia_popular" && location.categoryId !== mapCurrentCategory) return false;
+    if (mapOpenNowOnly && !getMapLocationStatus(location.openingHours).open) return false;
     if (mapSearchQuery) {
       const searchable = [
         location.name,
@@ -3018,6 +3201,19 @@ function renderMapPoints() {
 
 function filterMapPoints(type) {
   mapCurrentDomain = ["health", "animal", "environment"].includes(type) ? type : "all";
+  updateMapFilterButtons();
+  renderMapPoints();
+}
+
+function setMapCategoryFilter(category) {
+  const validCategories = ["all", "farmacia_popular", "cat-1", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6"];
+  mapCurrentCategory = validCategories.includes(category) ? category : "all";
+  updateMapFilterButtons();
+  renderMapPoints();
+}
+
+function toggleMapOpenNowFilter() {
+  mapOpenNowOnly = !mapOpenNowOnly;
   updateMapFilterButtons();
   renderMapPoints();
 }
@@ -3265,9 +3461,16 @@ function applyFontScaleByIndex(indexValue) {
 
 function stepFontSize(delta) {
   const cur = parseInt(getStorage("cuidacao_font_idx", "1"), 10);
-  const next = Math.max(0, Math.min(4, (Number.isNaN(cur) ? 1 : cur) + delta));
+  const current = Number.isNaN(cur) ? 1 : cur;
+  let next = current + delta;
+  // Ao chegar ao maior tamanho, o próximo A+ retorna ao padrão (100%).
+  if (delta > 0 && current >= 4) next = 1;
+  if (delta < 0 && current <= 0) next = 1;
+  next = Math.max(0, Math.min(4, next));
   applyFontScaleByIndex(next);
-  showToast("Escala tipográfica: " + fontNames[next]);
+  showToast(next === 1 && ((delta > 0 && current >= 4) || (delta < 0 && current <= 0))
+    ? "Escala tipográfica restaurada ao normal: 100%"
+    : "Escala tipográfica: " + fontNames[next]);
 }
 
 function toggleQuickThemeFromLogin() {
@@ -3471,6 +3674,8 @@ window.addEventListener("DOMContentLoaded", () => {
   updateNotificationBadge();
   renderNotificationsList();
   renderMedicamentosList();
+  window.addEventListener("scroll", handleMedicamentosScroll, { passive: true });
+  document.getElementById("mainScrollArea")?.addEventListener("scroll", handleMedicamentosScroll, { passive: true });
   renderNewsCards();
   selectDenunciaType("ambiental");
   showDenunciaStep(1);
@@ -3482,4 +3687,7 @@ window.addEventListener("DOMContentLoaded", () => {
   setupCharacterCounters();
   loadMapLocations();
   initializeUserSession();
+  loadHealthContent();
+  loadLiveHealthNews(false);
+  setInterval(() => loadLiveHealthNews(false), 5 * 60 * 1000);
 });

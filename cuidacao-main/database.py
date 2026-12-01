@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SCHEMA_PATH = ROOT / "database" / "schema.sql"
 SEED_PATH = ROOT / "data" / "locations.json"
+REFERENCE_MEDICINES_PATH = Path("/home/igor/Projetos/cuidacao-main/medicamentos-anvisa.json")
 DATABASE_PATH = Path(os.environ.get("CUIDACAO_DB_PATH", ROOT / "data" / "cuidacao.sqlite"))
 LEGACY_SEED_IDS = (
     "ong-saude-litoral",
@@ -27,6 +28,32 @@ LEGACY_SEED_IDS = (
     "farmacia-sao-paulo-santa-rosa",
     "farmacia-raia-vicente-carvalho",
     "farmacia-conde-vicente-carvalho",
+)
+
+MEDICINE_SEED = (
+    ("Losartana Potássica", "50 mg (Comprimido)", "pressao", "Receita comum — validade conforme orientação profissional.", "Documento oficial com foto e Cartão SUS.", "Farmácia Polo Vicente de Carvalho e UBSs"),
+    ("Cloridrato de Metformina", "850 mg (Comprimido)", "diabetes", "Receita comum — validade conforme orientação profissional.", "Documento oficial com foto e Cartão SUS.", "Farmácia Polo Vicente de Carvalho e UBSs"),
+    ("Amoxicilina", "500 mg (Cápsula)", "antibiotico", "Receita de controle especial em 2 vias.", "Documento do paciente e receita válida.", "Farmácia Básica Vila Maia e Farmácia Polo Vicente de Carvalho"),
+    ("Dipirona Monoidratada", "500 mg (Comprimido ou Solução Oral)", "dor", "Consulte um profissional de saúde sobre a necessidade de receita.", "Documento oficial com foto e Cartão SUS.", "UBSs e Unidades de Pronto Atendimento"),
+    ("Omeprazol", "20 mg (Cápsula)", "dor", "Receita conforme orientação profissional.", "Documento oficial com foto e Cartão SUS.", "Farmácia Básica Vila Maia e farmácias das UBSs"),
+    ("Glibenclamida", "5 mg (Comprimido)", "diabetes", "Receita comum — validade conforme orientação profissional.", "Documento com foto, Cartão SUS e receita médica.", "UBS Vila Baiana e UBSs do município"),
+    ("Cefalexina", "500 mg (Cápsula)", "antibiotico", "Receita de controle especial em 2 vias.", "Documento do paciente e comprador, e receita válida.", "Farmácia Polo Vicente de Carvalho e UBS Vila Maia"),
+    ("Hidroclorotiazida", "25 mg (Comprimido)", "pressao", "Receita comum — validade conforme orientação profissional.", "Documento com foto e Cartão SUS.", "Farmácia Central e farmácias das UBSs"),
+)
+
+NEWS_SEED = (
+    ("Campanha de Vacinação", "Mutirão de atualização vacinal nas UBS do município", "Horários ampliados para imunização e vacinas de rotina.", "A Secretaria de Saúde ampliou o atendimento das salas de vacina nas UBS. Leve a caderneta de vacinação e o Cartão SUS para conferir as doses.", "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=420&q=80", "2026-10-27"),
+    ("Prevenção de Endemias", "Combate integrado a focos do mosquito Aedes aegypti", "Vistoria nos bairros e orientação sobre descarte seguro de recipientes.", "Agentes ambientais e de saúde percorrem os bairros para eliminar criadouros. A população também pode comunicar focos pelos canais oficiais.", "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80", "2026-10-25"),
+    ("Proteção Animal", "Feira de adoção responsável e agendamento de castração", "ONGs parceiras oferecem atendimento e orientações de guarda responsável.", "Animais acolhidos estarão disponíveis para adoção consciente, com cadastro para mutirão gratuito de castração e microchipagem.", "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=420&q=80", "2026-10-23"),
+)
+
+PHARMACY_SEED = (
+    (201, "Drogaria São Paulo — Unidade Credenciada", "Av. Puglisi, 430", "Pitangueiras", "Guarujá", "SP", "11410-001", "(13) 3386-2100", "Todos os dias, 07h às 23h", "Elenco oficial gratuito e medicamentos subsidiados", -23.9932, -46.2568),
+    (202, "Droga Raia — Aqui Tem Farmácia Popular", "Av. Dom Pedro I, 1210", "Enseada", "Guarujá", "SP", "11440-001", "(13) 3355-4410", "Seg a Dom, 07h às 22h", "Dispensação mediante CPF, documento com foto e receita médica", -23.9828, -46.2294),
+    (203, "Farma Conde — Unidade Vicente de Carvalho", "Av. Thiago Ferreira, 685", "Vicente de Carvalho", "Guarujá", "SP", "11450-001", "(13) 3342-1980", "Seg a Sáb, 08h às 21h", "Atendimento do Programa Farmácia Popular e Dignidade Menstrual", -23.9401, -46.2882),
+    (204, "Drogasil — Unidade Farmácia Popular Vila Maia", "Av. Adhemar de Barros, 1540", "Vila Maia", "Guarujá", "SP", "11430-003", "(13) 3387-5090", "Atendimento 24h", "Medicamentos gratuitos para hipertensão e diabetes e descontos", -23.9895, -46.2635),
+    (205, "Drogaria Pague Menos — Unidade Paecara", "Av. Santos Dumont, 920", "Paecara", "Guarujá", "SP", "11460-002", "(13) 3352-8800", "Seg a Sáb, 07h às 22h", "Dispensação gratuita com receita do SUS ou particular", -23.9378, -46.2840),
+    (206, "Drogaria Bifarma — Unidade Regional Gonzaga", "Av. Ana Costa, 482", "Gonzaga", "Santos", "SP", "11060-002", "(13) 3284-1122", "Seg a Dom, 07h às 23h", "Cobertura regional na Baixada Santista", -23.9665, -46.3328),
 )
 
 
@@ -160,6 +187,84 @@ def initialize_database(db_path=DATABASE_PATH):
             ],
         )
         connection.execute("PRAGMA user_version = 4")
+
+        now = "2026-12-01T00:00:00+00:00"
+        for medicine in MEDICINE_SEED:
+            connection.execute(
+                """INSERT INTO medicines (name, dosage, category, prescription, documents, pickup_locations, updated_at)
+                   SELECT ?, ?, ?, ?, ?, ?, ?
+                   WHERE NOT EXISTS (SELECT 1 FROM medicines WHERE name = ? AND dosage = ?)""",
+                (*medicine, now, medicine[0], medicine[1]),
+            )
+        # Importa a base completa de medicamentos da referência do app uma única vez.
+        # A interface continua paginando os resultados para não travar o celular.
+        existing_anvisa = connection.execute(
+            "SELECT 1 FROM medicines WHERE name = ? LIMIT 1", ("- ALCOOL GEL QUALITY",)
+        ).fetchone()
+        # A importação completa é feita no banco real do aplicativo. Bancos
+        # temporários de testes continuam leves e usam apenas o catálogo base.
+        if db_path == DATABASE_PATH and not existing_anvisa and REFERENCE_MEDICINES_PATH.is_file():
+            try:
+                reference_payload = json.loads(REFERENCE_MEDICINES_PATH.read_text(encoding="utf-8"))
+                reference_items = reference_payload.get("itens", [])
+                for item in reference_items:
+                    if not isinstance(item, list) or not item or not str(item[0]).strip():
+                        continue
+                    name = str(item[0]).strip()
+                    active_ingredient = str(item[1] or "").strip() if len(item) > 1 else ""
+                    registration = str(item[2] or "").strip() if len(item) > 2 else ""
+                    therapeutic_class = str(item[3] or "").strip() if len(item) > 3 else ""
+                    category = str(item[4] or "outros").strip() if len(item) > 4 else "outros"
+                    dosage = " • ".join(part for part in (active_ingredient, therapeutic_class) if part) or "Registro ANVISA"
+                    connection.execute(
+                        """INSERT INTO medicines (name, dosage, category, prescription, documents, pickup_locations, updated_at)
+                           SELECT ?, ?, ?, ?, ?, ?, ?
+                           WHERE NOT EXISTS (SELECT 1 FROM medicines WHERE name = ? AND dosage = ?)""",
+                        (name, dosage, category, f"Registro {registration or 'ANVISA'} — consulte a bula e um profissional de saúde.", "Consulte a exigência da receita e os documentos na unidade.", "Farmácias e drogarias; confirme disponibilidade.", now, name, dosage),
+                    )
+            except (OSError, json.JSONDecodeError, TypeError):
+                pass
+        for news in NEWS_SEED:
+            connection.execute(
+                """INSERT INTO health_news (tag, title, summary, body, image_url, published_at, updated_at)
+                   SELECT ?, ?, ?, ?, ?, ?, ?
+                   WHERE NOT EXISTS (SELECT 1 FROM health_news WHERE title = ?)""",
+                (*news, now, news[1]),
+            )
+        for pharmacy in PHARMACY_SEED:
+            connection.execute(
+                """INSERT INTO pharmacy_units
+                   (id, name, address, neighborhood, city, state, cep, phone, hours, benefits, latitude, longitude, updated_at)
+                   SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                   WHERE NOT EXISTS (SELECT 1 FROM pharmacy_units WHERE id = ?)""",
+                (*pharmacy, now, pharmacy[0]),
+            )
+
+
+def list_medicines(db_path=DATABASE_PATH):
+    with database_connection(db_path) as connection:
+        rows = connection.execute(
+            "SELECT id, name, dosage, category, prescription, documents, pickup_locations FROM medicines WHERE active = 1 ORDER BY name"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_health_news(db_path=DATABASE_PATH):
+    with database_connection(db_path) as connection:
+        rows = connection.execute(
+            "SELECT id, tag, title, summary, body, image_url, published_at FROM health_news WHERE active = 1 ORDER BY published_at DESC, id DESC"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_pharmacy_units(db_path=DATABASE_PATH):
+    with database_connection(db_path) as connection:
+        rows = connection.execute(
+            """SELECT id, name, address, neighborhood, city, state, cep, phone, hours,
+                      benefits, latitude, longitude
+               FROM pharmacy_units WHERE active = 1 ORDER BY city, neighborhood, name"""
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 @contextmanager
