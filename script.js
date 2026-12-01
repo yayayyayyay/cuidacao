@@ -422,8 +422,25 @@ function handleForgotPassword() {
   showToast(`Instruções de redefinição enviadas para ${val}.`);
 }
 
-function handleLoginSubmit(e) {
+const DEMO_ACCOUNT_DEFAULT = {
+  nome: "Morador CuidAção",
+  documento: "morador@cuidacao.org.br",
+  email: "morador@cuidacao.org.br",
+  bairro: "Vicente de Carvalho",
+  password: "cuidacao2026"
+};
+
+function ensureDemoAccountSaved() {
+  const profiles = getAllAccountProfiles();
+  if (!profiles[DEMO_ACCOUNT_DEFAULT.email]) {
+    saveAccountProfileRecord(DEMO_ACCOUNT_DEFAULT, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
+  }
+}
+
+async function handleLoginSubmit(e) {
   e.preventDefault();
+  ensureDemoAccountSaved();
+
   const identifier = document.getElementById("loginIdentifier").value.trim();
   const password = document.getElementById("loginPassword").value;
 
@@ -432,40 +449,66 @@ function handleLoginSubmit(e) {
     return;
   }
 
-  let displayName = identifier.includes("@")
-    ? identifier.split("@")[0].replace(/[._-]/g, " ")
-    : "Morador Autenticado";
-
-  displayName = displayName.replace(/\b\w/g, l => l.toUpperCase());
+  // Tenta autenticar no backend SQLite caso esteja rodando no mesmo servidor
+  try {
+    const resp = await fetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: identifier, password })
+    });
+    const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const data = await resp.json();
+      if (resp.ok && data && data.user) {
+        currentUser = {
+          nome: data.user.name || identifier,
+          documento: data.user.email || identifier,
+          bairro: data.user.neighborhood || "Guarujá",
+          email: data.user.email || identifier,
+          password
+        };
+        saveAccountProfileRecord(currentUser);
+        setJsonStorage("cuidacao_user_session", currentUser);
+        completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
+        return;
+      }
+      if (resp.status === 404 || resp.status === 401 || resp.status === 400 || resp.status === 429) {
+        showToast(data.message || data.error || 'Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"');
+        return;
+      }
+    }
+  } catch (_) {
+    // Modo estático (GitHub Pages / Netlify / APK): valida contra o banco local de contas cadastradas
+  }
 
   const profiles = getAllAccountProfiles();
-  const existingProfile = profiles[identifier.toLowerCase()];
+  const key = identifier.toLowerCase();
+  const existingProfile = profiles[key];
 
-  if (existingProfile && existingProfile.password && existingProfile.password !== password) {
+  if (!existingProfile || !existingProfile.password) {
+    showToast('Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"');
+    return;
+  }
+
+  if (existingProfile.password !== password) {
     showToast("Senha incorreta para esta conta.");
     return;
   }
 
-  currentUser = existingProfile
-    ? {
-        nome: existingProfile.nome,
-        documento: existingProfile.documento,
-        bairro: existingProfile.bairro,
-        email: existingProfile.email
-      }
-    : {
-        nome: displayName,
-        documento: identifier,
-        bairro: "Vicente de Carvalho",
-        email: identifier
-      };
+  currentUser = {
+    nome: existingProfile.nome,
+    documento: existingProfile.documento,
+    bairro: existingProfile.bairro,
+    email: existingProfile.email,
+    password: existingProfile.password
+  };
 
   saveAccountProfileRecord(currentUser);
   setJsonStorage("cuidacao_user_session", currentUser);
   completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
 }
 
-function handleRegisterSubmit(e) {
+async function handleRegisterSubmit(e) {
   e.preventDefault();
   const nome = document.getElementById("regName").value.trim();
   const doc = document.getElementById("regDoc").value.trim();
@@ -486,6 +529,25 @@ function handleRegisterSubmit(e) {
     showToast("Já existe uma conta cadastrada com este documento. Faça login.");
     switchAuthTab("login");
     return;
+  }
+
+  // Se o backend SQLite estiver ativo na mesma origem, salva a nova conta no banco SQLite
+  try {
+    const resp = await fetch("/api/v1/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: nome, email: doc, neighborhood: bairro, password: regPass })
+    });
+    const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const data = await resp.json();
+      if (!resp.ok && (resp.status === 409 || resp.status === 400)) {
+        showToast(data.message || data.error || "Não foi possível concluir o cadastro.");
+        return;
+      }
+    }
+  } catch (_) {
+    // Modo estático (GitHub Pages / Netlify / APK): salva localmente de forma persistente
   }
 
   currentUser = {
