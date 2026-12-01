@@ -67,7 +67,7 @@ const palavrasProibidasExatas = [
   "idiota", "idiotas", "imbecil", "imbecis", "escroto", "escrota", "retardado", "retardada",
   "mongoloide", "canalha", "pilantra", "safado", "safada", "cagao", "cagar",
   "nojento", "nojenta", "maldito", "maldita", "estupido", "estupida", "cretino", "cretina",
-  "verme", "trouxa", "besta", "lixo"
+  "trouxa"
 ];
 
 const expressoesProibidas = [
@@ -110,10 +110,32 @@ const palavrasProibidasSimplesSet = new Set(
   palavrasProibidasExatas.map(w => colapsarRepeticoesSimples(w))
 );
 
+const radicaisSemEspaco = [
+  "arrombad", "caralh", "karalh", "bucet", "bocet", "desgracad", "vagabund",
+  "prostitut", "boquet", "punhet", "siriric", "xoxot", "xerec", "piroc",
+  "fodid", "fudid", "cuzao", "cuzinh", "cuzon", "viadinh", "retardad",
+  "mongoloid", "porra", "merda", "cacete", "bosta", "piranha", "escroto",
+  "escrota", "otario", "otaria", "babaca", "idiota", "imbecil", "canalha",
+  "pilantra", "biscate", "rameira", "traveco", "sapatao", "filhodaputa",
+  "filhadaputa", "vaitomarnocu", "vaisefoder", "vaisefuder", "paunocu",
+  "enfianocu", "vaiamerda", "casadocaralho"
+];
+
+const radicaisSemEspacoSimples = radicaisSemEspaco.map(r => colapsarRepeticoesSimples(r));
+
 function contemLinguagemInadequada(texto) {
   if (!texto) return false;
   const limpo = normalizarTextoModeracao(texto);
   if (!limpo) return false;
+
+  // 1) Checagem sem NENHUM espaço para bloquear quebras no meio da palavra (ex: "arrom bada", "ca ralho", "mer da")
+  const semEspacos = limpo.replace(/\s+/g, "");
+  const semEspacosSimples = colapsarRepeticoesSimples(semEspacos);
+  for (let i = 0; i < radicaisSemEspaco.length; i++) {
+    if (semEspacos.includes(radicaisSemEspaco[i]) || semEspacosSimples.includes(radicaisSemEspacoSimples[i])) {
+      return true;
+    }
+  }
 
   const versoes = [
     limpo,
@@ -121,7 +143,7 @@ function contemLinguagemInadequada(texto) {
     colapsarRepeticoesSimples(limpo)
   ];
 
-  // Também detecta tentativas com letras separadas (ex: "p o r r a", "f.d.p", "c-a-r-a-l-h-o")
+  // 2) Checagem de letras separadas (ex: "p o r r a", "f.d.p")
   const tokensOriginais = limpo.split(" ");
   let compactado = "";
   let sequenciaCurta = "";
@@ -138,6 +160,19 @@ function contemLinguagemInadequada(texto) {
   compactado = compactado.trim();
   if (compactado && compactado !== limpo) {
     versoes.push(compactado, colapsarRepeticoes(compactado), colapsarRepeticoesSimples(compactado));
+  }
+
+  // 3) Checagem de palavras divididas em 2 ou 3 partes adjacentes (ex: "pu ta", "vi ado", "fo da", "va dia")
+  for (let i = 0; i < tokensOriginais.length; i++) {
+    for (let len = 2; len <= 3 && i + len <= tokensOriginais.length; len++) {
+      const partes = tokensOriginais.slice(i, i + len);
+      if (partes.every(pt => pt.length <= 5)) {
+        const unido = partes.join("");
+        if (unido.length >= 3 && (palavrasProibidasExatas.includes(unido) || palavrasProibidasSimplesSet.has(colapsarRepeticoesSimples(unido)))) {
+          return true;
+        }
+      }
+    }
   }
 
   for (const v of versoes) {
