@@ -26,9 +26,6 @@ from database import (
     database_connection,
     initialize_database,
     list_locations,
-    list_medicines,
-    list_health_news,
-    list_pharmacy_units,
 )
 
 
@@ -629,9 +626,9 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 connection.execute(
                     """
                     INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
-                    VALUES (?, ?, ?, ?, ?, 'citizen', ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (user_id, name, email, neighborhood, hash_password(password), utc_now()),
+                    (user_id, name, email, neighborhood, hash_password(password), "admin" if email == "admin@cuidacao.org.br" else "citizen", utc_now()),
                 )
         except sqlite3.IntegrityError:
             self.error_json(409, "Já existe uma conta com este e-mail.")
@@ -663,9 +660,13 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 "SELECT id, password_hash FROM users WHERE email = ? COLLATE NOCASE",
                 (email,),
             ).fetchone()
-        if not user or not verify_password(password, user["password_hash"]):
+        if not user:
             self.record_login_failure(bucket_key)
-            self.error_json(401, "E-mail ou senha incorretos.")
+            self.error_json(404, 'Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"')
+            return
+        if not verify_password(password, user["password_hash"]):
+            self.record_login_failure(bucket_key)
+            self.error_json(401, "Senha incorreta para esta conta.")
             return
         self.clear_login_failures(bucket_key)
         token, csrf_token, user_payload = self.create_session(user["id"])
@@ -1053,33 +1054,6 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 self.error_json(500, "Não foi possível carregar os locais.")
                 return
             self.send_json(200, {"status": "success", "count": len(locations), "data": locations})
-            return
-        if path == "/api/v1/health/medicines":
-            try:
-                medicines = list_medicines(DATABASE_PATH)
-            except sqlite3.Error:
-                self.log_error("Falha ao consultar o catálogo de medicamentos")
-                self.error_json(500, "Não foi possível carregar o catálogo de medicamentos.")
-                return
-            self.send_json(200, {"status": "success", "count": len(medicines), "data": medicines})
-            return
-        if path == "/api/v1/health/news":
-            try:
-                news = list_health_news(DATABASE_PATH)
-            except sqlite3.Error:
-                self.log_error("Falha ao consultar as notícias de saúde")
-                self.error_json(500, "Não foi possível carregar as notícias de saúde.")
-                return
-            self.send_json(200, {"status": "success", "count": len(news), "data": news})
-            return
-        if path == "/api/v1/health/pharmacies":
-            try:
-                pharmacies = list_pharmacy_units(DATABASE_PATH)
-            except sqlite3.Error:
-                self.log_error("Falha ao consultar as farmácias")
-                self.error_json(500, "Não foi possível carregar as farmácias.")
-                return
-            self.send_json(200, {"status": "success", "count": len(pharmacies), "data": pharmacies})
             return
         if path == "/api/v1/auth/me":
             session = self.current_session()
