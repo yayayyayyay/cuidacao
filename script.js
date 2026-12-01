@@ -54,25 +54,109 @@ const ICONS = {
   trash: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`
 };
 
-const palavrasProibidas = [
-    "merda", "porra", "caralho", "boceta", "buceta", "carai", 
-    "foda", "foder", "fodido", "puta", "puto", "cuzão", "cuzinho", "cu",
-    "arrombado", "viado", "corno", "vadia", "piranha", "vagabundo",
-    "desgraçado", "desgraça", "miserável"
+const palavrasProibidasExatas = [
+  "cu", "fdp", "pqp", "vsf", "vtnc", "tnc", "pnc", "kct", "krl", "krlh", "bct",
+  "puta", "puto", "putas", "putos", "foda", "fodase", "foder", "foderam", "fodido", "fodida",
+  "fuder", "fudido", "fudida", "bosta", "bostas", "merda", "merdas", "porra", "porras",
+  "carai", "karai", "caralho", "karalho", "cacete", "kacete", "buceta", "boceta",
+  "xoxota", "xereca", "xota", "boquete", "punheta", "siririca", "piroca", "pinto",
+  "cuzao", "cuzinho", "cuzona", "arrombado", "arrombada", "viado", "viadinho",
+  "bicha", "sapatao", "traveco", "corno", "corna", "cornudo", "vadia", "vadias",
+  "piranha", "piranhas", "vagabundo", "vagabunda", "prostituta", "rameira", "biscate",
+  "desgracado", "desgracada", "desgraca", "miseravel", "otario", "otaria", "babaca",
+  "idiota", "idiotas", "imbecil", "imbecis", "escroto", "escrota", "retardado", "retardada",
+  "mongoloide", "canalha", "pilantra", "safado", "safada", "cagao", "cagar",
+  "nojento", "nojenta", "maldito", "maldita", "estupido", "estupida", "cretino", "cretina",
+  "verme", "trouxa", "besta", "lixo"
 ];
 
+const expressoesProibidas = [
+  "filho da puta", "filha da puta", "filhos da puta", "vai tomar no cu", "tomar no cu",
+  "vai se foder", "vai se fuder", "pau no cu", "enfia no cu", "vai a merda",
+  "vai pra puta", "casa do caralho", "vai pro inferno", "cala a boca", "calaboca",
+  "lixo humano", "bando de lixo", "arrombad", "caralh", "karalh", "bucet", "bocet",
+  "desgracad", "vagabund", "prostitut", "boquet", "punhet", "siriric", "xoxot", "xerec",
+  "piroc", "fodid", "fudid", "cuzao", "cuzinh", "cuzon", "viadinh", "retardad", "mongoloid"
+];
+
+const palavrasProibidas = [...palavrasProibidasExatas];
+
+function normalizarTextoModeracao(texto) {
+  if (!texto) return "";
+  return String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[@4]/g, "a")
+    .replace(/3/g, "e")
+    .replace(/[1!|]/g, "i")
+    .replace(/0/g, "o")
+    .replace(/[$5]/g, "s")
+    .replace(/7/g, "t")
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function colapsarRepeticoes(str) {
+  return str.replace(/([a-z])\1{2,}/g, "$1$1");
+}
+
+function colapsarRepeticoesSimples(str) {
+  return str.replace(/([a-z])\1+/g, "$1");
+}
+
+const palavrasProibidasSimplesSet = new Set(
+  palavrasProibidasExatas.map(w => colapsarRepeticoesSimples(w))
+);
+
 function contemLinguagemInadequada(texto) {
-    if(!texto) return false;
-    // Substitui caracteres comuns usados para burlar (ex: 0->o, @->a, 1->i, 3->e)
-    let t = texto.toLowerCase();
-    t = t.replace(/@/g, 'a').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/!/g, 'i');
-    
-    // Remove pontuação e espaços múltiplos
-    t = t.replace(/[^\w\s]/gi, '').replace(/\s+/g, ' ');
-    
-    const palavras = t.split(' ');
-    
-    return palavras.some(palavra => palavrasProibidas.includes(palavra) || palavrasProibidas.some(p => palavra.includes(p) && p.length > 3));
+  if (!texto) return false;
+  const limpo = normalizarTextoModeracao(texto);
+  if (!limpo) return false;
+
+  const versoes = [
+    limpo,
+    colapsarRepeticoes(limpo),
+    colapsarRepeticoesSimples(limpo)
+  ];
+
+  // Também detecta tentativas com letras separadas (ex: "p o r r a", "f.d.p", "c-a-r-a-l-h-o")
+  const tokensOriginais = limpo.split(" ");
+  let compactado = "";
+  let sequenciaCurta = "";
+  for (const tk of tokensOriginais) {
+    if (tk.length === 1) {
+      sequenciaCurta += tk;
+    } else {
+      if (sequenciaCurta.length >= 2) compactado += " " + sequenciaCurta;
+      sequenciaCurta = "";
+      compactado += " " + tk;
+    }
+  }
+  if (sequenciaCurta.length >= 2) compactado += " " + sequenciaCurta;
+  compactado = compactado.trim();
+  if (compactado && compactado !== limpo) {
+    versoes.push(compactado, colapsarRepeticoes(compactado), colapsarRepeticoesSimples(compactado));
+  }
+
+  for (const v of versoes) {
+    const palavras = v.split(" ");
+    for (const palavra of palavras) {
+      if (palavrasProibidasExatas.includes(palavra) || palavrasProibidasSimplesSet.has(colapsarRepeticoesSimples(palavra))) return true;
+    }
+    for (const exp of expressoesProibidas) {
+      if (v.includes(exp)) return true;
+    }
+  }
+  return false;
+}
+
+function censurarTexto(texto) {
+  if (!texto) return "";
+  return String(texto).replace(/[A-Za-zÀ-ÿ0-9@$!|]+/g, token =>
+    contemLinguagemInadequada(token) ? "***" : token
+  );
 }
 
 function renderStarIcons(count) {
@@ -246,6 +330,10 @@ function handleProfileSave(e) {
     showToast("Preencha nome e bairro.");
     return;
   }
+  if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(bairro)) {
+    showToast("Ops! Linguagem inadequada detectada no perfil. Use um nome respeitoso.");
+    return;
+  }
   currentUser.nome = nome;
   currentUser.bairro = bairro;
   setJsonStorage("cuidacao_user_session", currentUser);
@@ -351,6 +439,10 @@ function handleRegisterSubmit(e) {
 
   if (!nome || !doc || regPass.length < 6) {
     showToast("Preencha todos os campos e use uma senha de pelo menos 6 caracteres.");
+    return;
+  }
+  if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(doc)) {
+    showToast("Ops! Linguagem inadequada detectada no cadastro. Use dados respeitosos.");
     return;
   }
 
@@ -641,6 +733,10 @@ function toggleMedArrivalAlert(medId) {
 function requestCustomMedNotification(medName) {
   const cleanName = (medName || "").trim();
   if (!cleanName) return;
+  if (contemLinguagemInadequada(cleanName)) {
+    showToast("Ops! Linguagem inadequada detectada. Informe o nome correto do medicamento.");
+    return;
+  }
 
   notificationsList.unshift({
     id: Date.now(),
@@ -2227,7 +2323,7 @@ function handleDenunciaSubmit(e) {
 
   if(!descricao || !local) return;
 
-  if (contemLinguagemInadequada(descricao)) {
+  if (contemLinguagemInadequada(local) || contemLinguagemInadequada(descricao)) {
       showToast("Ops! Linguagem inadequada detectada. Por favor, seja objetivo e respeitoso no relato.");
       return;
   }
