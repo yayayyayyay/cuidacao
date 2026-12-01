@@ -740,6 +740,7 @@ let currentMedCat = "todos";
 let currentMedQuery = "";
 let currentMedLimit = 30;
 let anvisaCatalogLoaded = false;
+let anvisaCatalogLoading = false;
 let anvisaCatalogTotal = 0;
 
 function inferAnvisaPrescription(reg, classe, appCat) {
@@ -757,7 +758,8 @@ function inferAnvisaPrescription(reg, classe, appCat) {
 }
 
 async function loadAnvisaCatalog() {
-  if (anvisaCatalogLoaded) return;
+  if (anvisaCatalogLoaded || anvisaCatalogLoading) return;
+  anvisaCatalogLoading = true;
   try {
     const resp = await fetch("./medicamentos-anvisa.json");
     if (!resp.ok) return;
@@ -790,6 +792,8 @@ async function loadAnvisaCatalog() {
     renderMedicamentosList();
   } catch (_) {
     // Mantém catálogo base SUS/RENAME caso o arquivo JSON ainda não esteja presente
+  } finally {
+    anvisaCatalogLoading = false;
   }
 }
 
@@ -2641,6 +2645,7 @@ function showToast(message) {
 14. INICIALIZAÇÃO
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
+  loadAnvisaCatalog();
   if (currentUser) {
     saveAccountProfileRecord(currentUser);
     applyAccountPreferencesToUI(getCurrentAccountPrefs());
@@ -2819,5 +2824,4 @@ function toggleFavoriteMed(medId) {
     showToast("Salvo em Meus Remédios na sua conta.");
   }
   renderMedicamentosList();
-  loadAnvisaCatalog();
 }
