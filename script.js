@@ -738,6 +738,65 @@ const medicamentosData = [
 
 let currentMedCat = "todos";
 let currentMedQuery = "";
+let currentMedLimit = 30;
+let anvisaCatalogLoaded = false;
+let anvisaCatalogTotal = 0;
+
+function inferAnvisaPrescription(reg, classe, appCat) {
+  const txt = `${reg} ${classe}`.toUpperCase();
+  if (appCat === "antibiotico" || txt.includes("ANTIBIOT") || txt.includes("ANTIMICROB")) {
+    return "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias (RDC 471/2021)";
+  }
+  if (txt.includes("ANSIOLIT") || txt.includes("ANTIDEPRESS") || txt.includes("ANTIPSICOT") || txt.includes("ANTICONVULSIV") || txt.includes("PSICO") || txt.includes("ENTORPECENT")) {
+    return "Receita de Controle Especial / Notificação de Receita (Portaria SVS/MS nº 344/98)";
+  }
+  if (txt.includes("BAIXO RISCO") || txt.includes("FITOTER") || txt.includes("DINAMIZADO")) {
+    return "Medicamento Isento de Prescrição (MIP) ou conforme orientação farmacêutica na embalagem";
+  }
+  return "Venda sob prescrição médica (tarja vermelha) ou MIP conforme bula oficial ANVISA";
+}
+
+async function loadAnvisaCatalog() {
+  if (anvisaCatalogLoaded) return;
+  try {
+    const resp = await fetch("./medicamentos-anvisa.json");
+    if (!resp.ok) return;
+    const payload = await resp.json();
+    const list = Array.isArray(payload && payload.itens) ? payload.itens : [];
+    if (list.length === 0) return;
+
+    anvisaCatalogLoaded = true;
+    anvisaCatalogTotal = list.length;
+
+    let nextId = 10001;
+    for (let i = 0; i < list.length; i++) {
+      const [nome, pa, reg, classe, appCat] = list[i];
+      const doseParts = [];
+      if (pa) doseParts.push(`Princípio ativo: ${pa}`);
+      if (classe) doseParts.push(classe);
+      medicamentosData.push({
+        id: nextId++,
+        nome: nome,
+        dosagem: doseParts.join(" • ") || `Categoria regulatória: ${reg || "ANVISA"}`,
+        principioAtivo: pa || "",
+        classe: classe || "",
+        badge: `ANVISA • ${reg || "Registrado"}`,
+        categoria: appCat || "outros",
+        receita: inferAnvisaPrescription(reg, classe, appCat),
+        docs: "Documento oficial com foto (e CPF/Receita quando exigido na farmácia ou Farmácia Popular)",
+        locais: "Farmácias e drogarias comerciais em todo o Brasil (e SUS/Farmácia Popular quando contemplado)"
+      });
+    }
+    renderMedicamentosList();
+  } catch (_) {
+    // Mantém catálogo base SUS/RENAME caso o arquivo JSON ainda não esteja presente
+  }
+}
+
+function loadMoreMedicamentos() {
+  currentMedLimit += 30;
+  renderMedicamentosList();
+}
 
 function renderMedicamentosList() {
   const container = document.getElementById("medicamentosListContainer");
@@ -747,15 +806,24 @@ function renderMedicamentosList() {
     ? getCurrentAccountPrefs().favoriteMeds
     : [];
 
+  const qNorm = typeof normalizeSearchText === "function"
+    ? normalizeSearchText(currentMedQuery)
+    : currentMedQuery.toLowerCase().trim();
+
   const filtered = medicamentosData.filter(m => {
     const catMatch = currentMedCat === "todos"
       ? true
       : currentMedCat === "favoritos"
         ? favMeds.includes(m.id)
         : m.categoria === currentMedCat;
-    const q = currentMedQuery.toLowerCase().trim();
-    const queryMatch = !q || m.nome.toLowerCase().includes(q) || m.dosagem.toLowerCase().includes(q);
-    return catMatch && queryMatch;
+
+    if (!catMatch) return false;
+    if (!qNorm) return true;
+
+    const hay = typeof normalizeSearchText === "function"
+      ? normalizeSearchText(`${m.nome} ${m.dosagem} ${m.principioAtivo || ""} ${m.classe || ""} ${m.badge || ""}`)
+      : `${m.nome} ${m.dosagem} ${m.principioAtivo || ""} ${m.classe || ""}`.toLowerCase();
+    return hay.includes(qNorm);
   });
 
   if (filtered.length === 0 && currentMedCat === "favoritos" && !currentMedQuery.trim()) {
@@ -790,9 +858,22 @@ function renderMedicamentosList() {
     return;
   }
 
-  container.innerHTML = filtered.map(med => {
+  const visibleItems = filtered.slice(0, currentMedLimit);
+  const summaryBanner = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; padding:0 2px;">
+      <span style="font-size:calc(0.72rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">
+        Exibindo ${visibleItems.length.toLocaleString("pt-BR")} de ${filtered.length.toLocaleString("pt-BR")} medicamento(s)
+      </span>
+      <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">
+        ${anvisaCatalogLoaded ? "Base Oficial ANVISA + SUS" : "Catálogo SUS / RENAME"}
+      </span>
+    </div>
+  `;
+
+  const cardsHtml = visibleItems.map(med => {
     const isSubscribed = subscribedMedAlerts.includes(med.id);
     const isFav = favMeds.includes(med.id);
+    const badgeLabel = med.badge || "SUS / RENAME";
     return `
       <article class="med-card">
         <div class="med-header">
@@ -800,7 +881,7 @@ function renderMedicamentosList() {
             <h3 class="med-name">${med.nome}</h3>
             <span class="med-dose">${med.dosagem}</span>
           </div>
-          <span class="badge-pill">SUS / RENAME</span>
+          <span class="badge-pill">${badgeLabel}</span>
         </div>
 
         <div class="med-meta-box">
@@ -819,10 +900,10 @@ function renderMedicamentosList() {
         </div>
 
         <div class="med-actions-bar">
-          <span class="status-indicator" aria-label="Status: Disponível na rede">
+          <span class="status-indicator" aria-label="Status: Registro ativo ANVISA">
             <span class="status-dot" aria-hidden="true"></span>
             <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
-            <span>Disponível na rede</span>
+            <span>${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}</span>
           </span>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <button
@@ -859,15 +940,31 @@ function renderMedicamentosList() {
       </article>
     `;
   }).join("");
+
+  const remaining = filtered.length - visibleItems.length;
+  const loadMoreBtn = remaining > 0 ? `
+    <button
+      type="button"
+      class="btn-main"
+      style="margin-top:10px;"
+      onclick="loadMoreMedicamentos()"
+    >
+      Carregar mais medicamentos (+${Math.min(30, remaining)} de ${remaining.toLocaleString("pt-BR")} restantes)
+    </button>
+  ` : "";
+
+  container.innerHTML = summaryBanner + cardsHtml + loadMoreBtn;
 }
 
 function searchMedicamentos(query) {
   currentMedQuery = query;
+  currentMedLimit = 30;
   renderMedicamentosList();
 }
 
 function filterMedByCategory(cat, btnEl) {
   currentMedCat = cat;
+  currentMedLimit = 30;
   document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
   renderMedicamentosList();
@@ -2722,4 +2819,5 @@ function toggleFavoriteMed(medId) {
     showToast("Salvo em Meus Remédios na sua conta.");
   }
   renderMedicamentosList();
+  loadAnvisaCatalog();
 }
