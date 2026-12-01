@@ -422,6 +422,249 @@ function handleForgotPassword() {
   showToast(`Instruções de redefinição enviadas para ${val}.`);
 }
 
+const ADMIN_EMAILS = ["admin@cuidacao.org.br"];
+const ADMIN_MEDS_STATE_KEY = "cuidacao_admin_meds_state_v1";
+const ADMIN_FARMACIAS_KEY = "cuidacao_admin_farmacias_v1";
+
+function isCurrentUserAdmin() {
+  if (!currentUser) return false;
+  const mail = String(currentUser.email || currentUser.documento || "").trim().toLowerCase();
+  return currentUser.role === "admin" || ADMIN_EMAILS.includes(mail);
+}
+
+function getAdminMedsState() {
+  const st = getJsonStorage(ADMIN_MEDS_STATE_KEY, null);
+  if (st && typeof st === "object") {
+    return {
+      added: Array.isArray(st.added) ? st.added : [],
+      edited: st.edited && typeof st.edited === "object" ? st.edited : {},
+      deleted: Array.isArray(st.deleted) ? st.deleted : []
+    };
+  }
+  return { added: [], edited: {}, deleted: [] };
+}
+
+function saveAdminMedsState(st) {
+  setJsonStorage(ADMIN_MEDS_STATE_KEY, st);
+}
+
+function applyAdminMedsState() {
+  const st = getAdminMedsState();
+  // Remove deletados
+  if (st.deleted.length > 0) {
+    for (let i = medicamentosData.length - 1; i >= 0; i--) {
+      if (st.deleted.includes(medicamentosData[i].id)) {
+        medicamentosData.splice(i, 1);
+      }
+    }
+  }
+  // Aplica edições
+  for (let i = 0; i < medicamentosData.length; i++) {
+    const ov = st.edited[String(medicamentosData[i].id)];
+    if (ov) {
+      medicamentosData[i] = Object.assign({}, medicamentosData[i], ov);
+    }
+  }
+  // Insere adicionados no topo (evitando duplicata)
+  for (let i = st.added.length - 1; i >= 0; i--) {
+    const item = st.added[i];
+    if (!st.deleted.includes(item.id) && !medicamentosData.some(m => m.id === item.id)) {
+      medicamentosData.unshift(item);
+    }
+  }
+}
+
+function adminAddMedicamento() {
+  if (!isCurrentUserAdmin()) return;
+  const nome = prompt("Nome do novo medicamento:");
+  if (!nome || !nome.trim()) return;
+  const dosagem = prompt("Dosagem e forma (ex: 500 mg (Comprimido)):", "500 mg (Comprimido)") || "Conforme bula";
+  const categoria = (prompt("Categoria (pressao, diabetes, antibiotico, dor ou outros):", "outros") || "outros").trim().toLowerCase();
+  const receita = prompt("Receituário:", "Receita Comum (1 via)") || "Receita Comum (1 via)";
+  const docs = prompt("Documentos necessários:", "Documento oficial com foto e Cartão SUS") || "Documento oficial com foto";
+  const locais = prompt("Unidades / Locais:", "Farmácias municipais e rede credenciada de Guarujá") || "Rede de Guarujá";
+
+  const st = getAdminMedsState();
+  const newMed = {
+    id: Date.now(),
+    nome: nome.trim(),
+    dosagem: dosagem.trim(),
+    categoria: ["pressao", "diabetes", "antibiotico", "dor", "outros"].includes(categoria) ? categoria : "outros",
+    receita: receita.trim(),
+    docs: docs.trim(),
+    locais: locais.trim(),
+    badge: "ADMIN • CuidAção"
+  };
+  st.added.unshift(newMed);
+  saveAdminMedsState(st);
+  medicamentosData.unshift(newMed);
+  renderMedicamentosList();
+  showToast(`Medicamento "${newMed.nome}" adicionado!`);
+}
+
+function adminEditMedicamento(medId) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = medicamentosData.findIndex(m => m.id === medId);
+  if (idx === -1) return;
+  const cur = medicamentosData[idx];
+
+  const nome = prompt("Editar nome do medicamento:", cur.nome);
+  if (nome === null) return;
+  const dosagem = prompt("Editar dosagem / forma:", cur.dosagem);
+  if (dosagem === null) return;
+  const receita = prompt("Editar receituário:", cur.receita);
+  if (receita === null) return;
+  const docs = prompt("Editar documentos:", cur.docs);
+  if (docs === null) return;
+  const locais = prompt("Editar unidades/locais:", cur.locais);
+  if (locais === null) return;
+
+  const updated = Object.assign({}, cur, {
+    nome: nome.trim() || cur.nome,
+    dosagem: dosagem.trim() || cur.dosagem,
+    receita: receita.trim() || cur.receita,
+    docs: docs.trim() || cur.docs,
+    locais: locais.trim() || cur.locais
+  });
+  medicamentosData[idx] = updated;
+
+  const st = getAdminMedsState();
+  const addedIdx = st.added.findIndex(a => a.id === medId);
+  if (addedIdx >= 0) {
+    st.added[addedIdx] = updated;
+  } else {
+    st.edited[String(medId)] = {
+      nome: updated.nome,
+      dosagem: updated.dosagem,
+      receita: updated.receita,
+      docs: updated.docs,
+      locais: updated.locais
+    };
+  }
+  saveAdminMedsState(st);
+  renderMedicamentosList();
+  showToast(`Medicamento "${updated.nome}" atualizado!`);
+}
+
+function adminDeleteMedicamento(medId) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = medicamentosData.findIndex(m => m.id === medId);
+  if (idx === -1) return;
+  const med = medicamentosData[idx];
+  if (!confirm(`Excluir o medicamento "${med.nome}" do catálogo?`)) return;
+
+  medicamentosData.splice(idx, 1);
+  const st = getAdminMedsState();
+  st.added = st.added.filter(a => a.id !== medId);
+  if (!st.deleted.includes(medId)) st.deleted.push(medId);
+  saveAdminMedsState(st);
+  renderMedicamentosList();
+  showToast(`Medicamento "${med.nome}" removido.`);
+}
+
+function loadAdminFarmaciasOverrides() {
+  const saved = getJsonStorage(ADMIN_FARMACIAS_KEY, null);
+  if (Array.isArray(saved) && saved.length > 0) {
+    farmaciaPopularData.splice(0, farmaciaPopularData.length, ...saved);
+  }
+}
+
+function saveAdminFarmaciasState() {
+  setJsonStorage(ADMIN_FARMACIAS_KEY, farmaciaPopularData);
+}
+
+function adminAddFarmacia() {
+  if (!isCurrentUserAdmin()) return;
+  const nome = prompt("Nome da nova farmácia em Guarujá:");
+  if (!nome || !nome.trim()) return;
+  const endereco = prompt("Endereço completo:", "Av. Puglisi, 100 — Centro") || "Guarujá - SP";
+  const bairro = prompt("Bairro em Guarujá:", "Centro") || "Centro";
+  const cep = prompt("CEP:", "11410-000") || "11410-000";
+  const telefone = prompt("Telefone:", "(13) 3300-0000") || "Atendimento presencial";
+  const horario = prompt("Horário de funcionamento:", "Todos os dias, 08h às 22h") || "Horário comercial";
+  const beneficios = prompt("Descrição / Benefícios:", "Farmácia Popular Credenciada em Guarujá") || "Farmácia em Guarujá";
+
+  const nova = {
+    id: Date.now(),
+    nome: nome.trim(),
+    endereco: endereco.trim(),
+    bairro: bairro.trim(),
+    cidade: "Guarujá",
+    uf: "SP",
+    cep: cep.trim(),
+    telefone: telefone.trim(),
+    horario: horario.trim(),
+    coords: [-23.9932, -46.2568],
+    beneficios: beneficios.trim()
+  };
+  farmaciaPopularData.unshift(nova);
+  saveAdminFarmaciasState();
+  renderFarmaciaPopularResults();
+  showToast(`Farmácia "${nova.nome}" adicionada!`);
+}
+
+function adminEditFarmacia(fpId) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = farmaciaPopularData.findIndex(f => f.id === fpId);
+  if (idx === -1) return;
+  const cur = farmaciaPopularData[idx];
+
+  const nome = prompt("Editar nome da farmácia:", cur.nome);
+  if (nome === null) return;
+  const endereco = prompt("Editar endereço:", cur.endereco);
+  if (endereco === null) return;
+  const bairro = prompt("Editar bairro:", cur.bairro);
+  if (bairro === null) return;
+  const cep = prompt("Editar CEP:", cur.cep);
+  if (cep === null) return;
+  const telefone = prompt("Editar telefone:", cur.telefone);
+  if (telefone === null) return;
+  const horario = prompt("Editar horário:", cur.horario);
+  if (horario === null) return;
+  const beneficios = prompt("Editar benefícios:", cur.beneficios);
+  if (beneficios === null) return;
+
+  farmaciaPopularData[idx] = Object.assign({}, cur, {
+    nome: nome.trim() || cur.nome,
+    endereco: endereco.trim() || cur.endereco,
+    bairro: bairro.trim() || cur.bairro,
+    cep: cep.trim() || cur.cep,
+    telefone: telefone.trim() || cur.telefone,
+    horario: horario.trim() || cur.horario,
+    beneficios: beneficios.trim() || cur.beneficios
+  });
+  saveAdminFarmaciasState();
+  renderFarmaciaPopularResults();
+  showToast(`Farmácia "${farmaciaPopularData[idx].nome}" atualizada!`);
+}
+
+function adminDeleteFarmacia(fpId) {
+  if (!isCurrentUserAdmin()) return;
+  const idx = farmaciaPopularData.findIndex(f => f.id === fpId);
+  if (idx === -1) return;
+  const fp = farmaciaPopularData[idx];
+  if (!confirm(`Excluir a farmácia "${fp.nome}"?`)) return;
+  farmaciaPopularData.splice(idx, 1);
+  saveAdminFarmaciasState();
+  renderFarmaciaPopularResults();
+  showToast(`Farmácia "${fp.nome}" removida.`);
+}
+
+function adminChangeDenunciaStatus(id) {
+  if (!isCurrentUserAdmin()) return;
+  const d = denunciasHistory.find(item => item.id === id);
+  if (!d) return;
+  const novoStatus = prompt(
+    "Novo status da denúncia (ex: Protocolo registrado, Em análise, Equipe técnica acionada, Concluída):",
+    d.status
+  );
+  if (!novoStatus || !novoStatus.trim()) return;
+  d.status = novoStatus.trim();
+  setJsonStorage("cuidacao_denuncias", denunciasHistory);
+  renderDenunciasHistory();
+  showToast(`Status atualizado para "${d.status}".`);
+}
+
 const DEMO_ACCOUNT_DEFAULT = {
   nome: "Morador CuidAção",
   documento: "morador@cuidacao.org.br",
@@ -983,6 +1226,7 @@ async function loadAnvisaCatalog() {
         locais: "Farmácias e drogarias comerciais em todo o Brasil (e SUS/Farmácia Popular quando contemplado)"
       });
     }
+    applyAdminMedsState();
     renderMedicamentosList();
   } catch (_) {
     // Mantém catálogo base SUS/RENAME caso o arquivo JSON ainda não esteja presente
@@ -1079,7 +1323,13 @@ function renderMedicamentosList() {
   }
 
   const visibleItems = filtered.slice(0, currentMedLimit);
-  const summaryBanner = `
+  const adminMedBar = isCurrentUserAdmin() ? `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(21,153,71,0.12); border:1px solid var(--brand-primary);">
+      <span style="font-size:calc(0.73rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Medicamentos</span>
+      <button type="button" class="pill-btn active" onclick="adminAddMedicamento()">+ Novo Medicamento</button>
+    </div>
+  ` : "";
+  const summaryBanner = adminMedBar + `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; padding:0 2px;">
       <span style="font-size:calc(0.72rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">
         Exibindo ${visibleItems.length.toLocaleString("pt-BR")} de ${filtered.length.toLocaleString("pt-BR")} medicamento(s)
@@ -1172,6 +1422,10 @@ function renderMedicamentosList() {
               ${isSubscribed ? ICONS.check : ICONS.bell}
               <span>${isSubscribed ? 'Alerta ativo' : 'Alerta'}</span>
             </button>
+            ${isCurrentUserAdmin() ? `
+              <button type="button" class="pill-btn" onclick="event.stopPropagation(); adminEditMedicamento(${med.id})">Editar</button>
+              <button type="button" class="pill-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="event.stopPropagation(); adminDeleteMedicamento(${med.id})">Excluir</button>
+            ` : ""}
           </div>
         </div>
       </article>
@@ -2253,7 +2507,13 @@ function renderFarmaciaPopularResults() {
     return;
   }
 
-  container.innerHTML = filtered.map(fp => `
+  const adminFpBar = isCurrentUserAdmin() ? `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(21,153,71,0.12); border:1px solid var(--brand-primary);">
+      <span style="font-size:calc(0.73rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Farmácias</span>
+      <button type="button" class="pill-btn active" onclick="adminAddFarmacia()">+ Nova Farmácia</button>
+    </div>
+  ` : "";
+  container.innerHTML = adminFpBar + filtered.map(fp => `
     <div class="app-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
         <span class="badge-pill" style="margin:0;">Farmácia Popular Credenciada</span>
@@ -2288,6 +2548,10 @@ function renderFarmaciaPopularResults() {
           ${ICONS.pin}
           <span>Visualizar no Mapa</span>
         </button>
+        ${isCurrentUserAdmin() ? `
+          <button type="button" class="pill-btn" style="margin-left:6px;" onclick="adminEditFarmacia(${fp.id})">Editar</button>
+          <button type="button" class="pill-btn" style="margin-left:6px; color:#dc2626; border-color:#fca5a5;" onclick="adminDeleteFarmacia(${fp.id})">Excluir</button>
+        ` : ""}
       </div>
     </div>
   `).join("");
@@ -2791,7 +3055,7 @@ function renderCommunityFeed() {
     const isSupported = post.apoiadores.includes(userEmail);
     const feedbacks = Array.isArray(post.feedbacks) ? post.feedbacks : [];
     const isPanelOpen = !!openFeedbackPanels[post.id];
-    const isAuthor = userEmail === post.autorEmail;
+    const isAuthor = userEmail === post.autorEmail || isCurrentUserAdmin();
 
     const avgRating = feedbacks.length > 0
       ? (feedbacks.reduce((acc, f) => acc + (Number(f.nota) || 5), 0) / feedbacks.length).toFixed(1)
@@ -2876,7 +3140,7 @@ function renderCommunityFeed() {
                   <span class="feedback-author">${fb.autor}</span>
                   <div style="display:flex; gap: 8px; align-items:center;">
                       <span class="feedback-stars" aria-label="Nota ${fb.nota} de 5">${renderStarIcons(fb.nota)}</span>
-                      ${fb.autorEmail === userEmail ? `
+                      ${(fb.autorEmail === userEmail || isCurrentUserAdmin()) ? `
                         <button type="button" style="background: none; border: none; color: #dc2626; cursor: pointer;" onclick="deleteFeedback(${post.id}, ${fb.id})" title="Excluir comentário">
                             ${ICONS.trash}
                         </button>
@@ -2991,7 +3255,7 @@ function deletePost(postId) {
     const postIndex = communityData.findIndex(item => item.id === postId);
     if (postIndex === -1) return;
     
-    if (communityData[postIndex].autorEmail !== currentUser.email) {
+    if (communityData[postIndex].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
         showToast("Você não tem permissão para excluir esta publicação.");
         return;
     }
@@ -3012,7 +3276,7 @@ function deleteFeedback(postId, fbId) {
     const fbIndex = post.feedbacks.findIndex(f => f.id === fbId);
     if (fbIndex === -1) return;
 
-    if (post.feedbacks[fbIndex].autorEmail !== currentUser.email) {
+    if (post.feedbacks[fbIndex].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
         showToast("Você não tem permissão para excluir este comentário.");
         return;
     }
@@ -3402,7 +3666,12 @@ function renderDenunciasHistory() {
         <span class="badge-pill" style="margin:0;">Protocolo #${d.protocolo}</span>
         <div style="display:flex; gap: 8px; align-items: center;">
             <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">${d.categoria}</span>
-            ${d.autorEmail === userEmail ? `
+            ${isCurrentUserAdmin() ? `
+              <button type="button" class="pill-btn" style="padding: 2px 8px; font-size:0.68rem;" onclick="adminChangeDenunciaStatus(${d.id})" title="Alterar status (Admin)">
+                  Status
+              </button>
+            ` : ""}
+            ${(d.autorEmail === userEmail || isCurrentUserAdmin()) ? `
               <button type="button" class="btn-outline" style="padding: 2px 6px; width: auto; color: #dc2626; border-color: #fca5a5;" onclick="deleteDenuncia(${d.id})" title="Excluir denúncia">
                   ${ICONS.trash}
               </button>
@@ -3435,7 +3704,7 @@ function deleteDenuncia(id) {
     const index = denunciasHistory.findIndex(d => d.id === id);
     if (index === -1) return;
 
-    if (denunciasHistory[index].autorEmail !== currentUser.email) {
+    if (denunciasHistory[index].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
         showToast("Você não tem permissão para excluir esta denúncia.");
         return;
     }
@@ -3920,6 +4189,8 @@ function showToast(message) {
 14. INICIALIZAÇÃO
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
+  applyAdminMedsState();
+  loadAdminFarmaciasOverrides();
   loadAnvisaCatalog();
   loadLiveHealthNews(false);
   setInterval(() => loadLiveHealthNews(false), 5 * 60 * 1000);
