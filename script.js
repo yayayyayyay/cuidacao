@@ -979,14 +979,106 @@ const farmaciaPopularData = [
 
 let currentFpQuery = "";
 let dynamicCepUnit = null;
+let activeCepResolved = null;
+let latestCepRequestId = 0;
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function formatCepDigits(digits) {
+  const clean = String(digits || "").replace(/\D/g, "").slice(0, 8);
+  return clean.length === 8 ? `${clean.slice(0, 5)}-${clean.slice(5)}` : clean;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchCepDetails(cepDigits) {
+  // 1) ViaCEP (principal)
+  try {
+    const data = await fetchJsonWithTimeout(`https://viacep.com.br/ws/${cepDigits}/json/`, 5500);
+    if (data && data.erro) {
+      return { notFound: true };
+    }
+    if (data && (data.localidade || data.uf)) {
+      return {
+        cep: data.cep || formatCepDigits(cepDigits),
+        logradouro: data.logradouro || "",
+        bairro: data.bairro || "",
+        cidade: data.localidade || "",
+        uf: data.uf || "",
+        coords: null
+      };
+    }
+  } catch (_) {
+    // Fallback para BrasilAPI v2
+  }
+
+  // 2) BrasilAPI v2 (fallback com coordenadas)
+  try {
+    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v2/${cepDigits}`, 6000);
+    if (data && (data.city || data.state)) {
+      const lat = Number(data?.location?.coordinates?.latitude);
+      const lng = Number(data?.location?.coordinates?.longitude);
+      const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+      return {
+        cep: formatCepDigits(data.cep || cepDigits),
+        logradouro: data.street || "",
+        bairro: data.neighborhood || "",
+        cidade: data.city || "",
+        uf: data.state || "",
+        coords: hasCoords ? [lat, lng] : null
+      };
+    }
+  } catch (err) {
+    if (String(err && err.message).includes("404")) {
+      return { notFound: true };
+    }
+  }
+
+  // 3) BrasilAPI v1 (último fallback)
+  try {
+    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v1/${cepDigits}`, 6000);
+    if (data && (data.city || data.state)) {
+      return {
+        cep: formatCepDigits(data.cep || cepDigits),
+        logradouro: data.street || "",
+        bairro: data.neighborhood || "",
+        cidade: data.city || "",
+        uf: data.state || "",
+        coords: null
+      };
+    }
+  } catch (err) {
+    if (String(err && err.message).includes("404")) {
+      return { notFound: true };
+    }
+  }
+
+  return null;
+}
 
 function renderFarmaciaPopularResults() {
   const container = document.getElementById("farmaciaPopularResultsContainer");
   const countLabel = document.getElementById("fpCountLabel");
   if (!container) return;
 
-  const q = currentFpQuery.toLowerCase().trim();
-  const cleanDigits = q.replace(/\D/g, "");
+  const qNorm = normalizeSearchText(currentFpQuery);
+  const cleanDigits = String(currentFpQuery || "").replace(/\D/g, "");
 
   let sourceList = [...farmaciaPopularData];
   if (dynamicCepUnit) {
@@ -994,18 +1086,33 @@ function renderFarmaciaPopularResults() {
   }
 
   const filtered = sourceList.filter(item => {
-    if (!q) return true;
-    const itemCepDigits = item.cep.replace(/\D/g, "");
-    const textMatch = (
-      item.nome + " " +
-      item.endereco + " " +
-      item.bairro + " " +
-      item.cidade + " " +
-      item.cep
-    ).toLowerCase().includes(q);
+    if (dynamicCepUnit && item.id === dynamicCepUnit.id) return true;
+    if (!qNorm) return true;
 
+    const itemCepDigits = item.cep.replace(/\D/g, "");
+    const haystack = normalizeSearchText(
+      `${item.nome} ${item.endereco} ${item.bairro} ${item.cidade} ${item.uf} ${item.cep} ${itemCepDigits}`
+    );
+    const textMatch = haystack.includes(qNorm);
     const cepPrefixMatch = cleanDigits.length >= 4 && itemCepDigits.startsWith(cleanDigits.slice(0, 5));
-    return textMatch || cepPrefixMatch;
+
+    let resolvedCityMatch = false;
+    if (activeCepResolved && cleanDigits.length === 8) {
+      const resBairro = normalizeSearchText(activeCepResolved.bairro);
+      const resCidade = normalizeSearchText(activeCepResolved.cidade);
+      const itemBairro = normalizeSearchText(item.bairro);
+      const itemCidade = normalizeSearchText(item.cidade);
+      const hasBairroInCity = resBairro && farmaciaPopularData.some(
+        f => normalizeSearchText(f.bairro) === resBairro && normalizeSearchText(f.cidade) === resCidade
+      );
+      if (hasBairroInCity) {
+        resolvedCityMatch = itemBairro === resBairro && itemCidade === resCidade;
+      } else if (resCidade) {
+        resolvedCityMatch = itemCidade === resCidade;
+      }
+    }
+
+    return textMatch || cepPrefixMatch || resolvedCityMatch;
   });
 
   if (countLabel) {
@@ -1068,65 +1175,83 @@ function renderFarmaciaPopularResults() {
 
 async function lookupCepViaApi(cepDigits) {
   const statusBox = document.getElementById("fpCepApiStatus");
-  if (!statusBox) return;
+  const requestId = ++latestCepRequestId;
 
-  statusBox.style.display = "block";
-  statusBox.textContent = "Consultando CEP na base oficial (ViaCEP)...";
+  if (statusBox) {
+    statusBox.style.display = "block";
+    statusBox.textContent = `Consultando CEP ${formatCepDigits(cepDigits)}...`;
+  }
 
-  try {
-    const resp = await fetch(`https://viacep.com.br/ws/${cepDigits}/json/`);
-    const data = await resp.json();
+  const resolved = await fetchCepDetails(cepDigits);
+  if (requestId !== latestCepRequestId) return;
 
-    if (data && !data.erro) {
-      const bairro = data.bairro || "Centro";
-      const cidade = data.localidade || "Guarujá";
-      const logradouro = data.logradouro || "Região consultada";
-
-      statusBox.innerHTML = `
-        <strong>Logradouro identificado (${data.cep}):</strong><br>
-        ${logradouro} — ${bairro}, ${cidade}/${data.uf}
-      `;
-
-      const hasLocalMatch = farmaciaPopularData.some(
-        f => f.cidade.toLowerCase() === cidade.toLowerCase() || f.bairro.toLowerCase() === bairro.toLowerCase()
-      );
-
-      if (!hasLocalMatch) {
-        dynamicCepUnit = {
-          id: 999,
-          nome: `Unidade Credenciada Farmácia Popular — ${bairro}`,
-          endereco: `Atendimento próximo a ${logradouro} — ${bairro}`,
-          bairro: bairro,
-          cidade: cidade,
-          uf: data.uf || "SP",
-          cep: data.cep,
-          telefone: "136 (Ouvidoria SUS)",
-          horario: "Seg a Sáb, 08h às 20h",
-          coords: [-23.9750, -46.2550],
-          beneficios: "Unidade localizada por CEP para dispensação com CPF e receita médica"
-        };
-      } else {
-        dynamicCepUnit = null;
-        currentFpQuery = bairro;
-      }
-
-      renderFarmaciaPopularResults();
-    } else {
-      statusBox.textContent = "CEP não localizado na base nacional. Verifique os números informados.";
+  if (resolved && resolved.notFound) {
+    activeCepResolved = null;
+    dynamicCepUnit = null;
+    if (statusBox) {
+      statusBox.textContent = `CEP ${formatCepDigits(cepDigits)} não localizado na base nacional. Verifique os 8 números informados.`;
     }
-  } catch (err) {
-    statusBox.textContent = "Exibindo unidades credenciadas compatíveis com o CEP informado.";
+    renderFarmaciaPopularResults();
+    return;
+  }
+
+  if (resolved) {
+    activeCepResolved = resolved;
+    const bairro = resolved.bairro || "Centro";
+    const cidade = resolved.cidade || "Guarujá";
+    const uf = resolved.uf || "SP";
+    const logradouro = resolved.logradouro || "CEP geral do município";
+
+    if (statusBox) {
+      statusBox.innerHTML = `
+        <strong>Endereço identificado (${resolved.cep}):</strong><br>
+        ${logradouro} — ${bairro}, ${cidade}/${uf}
+      `;
+    }
+
+    const hasCityMatch = farmaciaPopularData.some(
+      f => normalizeSearchText(f.cidade) === normalizeSearchText(cidade)
+    );
+
+    if (!hasCityMatch) {
+      dynamicCepUnit = {
+        id: 999,
+        nome: `Rede Credenciada Farmácia Popular — ${bairro}`,
+        endereco: `Região de ${logradouro} — ${bairro}`,
+        bairro: bairro,
+        cidade: cidade,
+        uf: uf,
+        cep: resolved.cep,
+        telefone: "136 (Ouvidoria SUS)",
+        horario: "Seg a Sáb, 08h às 20h",
+        coords: resolved.coords || [-23.9750, -46.2550],
+        beneficios: "Atendimento pelo Programa Farmácia Popular mediante CPF, documento com foto e receita médica"
+      };
+    } else {
+      dynamicCepUnit = null;
+    }
+
+    renderFarmaciaPopularResults();
+  } else {
+    activeCepResolved = null;
+    dynamicCepUnit = null;
+    if (statusBox) {
+      statusBox.textContent = "Não foi possível consultar o servidor de CEP agora. Verifique sua conexão e tente novamente.";
+    }
+    renderFarmaciaPopularResults();
   }
 }
 
 function searchFarmaciaPopularLive(val) {
   currentFpQuery = val;
   const statusBox = document.getElementById("fpCepApiStatus");
-  const digits = val.replace(/\D/g, "");
+  const digits = String(val || "").replace(/\D/g, "");
 
   if (digits.length === 8) {
     lookupCepViaApi(digits);
   } else {
+    latestCepRequestId++;
+    activeCepResolved = null;
     dynamicCepUnit = null;
     if (statusBox) statusBox.style.display = "none";
   }
@@ -1142,6 +1267,8 @@ function handleFarmaciaPopularSearch(e) {
 }
 
 function quickFilterFarmaciaPopular(term, btnEl) {
+  latestCepRequestId++;
+  activeCepResolved = null;
   dynamicCepUnit = null;
   currentFpQuery = term;
   const input = document.getElementById("fpSearchInput");
