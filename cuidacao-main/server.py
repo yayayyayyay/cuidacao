@@ -231,16 +231,30 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def is_allowed_origin(self, origin):
+        clean = origin.rstrip("/")
         configured = os.environ.get("CUIDACAO_ALLOWED_ORIGINS")
         allowed = (
             {item.strip().rstrip("/") for item in configured.split(",") if item.strip()}
             if configured is not None
             else set(CORS_ORIGINS_DEFAULT)
         )
+        allowed.update({
+            "https://yayayyayyay.github.io",
+            "https://cuidacao.netlify.app",
+            "https://localhost",
+            "http://localhost",
+            "capacitor://localhost",
+        })
         public_origin = os.environ.get("PUBLIC_ORIGIN", "").rstrip("/")
         if public_origin:
             allowed.add(public_origin)
-        return origin.rstrip("/") in allowed
+        if clean in allowed or "*" in allowed:
+            return True
+        if clean.startswith("https://") and clean.endswith(".netlify.app"):
+            return True
+        if clean.startswith("https://") and clean.endswith(".github.io"):
+            return True
+        return False
 
     def send_json(self, status_code, payload, headers=()):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -617,8 +631,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         if len(neighborhood) > 100:
             self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
             return
-        if not isinstance(password, str) or not 8 <= len(password) <= 128:
-            self.error_json(400, "A senha deve ter entre 8 e 128 caracteres.")
+        if not isinstance(password, str) or not 6 <= len(password) <= 128:
+            self.error_json(400, "A senha deve ter entre 6 e 128 caracteres.")
             return
         user_id = secrets.token_hex(16)
         try:
@@ -1510,7 +1524,7 @@ def main():
 
     initialize_database(DATABASE_PATH)
     UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))
     http_server = ThreadingHTTPServer((host, port), CuidacaoRequestHandler)
     print(f"cuidAÇÃO disponível em http://{host}:{port}")
