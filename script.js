@@ -830,6 +830,28 @@ function renderMedicamentosList() {
     return hay.includes(qNorm);
   });
 
+  if (qNorm) {
+    const norm = typeof normalizeSearchText === "function"
+      ? normalizeSearchText
+      : s => String(s || "").toLowerCase().trim();
+    const scoreMed = m => {
+      const nome = norm(m.nome);
+      const pa = norm(m.principioAtivo || "");
+      if (nome === qNorm) return 0;
+      if (nome.startsWith(qNorm + " ") || nome.startsWith(qNorm + "+") || nome.startsWith(qNorm)) return 1;
+      if (nome.includes(" " + qNorm)) return 2;
+      if (pa === qNorm || pa.startsWith(qNorm + " ") || pa.startsWith(qNorm + "+")) return 3;
+      if (nome.includes(qNorm)) return 4;
+      if (pa.includes(" " + qNorm)) return 5;
+      return 6;
+    };
+    filtered.sort((a, b) => {
+      const diff = scoreMed(a) - scoreMed(b);
+      if (diff !== 0) return diff;
+      return a.nome.localeCompare(b.nome, "pt-BR");
+    });
+  }
+
   if (filtered.length === 0 && currentMedCat === "favoritos" && !currentMedQuery.trim()) {
     container.innerHTML = `
       <div class="app-card" style="text-align:center; padding:20px 14px;">
