@@ -660,9 +660,13 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 "SELECT id, password_hash FROM users WHERE email = ? COLLATE NOCASE",
                 (email,),
             ).fetchone()
-        if not user or not verify_password(password, user["password_hash"]):
+        if not user:
             self.record_login_failure(bucket_key)
-            self.error_json(401, "E-mail ou senha incorretos.")
+            self.error_json(404, 'Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"')
+            return
+        if not verify_password(password, user["password_hash"]):
+            self.record_login_failure(bucket_key)
+            self.error_json(401, "Senha incorreta para esta conta.")
             return
         self.clear_login_failures(bucket_key)
         token, csrf_token, user_payload = self.create_session(user["id"])
