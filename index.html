@@ -301,21 +301,13 @@
           </div>
         </div>
 
-        <!-- Seção Saúde em Foco -->
+        <!-- Seção Principais Notícias de Saúde (Tempo Real - Metrópoles Saúde) -->
         <div class="section-heading" id="homeNewsHeader">
-          <h2>Saúde em Foco</h2>
-          <button type="button" onclick="openAppScreen('saude')">Ver medicamentos</button>
+          <h2>Principais Notícias de Saúde</h2>
+          <button type="button" onclick="loadLiveHealthNews(true)">Atualizar</button>
         </div>
 
         <div class="focus-list" id="homeNewsList"></div>
-
-        <!-- Seção Nossa Comunidade (Prévia) -->
-        <div class="section-heading">
-          <h2>Nossa comunidade</h2>
-          <button type="button" onclick="openAppScreen('comunidade')">Ver mural completo</button>
-        </div>
-
-        <div id="homeCommunityPreview"></div>
       </section>
 
       <!-- ==================== TELA 2: GUIA DE MEDICAMENTOS & FARMÁCIA POPULAR ==================== -->
@@ -918,6 +910,7 @@
         <h3 id="detailNewsTitle" style="font-size:calc(0.96rem * var(--font-scale)); font-weight:700; margin-bottom:4px;"></h3>
         <p id="detailNewsDate" style="font-size:calc(0.70rem * var(--font-scale)); color:var(--text-muted); margin-bottom:10px;"></p>
         <p id="detailNewsText" style="font-size:calc(0.81rem * var(--font-scale)); color:var(--text-secondary); line-height:1.52; margin-bottom:16px;"></p>
+        <a id="detailNewsSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn active" style="display:none; margin-top:12px; justify-content:center; width:100%; text-decoration:none;">Ler matéria completa no Metrópoles ↗</a>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button type="button" class="btn-outline tts-btn" id="btnSpeakNews" onclick="speakCurrentNews(this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

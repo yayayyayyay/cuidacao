@@ -2392,7 +2392,7 @@ function clearSelectedImage(inputId, wrapId, imgId) {
 /* ==========================================================================
 7. NOTÍCIAS, COMUNIDADE, SISTEMA DE APOIO E FEEDBACKS
    ========================================================================== */
-const newsData = [
+let newsData = [
   {
     id: 1,
     tag: "Campanha de Vacinação",
@@ -2476,13 +2476,155 @@ function saveCommunityState() {
   setJsonStorage("cuidacao_community_posts", communityData);
 }
 
+const METROPOLES_SAUDE_RSS = "https://www.metropoles.com/saude/feed";
+const NEWS_CACHE_KEY = "cuidacao_live_health_news_v1";
+let liveNewsLoading = false;
+
+function stripHtmlTags(htmlStr) {
+  return String(htmlStr || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#8216;|&#8217;/g, "'")
+    .replace(/&#8211;|&#8212;/g, "—")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatPtBrNewsDate(rawDate) {
+  if (!rawDate) return "Agora";
+  const d = new Date(String(rawDate).replace(" ", "T"));
+  if (isNaN(d.getTime())) return String(rawDate).slice(0, 16);
+  const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const dia = String(d.getDate()).padStart(2, "0");
+  const mes = meses[d.getMonth()];
+  const ano = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${dia} ${mes} ${ano} • ${hh}:${mm}`;
+}
+
+function extractFirstImgFromHtml(htmlStr) {
+  const m = String(htmlStr || "").match(/<img[^>]+src=["']([^"']+)["']/i);
+  return m ? m[1] : "";
+}
+
+async function fetchMetropolesSaudeItems() {
+  // 1) rss2json (JSON com CORS liberado)
+  try {
+    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(METROPOLES_SAUDE_RSS)}`;
+    const data = await fetchJsonWithTimeout(apiUrl, 8000);
+    if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+      return data.items.slice(0, 10).map((it, idx) => {
+        const rawDesc = it.description || it.content || "";
+        const cleanDesc = stripHtmlTags(rawDesc);
+        const cleanFull = stripHtmlTags(it.content || it.description || "");
+        const thumb = it.thumbnail || (it.enclosure && it.enclosure.link) || extractFirstImgFromHtml(it.content || it.description) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80";
+        const cat = Array.isArray(it.categories) && it.categories.length > 0 ? it.categories[0] : "Metrópoles Saúde";
+        return {
+          id: 5000 + idx,
+          tag: String(cat).toUpperCase().slice(0, 28),
+          title: stripHtmlTags(it.title || "Notícia de Saúde"),
+          date: formatPtBrNewsDate(it.pubDate),
+          desc: cleanDesc.slice(0, 160),
+          img: thumb,
+          fullText: cleanFull || cleanDesc || "Leia a reportagem completa no portal Metrópoles Saúde.",
+          link: it.link || "https://www.metropoles.com/saude"
+        };
+      });
+    }
+  } catch (_) {
+    // Fallback para XML via AllOrigins
+  }
+
+  // 2) Fallback: AllOrigins + DOMParser (XML RSS direto)
+  if (typeof DOMParser !== "undefined") {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const resp = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(METROPOLES_SAUDE_RSS)}`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (resp.ok) {
+        const xmlText = await resp.text();
+        const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+        const nodes = Array.from(doc.querySelectorAll("item")).slice(0, 10);
+        if (nodes.length > 0) {
+          return nodes.map((node, idx) => {
+            const getTxt = sel => (node.querySelector(sel)?.textContent || "").trim();
+            const descRaw = getTxt("description");
+            const encUrl = node.querySelector("enclosure")?.getAttribute("url") || "";
+            const img = encUrl || extractFirstImgFromHtml(descRaw) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80";
+            const cleanDesc = stripHtmlTags(descRaw);
+            return {
+              id: 5000 + idx,
+              tag: (getTxt("category") || "METRÓPOLES SAÚDE").toUpperCase().slice(0, 28),
+              title: stripHtmlTags(getTxt("title")),
+              date: formatPtBrNewsDate(getTxt("pubDate")),
+              desc: cleanDesc.slice(0, 160),
+              img,
+              fullText: cleanDesc || "Leia a matéria completa no Metrópoles Saúde.",
+              link: getTxt("link") || "https://www.metropoles.com/saude"
+            };
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  return null;
+}
+
+async function loadLiveHealthNews(showFeedback = false) {
+  if (liveNewsLoading) return;
+  liveNewsLoading = true;
+  if (showFeedback && typeof showToast === "function") {
+    showToast("Atualizando notícias de saúde em tempo real...");
+  }
+
+  // Mostra cache recente imediatamente na primeira abertura
+  if (!showFeedback) {
+    const cached = getJsonStorage(NEWS_CACHE_KEY, null);
+    if (Array.isArray(cached) && cached.length > 0) {
+      newsData = cached;
+      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
+    }
+  }
+
+  try {
+    const fresh = await fetchMetropolesSaudeItems();
+    if (Array.isArray(fresh) && fresh.length > 0) {
+      newsData = fresh;
+      setJsonStorage(NEWS_CACHE_KEY, fresh);
+      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
+      if (showFeedback && typeof showToast === "function") {
+        showToast("Notícias de saúde atualizadas em tempo real!");
+      }
+    } else if (showFeedback && typeof showToast === "function") {
+      showToast("Não foi possível atualizar agora. Exibindo últimas notícias salvas.");
+    }
+  } finally {
+    liveNewsLoading = false;
+  }
+}
+
 function renderNewsCards(searchQuery = "") {
   const container = document.getElementById("homeNewsList");
   if (!container) return;
 
+  const qNorm = typeof normalizeSearchText === "function"
+    ? normalizeSearchText(searchQuery)
+    : String(searchQuery || "").toLowerCase().trim();
+
   const filtered = newsData.filter(item => {
-    if (!searchQuery) return true;
-    return (item.title + " " + item.tag + " " + item.desc).toLowerCase().includes(searchQuery.toLowerCase());
+    if (!qNorm) return true;
+    const hay = typeof normalizeSearchText === "function"
+      ? normalizeSearchText(`${item.title} ${item.tag} ${item.desc}`)
+      : `${item.title} ${item.tag} ${item.desc}`.toLowerCase();
+    return hay.includes(qNorm);
   });
 
   if (filtered.length === 0) {
@@ -2510,6 +2652,15 @@ function openNewsDetail(id) {
   document.getElementById("detailNewsTitle").textContent = n.title;
   document.getElementById("detailNewsDate").textContent = n.date;
   document.getElementById("detailNewsText").textContent = n.fullText;
+  const linkEl = document.getElementById("detailNewsSourceLink");
+  if (linkEl) {
+    if (n.link) {
+      linkEl.href = n.link;
+      linkEl.style.display = "flex";
+    } else {
+      linkEl.style.display = "none";
+    }
+  }
   document.getElementById("newsDetailSheet").classList.add("open");
 }
 
@@ -3665,6 +3816,8 @@ function showToast(message) {
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
   loadAnvisaCatalog();
+  loadLiveHealthNews(false);
+  setInterval(() => loadLiveHealthNews(false), 5 * 60 * 1000);
   if (currentUser) {
     saveAccountProfileRecord(currentUser);
     applyAccountPreferencesToUI(getCurrentAccountPrefs());
