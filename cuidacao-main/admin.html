@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel administrativo — cuidAÇÃO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f8f5;
+      --card: #ffffff;
+      --card-subtle: #e8f3ec;
+      --border: #d5e5db;
+      --text: #112418;
+      --text-secondary: #3f5948;
+      --brand: #159947;
+      --brand-dark: #0f7033;
+      --shadow: 0 1px 3px rgba(17, 36, 24, 0.04), 0 6px 16px rgba(17, 36, 24, 0.04);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 40px; -webkit-font-smoothing: antialiased; }
+    main { max-width: 1060px; margin: 0 auto; }
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--brand-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--brand); background: var(--card-subtle); }
+    .admin-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--brand-dark);
+    }
+    .admin-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    #message {
+      min-height: 1.5em;
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .filters, .report {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    input, select, button {
+      min-height: 40px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, button:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(21, 153, 71, 0.28);
+      outline-offset: 1px;
+      border-color: var(--brand);
+    }
+    button {
+      cursor: pointer;
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      font-weight: 600;
+      padding: 8px 16px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover { background: var(--brand-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .report-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .report-head strong { font-size: 0.96rem; color: var(--text); }
+    .report p { line-height: 1.5; font-size: 0.88rem; margin: 8px 0; color: var(--text-secondary); }
+    .report p strong { color: var(--text); }
+    .report-photos {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .report-photos img {
+      display: block;
+      max-width: min(100%, 480px);
+      max-height: 320px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #fff;
+    }
+    .report ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+    a { color: var(--brand-dark); }
+    @media (max-width: 600px) {
+      body { padding: 14px 12px 28px; }
+      .filters { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="admin-topbar">
+      <a class="back-link" href="/">← Voltar ao cuidAÇÃO</a>
+      <span style="font-size:0.8rem; font-weight:700; color:var(--brand-dark);">Gestão Municipal Demonstrativa</span>
+    </div>
+
+    <div class="admin-hero">
+      <h1>Painel de denúncias</h1>
+      <p class="admin-subtitle">Área restrita. Neste painel, a equipe administrativa pode consultar denúncias, visualizar evidências anexadas e atualizar somente o status.</p>
+    </div>
+
+    <p id="message" role="status" aria-live="polite">Verificando sessão…</p>
+
+    <section id="adminContent" hidden>
+      <form class="filters" id="filters">
+        <label>Protocolo ou local
+          <input type="search" id="search" maxlength="100" placeholder="Ex.: DEN-2026 ou Paecara" />
+        </label>
+        <label>Bairro ou localidade
+          <input type="search" id="neighborhood" maxlength="100" placeholder="Ex.: Vicente de Carvalho" />
+        </label>
+        <label>Categoria
+          <select id="category">
+            <option value="">Todas</option>
+            <option value="ambiental">Ambiental</option>
+            <option value="animal">Proteção animal</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="status">
+            <option value="">Todos</option>
+            <option value="recebida">Recebida</option>
+            <option value="em_analise">Em análise</option>
+            <option value="encaminhada">Encaminhada</option>
+            <option value="em_atendimento">Em atendimento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+        </label>
+        <button type="submit">Aplicar filtros</button>
+      </form>
+      <section id="reports" aria-label="Denúncias"></section>
+    </section>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>
