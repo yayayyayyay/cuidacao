@@ -90,6 +90,7 @@ PUBLIC_FILES = {
     "/style.css",
     "/admin.html",
     "/admin.js",
+    "/medicamentos-anvisa.json",
 }
 
 
@@ -223,7 +224,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; "
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
             "frame-src 'self'; "
-            "connect-src 'self' https://viacep.com.br https://cdn.jsdelivr.net; "
+            "connect-src 'self' https://viacep.com.br https://brasilapi.com.br https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://api.rss2json.com https://cdn.jsdelivr.net; "
             "media-src 'self' data: blob:; "
             "worker-src 'self' blob:; "
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
@@ -253,6 +254,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         if clean.startswith("https://") and clean.endswith(".netlify.app"):
             return True
         if clean.startswith("https://") and clean.endswith(".github.io"):
+            return True
+        if clean.startswith("https://") and clean.endswith(".onrender.com"):
             return True
         return False
 
