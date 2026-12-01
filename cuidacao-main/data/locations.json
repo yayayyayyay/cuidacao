@@ -1,0 +1,2455 @@
+[
+  {
+    "id": "loc-pereque-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Perequê (Unidade de Saúde da Família do Perequê)",
+    "address": "Rua Rio Amazonas, s/n (Estr. Guarujá-Bertioga, km 7) - Perequê, Guarujá - SP",
+    "lat": -23.9359,
+    "lng": -46.1841,
+    "services": [
+      "Médico de Saúde da Família",
+      "Vacinação SUS Completa",
+      "Farmácia Básica Municipal",
+      "Pré-Natal e Puericultura",
+      "Odontologia e Curativos"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.8,
+    "total_reviews": 2,
+    "avg_wait_time": 4.5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-pereque-2",
+    "category_id": "cat-2",
+    "category_name": "Hospital / UPA 24h",
+    "domain": "health",
+    "color": "#EF4444",
+    "icon_type": "hospital",
+    "name": "Base de Pronto Atendimento & SAMU Perequê",
+    "address": "Estrada Guarujá-Bertioga (SP-061), 650 - Perequê, Guarujá - SP",
+    "lat": -23.9372,
+    "lng": -46.1828,
+    "services": [
+      "Pronto Atendimento de Urgência",
+      "Base Descentralizada SAMU 192",
+      "Primeiros Socorros e Estabilização",
+      "Vigilância em Saúde Costeira"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.7,
+    "total_reviews": 1,
+    "avg_wait_time": 4,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-pereque-3",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Farmácia Popular & Drogaria do Perequê",
+    "address": "Estrada Guarujá-Bertioga, 410 - Centro do Perequê, Guarujá - SP",
+    "lat": -23.9365,
+    "lng": -46.1819,
+    "services": [
+      "Programa Farmácia Popular",
+      "Medicamentos de Uso Contínuo (Hipertensão e Diabetes)",
+      "Coleta de Medicamentos Vencidos",
+      "Aferição de Pressão Arterial e Glicemia"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "21:00"
+      },
+      "1": {
+        "open": "07:30",
+        "close": "22:00"
+      },
+      "2": {
+        "open": "07:30",
+        "close": "22:00"
+      },
+      "3": {
+        "open": "07:30",
+        "close": "22:00"
+      },
+      "4": {
+        "open": "07:30",
+        "close": "22:00"
+      },
+      "5": {
+        "open": "07:30",
+        "close": "22:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "22:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-pereque-4",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Ecoponto & PEV Comunitário Perequê (SEMAM)",
+    "address": "Av. Rio Amazonas, 185 - Perequê, Guarujá - SP",
+    "lat": -23.9385,
+    "lng": -46.1852,
+    "services": [
+      "Coleta de Óleo de Cozinha e Fritura",
+      "Reciclagem de Plásticos, Redes e Garrafas PET",
+      "Pilhas, Baterias e Eletrônicos",
+      "Preservação dos Rios e Manguezais do Perequê"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "13:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-pereque-5",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Orla & Reserva Caiçara da Praia do Perequê",
+    "address": "Estrada Guarujá-Bertioga (Orla da Praia do Perequê) - Perequê, Guarujá - SP",
+    "lat": -23.9378,
+    "lng": -46.1805,
+    "services": [
+      "Ecossistema Costeiro & Mata Atlântica Nativa",
+      "Comunidade Tradicional de Pesca Artesanal",
+      "Caminhada ao Ar Livre",
+      "Educação Ambiental Marinha"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-pereque-6",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Cachoeira do Perequê & Mata Atlântica da Serra do Guararu",
+    "address": "Estrada Guarujá-Bertioga, km 8 - Perequê, Guarujá - SP",
+    "lat": -23.9325,
+    "lng": -46.1885,
+    "services": [
+      "Preservação de Nascentes e Recursos Hídricos",
+      "Biodiversidade da Mata Atlântica",
+      "Ecoturismo Consciente e Saúde Mental"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "18:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-pernambuco-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "Posto de Saúde & Atenção Básica Pernambuco / Mar Casado",
+    "address": "Av. Marjory da Silva Prado, 1450 - Balneário Praia do Pernambuco, Guarujá - SP",
+    "lat": -23.9682,
+    "lng": -46.1912,
+    "services": [
+      "Atendimento Básico SUS",
+      "Vacinação e Curativos",
+      "Orientação de Prevenção à Dengue",
+      "Aferição de Sinais Vitais"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-pernambuco-2",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria & Farmácia Popular Praia de Pernambuco",
+    "address": "Av. Marjory da Silva Prado, 1100 - Praia de Pernambuco, Guarujá - SP",
+    "lat": -23.96857,
+    "lng": -46.18805,
+    "services": [
+      "Programa Farmácia Popular",
+      "Descarte Consciente de Blisters e Remédios",
+      "Atendimento Farmacêutico"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "22:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-acapulco-1",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Ecoponto Pernambuco / Jardim Acapulco (Coleta Seletiva)",
+    "address": "Estrada de Pernambuco, 820 - Jardim Acapulco / Pernambuco, Guarujá - SP",
+    "lat": -23.9624,
+    "lng": -46.2015,
+    "services": [
+      "Recicláveis Secos",
+      "Resíduos Verdes e Podas Controladas",
+      "Óleo Vegetal e Pilhas",
+      "Logística Reversa"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "13:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-marcasado-1",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Parque Costeiro Mar Casado & Restinga de Pernambuco",
+    "address": "Praia do Mar Casado, s/n - Balneário Praia do Pernambuco, Guarujá - SP",
+    "lat": -23.9718,
+    "lng": -46.1872,
+    "services": [
+      "Preservação de Restinga e Costão Rochoso",
+      "Caminhada Ecológica",
+      "Pontos de Coleta Seletiva na Orla"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-guararu-1",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "APA Serra do Guararu (Iporanga / São Pedro / Prainha Branca)",
+    "address": "Rod. Ariovaldo de Almeida Viana (Estr. Guarujá-Bertioga), km 14 - Serra do Guararu, Guarujá - SP",
+    "lat": -23.8965,
+    "lng": -46.158,
+    "services": [
+      "Área de Proteção Ambiental da Mata Atlântica",
+      "Monitoramento de Fauna e Flora Costeira",
+      "Reserva de Biosfera"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "18:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-cidade-atlantica-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Cidade Atlântica / Enseada Leste",
+    "address": "Av. Dom Pedro I, 2950 - Cidade Atlântica / Enseada, Guarujá - SP",
+    "lat": -23.9838,
+    "lng": -46.2125,
+    "services": [
+      "Atenção Primária à Saúde",
+      "Vacinação",
+      "Acompanhamento de Hipertensos e Diabéticos"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-vilajulia-1",
+    "category_id": "cat-2",
+    "category_name": "Hospital / UPA 24h",
+    "domain": "health",
+    "color": "#EF4444",
+    "icon_type": "hospital",
+    "name": "UPA 24h Enseada / Vila Júlia (Pronto Atendimento)",
+    "address": "Av. Dom Pedro I, 2600 - Vila Júlia / Enseada, Guarujá - SP",
+    "lat": -23.9801,
+    "lng": -46.2248,
+    "services": [
+      "Urgência e Emergência 24h",
+      "Atendimento Clínico e Pediátrico",
+      "Hidratação para Casos de Dengue",
+      "Exames Laboratoriais de Urgência"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-morrinhos-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "UBS Morrinhos (Complexo de Saúde Morrinhos I, II, III e IV)",
+    "address": "Av. Antenor Pimentel, s/n - Morrinhos, Guarujá - SP",
+    "lat": -23.9685,
+    "lng": -46.251,
+    "services": [
+      "Clínica Geral e Pediatria",
+      "Sala de Vacinação",
+      "Farmácia SUS",
+      "Saúde da Mulher e Pré-Natal",
+      "Odontologia"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-morrinhos-2",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Ecoponto Municipal Morrinhos (SEMAM Guarujá)",
+    "address": "Rua Manoel Soares, 90 - Morrinhos II, Guarujá - SP",
+    "lat": -23.9662,
+    "lng": -46.2488,
+    "services": [
+      "Descarte Legal de Pequenos Volumes de Entulho",
+      "Recicláveis (Papel, Plástico, Vidro e Metal)",
+      "Pneus e Eletrônicos"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "12:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-guaruja-1",
+    "category_id": "cat-2",
+    "category_name": "Hospital / UPA 24h",
+    "domain": "health",
+    "color": "#EF4444",
+    "icon_type": "hospital",
+    "name": "Hospital Santo Amaro (Emergência SUS 24h)",
+    "address": "Rua Quinto Bertoldi, 40 - Vila Maia, Guarujá - SP",
+    "lat": -23.9906,
+    "lng": -46.25325,
+    "services": [
+      "Pronto-Socorro Adulto e Infantil 24h",
+      "UTI Adulto e Neonatal",
+      "Cirurgia de Emergência",
+      "Maternidade SUS",
+      "Ortopedia e Trauma"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.5,
+    "total_reviews": 2,
+    "avg_wait_time": 4,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 4.5
+  },
+  {
+    "id": "loc-guaruja-2",
+    "category_id": "cat-2",
+    "category_name": "Hospital / UPA 24h",
+    "domain": "health",
+    "color": "#EF4444",
+    "icon_type": "hospital",
+    "name": "UPA Dr. Matheus Santamaria (PAM Rodoviária 24h)",
+    "address": "Av. Santos Dumont, 995 - Santo Antônio, Guarujá - SP",
+    "lat": -23.98327,
+    "lng": -46.26759,
+    "services": [
+      "Pronto Atendimento Clínico 24h",
+      "Pediatria de Emergência",
+      "Exames de Raio-X e Eletrocardiograma",
+      "Sala de Estabilização"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.3,
+    "total_reviews": 1,
+    "avg_wait_time": 4,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 4
+  },
+  {
+    "id": "loc-guaruja-3",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Santa Rosa (Estratégia Saúde da Família)",
+    "address": "Av. Manoel da Cruz Michael, 387 - Vila Santa Rosa, Guarujá - SP",
+    "lat": -23.99427,
+    "lng": -46.28623,
+    "services": [
+      "Vacinação COVID/Gripe/Tríplice",
+      "Farmácia Básica SUS",
+      "Clínica da Família",
+      "Pré-Natal e Puericultura",
+      "Odontologia Preventiva"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "12:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-4",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "UBS Vila Baiana (Atenção Básica & Imunização)",
+    "address": "Rua Vereador Orlando Falcão, 172 - Vila Baiana, Guarujá - SP",
+    "lat": -23.9822,
+    "lng": -46.2364,
+    "services": [
+      "Consultas Médicas Básicas",
+      "Sala de Curativos",
+      "Imunização SUS",
+      "Acolhimento de Enfermagem"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.7,
+    "total_reviews": 1,
+    "avg_wait_time": 4,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-5",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria São Paulo (Farmácia Popular & Coleta Segura)",
+    "address": "Av. Puglisi, 240 - Centro / Pitangueiras, Guarujá - SP",
+    "lat": -23.99103,
+    "lng": -46.25892,
+    "services": [
+      "Medicamentos Gratuitos Programa Farmácia Popular",
+      "Descarte Ecológico de Medicamentos Vencidos",
+      "Aferição de Pressão e Glicemia"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-6",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Ecoponto Municipal Centro (SEMAM Guarujá)",
+    "address": "Av. Leomil, 1305 (Praça Mário da Silva) - Centro, Guarujá - SP",
+    "lat": -23.99946,
+    "lng": -46.26439,
+    "services": [
+      "Lixo Eletrônico (E-Waste)",
+      "Pilhas e Baterias",
+      "Óleo de Cozinha Usado",
+      "Materiais Recicláveis (Plástico/Metal/Papel/Vidro)",
+      "Logística Reversa"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "13:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-7",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Estação de Sustentabilidade Enseada (PEV Municipal)",
+    "address": "Av. Miguel Estéfno, 2689 (Praça Abílio dos Santos Branco) - Enseada, Guarujá - SP",
+    "lat": -23.9865,
+    "lng": -46.2291,
+    "services": [
+      "Urna para Pilhas e Celulares Antigos",
+      "Ponto Coletor de Óleo Vegetal",
+      "Entulho Pequeno e Papelão",
+      "Campanhas de Conscientização Ambiental"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "12:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.7,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 4,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-8",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Praça das Bandeiras (Área Verde & Lazer Ativo Pitangueiras)",
+    "address": "Av. Mal. Deodoro da Fonseca, s/n - Pitangueiras, Guarujá - SP",
+    "lat": -23.9946,
+    "lng": -46.2589,
+    "services": [
+      "Calçadão Arborizado para Caminhada e Corrida",
+      "Lixeiras Seletivas e Bituqueiras Ecológicas",
+      "Ponto de Hidratação",
+      "Espaço de Convivência ao Ar Livre"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-guaruja-9",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Praça Horácio Lafer (Parque Urbano & Lazer Sustentável)",
+    "address": "Av. Miguel Estéfano, s/n - Enseada, Guarujá - SP",
+    "lat": -23.9911,
+    "lng": -46.2467,
+    "services": [
+      "Pista de Cooper e Caminhada",
+      "Academia ao Ar Livre para Idosos",
+      "Área de Preservação e Jardins",
+      "Ciclovia Integrada"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-tombo-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Jardim dos Pássaros / Las Palmas (Tombo)",
+    "address": "Rua Rouxinol, 55 - Jardim dos Pássaros / Tombo, Guarujá - SP",
+    "lat": -24.0095,
+    "lng": -46.2712,
+    "services": [
+      "Estratégia Saúde da Família",
+      "Vacinação",
+      "Atendimento Médico e Odontológico"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-asturias-1",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Mirante das Galhetas & Costão da Mata Atlântica (Astúrias/Tombo)",
+    "address": "Rua Paulo Agostinho da Silva - Astúrias / Caixa D'Água, Guarujá - SP",
+    "lat": -24.0122,
+    "lng": -46.2654,
+    "services": [
+      "Área de Preservação Costeira",
+      "Certificação Bandeira Azul (Praia do Tombo)",
+      "Educação Ambiental"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "1": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "20:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-guaiuba-1",
+    "category_id": "cat-5",
+    "category_name": "Parque & Área Verde (Mata Atlântica)",
+    "domain": "environment",
+    "color": "#059669",
+    "icon_type": "tree",
+    "name": "Parque Ecológico & Orla do Guaiúba",
+    "address": "Av. Humberto Prieto Peres - Jardim Guaiúba, Guarujá - SP",
+    "lat": -24.0185,
+    "lng": -46.2912,
+    "services": [
+      "Reserva de Mata Atlântica Costeira",
+      "Lixeiras Seletivas de Praia",
+      "Caminhada e Bem-Estar"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-vicente-1",
+    "category_id": "cat-2",
+    "category_name": "Hospital / UPA 24h",
+    "domain": "health",
+    "color": "#EF4444",
+    "icon_type": "hospital",
+    "name": "UPA 24h Vicente de Carvalho (Pronto Atendimento Pae Cará)",
+    "address": "Av. São João, 111 - Pae Cará, Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.9488,
+    "lng": -46.2922,
+    "services": [
+      "Pronto Socorro 24h",
+      "Emergência Adulto e Pediátrica",
+      "Raio-X e Laboratório 24h",
+      "Observação Clínica"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-vicente-2",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "UBS Vicente de Carvalho & Centro de Especialidades",
+    "address": "Av. Thiago Ferreira, 650 - Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.941,
+    "lng": -46.2895,
+    "services": [
+      "Consultas Especializadas SUS",
+      "Vacinação",
+      "Farmácia Municipal de Alto Custo e Básica"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-boaesperanca-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Jardim Boa Esperança / Conceiçãozinha",
+    "address": "Av. Adriano Dias dos Santos, 520 - Jardim Boa Esperança, Guarujá - SP",
+    "lat": -23.9565,
+    "lng": -46.283,
+    "services": [
+      "Saúde da Família",
+      "Imunização",
+      "Odontologia",
+      "Vigilância Epidemiológica"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-vicente-3",
+    "category_id": "cat-4",
+    "category_name": "Ecoponto - Descarte Consciente",
+    "domain": "environment",
+    "color": "#2563EB",
+    "icon_type": "recycle",
+    "name": "Ecoponto Municipal Vicente de Carvalho (SEMAM)",
+    "address": "Rua Paraíba, 140 - Pae Cará / Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.9521,
+    "lng": -46.2865,
+    "services": [
+      "Coleta Seletiva Solidária",
+      "Descarte de Eletroeletrônicos e Pilhas",
+      "Óleo de Cozinha Usado"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "12:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-santacruz-1",
+    "category_id": "cat-1",
+    "category_name": "UBS / USAFA - Posto de Saúde",
+    "domain": "health",
+    "color": "#10B981",
+    "icon_type": "clinic",
+    "name": "USAFA Santa Cruz dos Navegantes (Pouca Farinha)",
+    "address": "Rua Messias Borges, 120 - Santa Cruz dos Navegantes, Guarujá - SP",
+    "lat": -23.9875,
+    "lng": -46.3085,
+    "services": [
+      "Saúde da Família",
+      "Vacinação",
+      "Pré-Natal",
+      "Atenção à Comunidade Caiçara e Portuária"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-01",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria Perequê (Farma Unique)",
+    "address": "Av. Rio Amazonas, 882 - Balneário Praia do Perequê, Guarujá - SP",
+    "lat": -23.9338,
+    "lng": -46.1823,
+    "services": [
+      "Programa Farmácia Popular",
+      "Medicamentos de Uso Contínuo",
+      "Aferição de Pressão e Glicemia"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "21:00"
+      },
+      "1": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "22:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-03",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Droga Raia – Enseada (Jardim Belmar)",
+    "address": "Av. Dom Pedro I, 2810 - Enseada, Guarujá - SP",
+    "lat": -23.97863,
+    "lng": -46.22424,
+    "services": [
+      "Programa Farmácia Popular",
+      "Descarte Consciente de Medicamentos",
+      "Atendimento Farmacêutico"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-04",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria São Paulo – Enseada",
+    "address": "Av. Dom Pedro I, 1574 - Enseada, Guarujá - SP",
+    "lat": -23.9834,
+    "lng": -46.2356,
+    "services": [
+      "Programa Farmácia Popular",
+      "Coleta de Medicamentos Vencidos",
+      "Aferição de Pressão"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-05",
+    "category_id": "cat-3",
+    "category_name": "Farmácia & Drogaria",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Farmácias Nissei – Enseada",
+    "address": "Av. Dom Pedro I, 1461 - Enseada, Guarujá - SP",
+    "lat": -23.98315,
+    "lng": -46.23668,
+    "services": [
+      "Medicamentos e Perfumaria",
+      "Primeiros Socorros",
+      "Atendimento Farmacêutico"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-06",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Golden Farma – Morrinhos",
+    "address": "Av. Antenor Pimentel, 219 - Morrinhos, Guarujá - SP",
+    "lat": -23.96501,
+    "lng": -46.25116,
+    "services": [
+      "Programa Farmácia Popular",
+      "Medicamentos Genéricos",
+      "Aferição de Pressão Arterial"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "08:00",
+        "close": "20:00"
+      },
+      "1": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "21:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-07",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Raia Drogasil – Vila Maia",
+    "address": "Av. Deputado Emílio Carlos, 333 - Vila Maia, Guarujá - SP",
+    "lat": -23.9894,
+    "lng": -46.2523,
+    "services": [
+      "Programa Farmácia Popular",
+      "Descarte Consciente de Medicamentos",
+      "Testes Rápidos e Glicemia"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-08",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Farmácias Pague Menos – Centro / Pitangueiras",
+    "address": "Av. Puglisi, 310 - Centro / Pitangueiras, Guarujá - SP",
+    "lat": -23.99251,
+    "lng": -46.25845,
+    "services": [
+      "Programa Farmácia Popular",
+      "Consultório Farmacêutico",
+      "Descarte Ecológico de Blisters"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-09",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Droga Raia – Centro / Pitangueiras",
+    "address": "Rua Mário Ribeiro, 835 - Centro / Pitangueiras, Guarujá - SP",
+    "lat": -23.99758,
+    "lng": -46.25971,
+    "services": [
+      "Programa Farmácia Popular",
+      "Coleta de Medicamentos Vencidos",
+      "Atendimento 24h"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-10",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria São Paulo – Astúrias / Vila Alzira",
+    "address": "Av. General Rondon, 150 - Vila Alzira / Astúrias, Guarujá - SP",
+    "lat": -24.0043,
+    "lng": -46.2683,
+    "services": [
+      "Programa Farmácia Popular",
+      "Descarte Consciente de Remédios",
+      "Aferição de Pressão"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-11",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Drogaria São Paulo – Vila Santa Rosa",
+    "address": "Av. Dr. Adhemar de Barros, 2105 - Vila Santa Rosa, Guarujá - SP",
+    "lat": -23.99215,
+    "lng": -46.2731,
+    "services": [
+      "Programa Farmácia Popular",
+      "Coleta de Medicamentos Vencidos",
+      "Atendimento Farmacêutico"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-12",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Droga Raia – Vicente de Carvalho (Vila Alice)",
+    "address": "Av. Thiago Ferreira, 787 - Vila Alice, Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.94265,
+    "lng": -46.30143,
+    "services": [
+      "Programa Farmácia Popular",
+      "Descarte Consciente de Remédios",
+      "Aferição de Glicemia"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "farm-guaruja-13",
+    "category_id": "cat-3",
+    "category_name": "Farmácia Popular",
+    "domain": "health",
+    "color": "#8B5CF6",
+    "icon_type": "pill",
+    "name": "Farma Conde – Vicente de Carvalho (Vila Alice)",
+    "address": "Av. Thiago Ferreira, 904 - Vila Alice, Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.9439,
+    "lng": -46.3004,
+    "services": [
+      "Programa Farmácia Popular",
+      "Medicamentos de Uso Contínuo",
+      "Aferição de Pressão Arterial"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "1": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "2": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "3": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "4": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "5": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "6": {
+        "open": "07:00",
+        "close": "23:00"
+      }
+    },
+    "has_popular_pharmacy": true,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-zoonoses-1",
+    "category_id": "cat-6",
+    "category_name": "Saúde Animal & Controle de Zoonoses",
+    "domain": "animal",
+    "color": "#0D9488",
+    "icon_type": "paw",
+    "name": "Centro de Controle de Zoonoses (CCZ) & Bem-Estar Animal do Guarujá",
+    "address": "Av. Adriano Dias dos Santos, 600 - Jardim Boa Esperança / Vicente de Carvalho, Guarujá - SP",
+    "lat": -23.9571,
+    "lng": -46.2842,
+    "services": [
+      "Vacinação Antirrábica Gratuita (Cães e Gatos)",
+      "Vigilância e Controle de Zoonoses (Raiva, Leishmaniose e Esporotricose)",
+      "Castração Pública e Microchipagem",
+      "Controle de Vetores e Arboviroses"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 5,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 5,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-zoonoses-2",
+    "category_id": "cat-6",
+    "category_name": "Saúde Animal & Controle de Zoonoses",
+    "domain": "animal",
+    "color": "#0D9488",
+    "icon_type": "paw",
+    "name": "Posto Avançado de Saúde Animal & Zoonoses Perequê / Serra do Guararu",
+    "address": "Estrada Guarujá-Bertioga, km 7,5 - Perequê, Guarujá - SP",
+    "lat": -23.9351,
+    "lng": -46.1856,
+    "services": [
+      "Campanha Permanente de Vacinação Antirrábica",
+      "Monitoramento de Fauna Silvestre da Mata Atlântica",
+      "Prevenção de Zoonoses Costeiras",
+      "Orientação de Guarda Responsável"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "16:30"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "16:30"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "16:30"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "16:30"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "16:30"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 4.7,
+    "total_reviews": 1,
+    "avg_wait_time": 5,
+    "avg_accessibility": 4,
+    "avg_humanized_care": 5
+  },
+  {
+    "id": "loc-zoonoses-3",
+    "category_id": "cat-6",
+    "category_name": "Saúde Animal & Controle de Zoonoses",
+    "domain": "animal",
+    "color": "#0D9488",
+    "icon_type": "paw",
+    "name": "Base de Reabilitação de Fauna Marinha e Silvestre (Mata Atlântica / Guarujá)",
+    "address": "Estrada de Pernambuco, 450 - Enseada Leste / Pernambuco, Guarujá - SP",
+    "lat": -23.9792,
+    "lng": -46.2088,
+    "services": [
+      "Resgate de Fauna Marinha e Aves Costeiras Feridas",
+      "Atendimento Veterinário de Animais Silvestres",
+      "Monitoramento Sanitário de Praias (One Health)",
+      "Plantão 24h de Resgate Ambiental"
+    ],
+    "opening_hours": {
+      "0": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "1": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "2": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "3": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "4": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "5": {
+        "open": "00:00",
+        "close": "23:59"
+      },
+      "6": {
+        "open": "00:00",
+        "close": "23:59"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  },
+  {
+    "id": "loc-zoonoses-4",
+    "category_id": "cat-6",
+    "category_name": "Saúde Animal & Controle de Zoonoses",
+    "domain": "animal",
+    "color": "#0D9488",
+    "icon_type": "paw",
+    "name": "Unidade Municipal de Atendimento Veterinário Público & Castramóvel Enseada",
+    "address": "Av. Dom Pedro I, 2480 - Enseada / Vila Júlia, Guarujá - SP",
+    "lat": -23.9814,
+    "lng": -46.2274,
+    "services": [
+      "Atendimento Clínico Veterinário Social",
+      "Vacinação Antirrábica Gratuita",
+      "Triagem de Esporotricose e Leishmaniose",
+      "Educação em Saúde Única"
+    ],
+    "opening_hours": {
+      "1": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "2": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "3": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "4": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "5": {
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "6": {
+        "open": "08:00",
+        "close": "12:00"
+      }
+    },
+    "has_popular_pharmacy": false,
+    "overall_score": 0,
+    "total_reviews": 0,
+    "avg_wait_time": 0,
+    "avg_accessibility": 0,
+    "avg_humanized_care": 0
+  }
+]
