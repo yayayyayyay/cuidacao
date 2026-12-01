@@ -425,6 +425,7 @@ function handleForgotPassword() {
 const ADMIN_EMAILS = ["admin@cuidacao.org.br"];
 const ADMIN_MEDS_STATE_KEY = "cuidacao_admin_meds_state_v1";
 const ADMIN_FARMACIAS_KEY = "cuidacao_admin_farmacias_v1";
+const CUIDACAO_API_BASE = "https://cuidacao-api.onrender.com";
 
 function isCurrentUserAdmin() {
   if (!currentUser) return false;
@@ -694,7 +695,7 @@ async function handleLoginSubmit(e) {
 
   // Tenta autenticar no backend SQLite caso esteja rodando no mesmo servidor
   try {
-    const resp = await fetch("/api/v1/auth/login", {
+    const resp = await fetch(`${CUIDACAO_API_BASE}/api/v1/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: identifier, password })
@@ -776,7 +777,7 @@ async function handleRegisterSubmit(e) {
 
   // Se o backend SQLite estiver ativo na mesma origem, salva a nova conta no banco SQLite
   try {
-    const resp = await fetch("/api/v1/auth/register", {
+    const resp = await fetch(`${CUIDACAO_API_BASE}/api/v1/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: nome, email: doc, neighborhood: bairro, password: regPass })
@@ -4189,6 +4190,7 @@ function showToast(message) {
 14. INICIALIZAÇÃO
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
+  fetch(`${CUIDACAO_API_BASE}/api/v1/auth/google/config`).catch(() => {});
   applyAdminMedsState();
   loadAdminFarmaciasOverrides();
   loadAnvisaCatalog();
