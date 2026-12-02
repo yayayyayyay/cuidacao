@@ -1040,22 +1040,261 @@ html[data-theme="dark"] .btn-main {
 }
 
 /* ==========================================================================
-10. MAPA DE ONGs E REDE DE APOIO
+10. MAPA INTERATIVO (SATÉLITE ESRI, CLUSTERS, BUSCA E FILTROS)
    ========================================================================== */
-#mobile-map {
-  width: 100%;
-  height: 245px;
-  border-radius: 14px;
-  border: 1px solid var(--border-color);
+.map-stage-wrap {
+  position: relative;
   margin-bottom: 12px;
-  z-index: 1;
 }
 
-html[data-theme="dark"] .leaflet-layer,
+#mobile-map {
+  width: 100%;
+  height: 310px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  z-index: 1;
+  background: #0f2926;
+}
+
+html[data-theme="dark"] #mobile-map:not(.satellite-mode) .leaflet-tile-pane,
 html[data-theme="dark"] .leaflet-control-zoom-in,
 html[data-theme="dark"] .leaflet-control-zoom-out,
 html[data-theme="dark"] .leaflet-control-attribution {
   filter: invert(100%) hue-rotate(150deg) brightness(92%) contrast(90%);
+}
+
+.map-controls-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.map-ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary);
+  font-size: calc(0.71rem * var(--font-scale));
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.map-ctrl-chip.active {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #ffffff;
+}
+
+.map-ctrl-chip.active .map-ctrl-dot {
+  background: #ffffff !important;
+}
+
+.map-ctrl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-muted, rgba(21, 153, 71, 0.06));
+  border: 1px solid var(--border-color);
+  font-size: calc(0.67rem * var(--font-scale));
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.map-legend-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-legend-bar i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* Marcadores coloridos categorizados e clusters numerados */
+.cuidacao-map-pin {
+  background: transparent;
+  border: none;
+}
+
+.cuidacao-pin-bubble {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.38);
+  position: relative;
+}
+
+.cuidacao-pin-bubble span {
+  transform: rotate(45deg);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cuidacao-cluster-icon {
+  background: transparent;
+  border: none;
+}
+
+.cuidacao-cluster-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(21, 153, 71, 0.92);
+  color: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 10px rgba(6, 78, 59, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cuidacao-cluster-circle.medium {
+  width: 40px;
+  height: 40px;
+  background: rgba(6, 95, 70, 0.95);
+}
+
+.cuidacao-cluster-circle.large {
+  width: 44px;
+  height: 44px;
+  background: rgba(4, 120, 87, 0.96);
+}
+
+.user-gps-marker {
+  background: transparent;
+  border: none;
+}
+
+.user-gps-pulse {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.28);
+}
+
+/* Autocomplete de CEP estilo Google Maps */
+.cep-autocomplete-wrap {
+  position: relative;
+}
+
+.cep-autocomplete-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.cep-suggestion-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-size: calc(0.77rem * var(--font-scale));
+  line-height: 1.35;
+  transition: background 0.14s ease;
+}
+
+.cep-suggestion-item:hover,
+.cep-suggestion-item:focus {
+  background: rgba(21, 153, 71, 0.10);
+  outline: none;
+}
+
+.cep-suggestion-pin {
+  color: #dc2626;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cep-suggestion-title {
+  font-weight: 700;
+  color: var(--text-primary);
+  display: block;
+}
+
+.cep-suggestion-sub {
+  font-size: calc(0.69rem * var(--font-scale));
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Badge de distância em Farmácias Populares */
+.fp-distance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(21, 153, 71, 0.14);
+  color: var(--brand-primary);
+  font-size: calc(0.69rem * var(--font-scale));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Botão Editar em cards de Denúncias e Mural */
+.card-action-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-primary);
+  background: rgba(21, 153, 71, 0.08);
+  color: var(--brand-primary);
+  font-size: calc(0.68rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-action-edit-btn:hover {
+  background: var(--brand-primary);
+  color: #ffffff;
 }
 
 .ong-meta-list {

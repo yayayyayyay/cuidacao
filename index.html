@@ -2,11 +2,18 @@
 <html lang="pt-BR" data-theme="light" data-font="default">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="cuidAÇÃO" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#159947" />
   <title>cuidAÇÃO — Saúde, Meio Ambiente e Proteção Animal</title>
+
+  <!-- PWA Manifest & Ícones iOS / Android -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 
   <!-- Favicon Oficial -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23159947'/%3E%3Cpath d='M48 14 C28 18 18 36 23 56 C26 67 36 74 47 76 C47 56 44 37 36 26 C41 34 46 49 48 68 C51 47 52 27 48 14 Z' fill='white'/%3E%3Cpath d='M51 31 C56 23 68 23 75 30 C82 37 81 50 71 61 C64 68 55 74 49 78 C48 61 48 44 51 31 Z' fill='white'/%3E%3Cpath d='M12 58 C10 68 15 79 25 86 L42 96 C45 98 47 95 46 92 L43 85 C42 82 39 80 35 78 L23 70 C19 67 17 62 17 57 C17 54 13 54 12 58 Z' fill='white'/%3E%3Cpath d='M88 58 C90 68 85 79 75 86 L58 96 C55 98 53 95 54 92 L57 85 C58 82 61 80 65 78 L77 70 C81 67 83 62 83 57 C83 54 87 54 88 58 Z' fill='white'/%3E%3C/svg%3E" />
@@ -16,9 +23,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet CSS & JS -->
+  <!-- Leaflet & MarkerCluster CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <!-- Estilos do Aplicativo -->
   <link rel="stylesheet" href="style.css" />
@@ -136,16 +146,28 @@
 
             <div class="form-field">
               <label for="regBairro">Bairro de Residência</label>
-              <select id="regBairro" class="form-input" required>
+              <select id="regBairro" class="form-input" required onchange="handleBairroSelectChange('regBairro', 'regBairroOutroWrap', 'regBairroOutro')">
                 <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-                <option value="Vila Maia">Vila Maia</option>
+                <option value="Perequê">Perequê</option>
                 <option value="Pitangueiras">Pitangueiras</option>
+                <option value="Centro">Centro</option>
                 <option value="Enseada">Enseada</option>
+                <option value="Vila Maia">Vila Maia</option>
                 <option value="Paecara">Paecara</option>
                 <option value="Astúrias">Astúrias</option>
+                <option value="Tombo">Tombo</option>
+                <option value="Santa Rosa">Santa Rosa</option>
+                <option value="Santo Antônio">Santo Antônio</option>
+                <option value="Morrinhos">Morrinhos</option>
+                <option value="Pernambuco">Pernambuco</option>
                 <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-                <option value="Outro">Outro Bairro</option>
+                <option value="Vila Lígia">Vila Lígia</option>
+                <option value="Vila Júlia">Vila Júlia</option>
+                <option value="Outros">Outros</option>
               </select>
+              <div id="regBairroOutroWrap" style="display:none; margin-top:6px;">
+                <input type="text" id="regBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+              </div>
             </div>
 
             <div class="form-field">
@@ -427,6 +449,20 @@
                 <button type="button" class="pill-btn" data-fpquick="Santa Rosa" onclick="quickFilterFarmaciaPopular('Santa Rosa', this)">Santa Rosa</button>
                 <button type="button" class="pill-btn" data-fpquick="Morrinhos" onclick="quickFilterFarmaciaPopular('Morrinhos', this)">Morrinhos</button>
                 <button type="button" class="pill-btn" data-fpquick="Perequê" onclick="quickFilterFarmaciaPopular('Perequê', this)">Perequê</button>
+                <button type="button" class="pill-btn" data-fpquick="Outros" onclick="quickFilterFarmaciaPopular('Outros', this)">Outros</button>
+              </div>
+              <div id="fpBairroOutroWrap" style="display:none; margin-top:8px;">
+                <div style="display:flex; gap:6px;">
+                  <input
+                    type="text"
+                    id="fpBairroOutroInput"
+                    class="form-input"
+                    placeholder="Digite o nome do seu bairro"
+                    maxlength="80"
+                    oninput="handleFpBairroOutroInput(this.value)"
+                  />
+                  <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px;" onclick="searchFpBairroOutroProximity()">Buscar</button>
+                </div>
               </div>
             </form>
 
@@ -461,11 +497,37 @@
           <div class="section-heading">
             <h2>Protocolos Registrados</h2>
           </div>
-          <div class="pill-row" style="margin-bottom:10px;">
+          <div class="pill-row" style="margin-bottom:8px;">
             <button type="button" class="pill-btn active" data-denfilter="todos" onclick="filterDenunciasHistory('todos', this)">Todos</button>
             <button type="button" class="pill-btn" data-denfilter="Ambiental" onclick="filterDenunciasHistory('Ambiental', this)">Ambiental</button>
             <button type="button" class="pill-btn" data-denfilter="Proteção Animal" onclick="filterDenunciasHistory('Proteção Animal', this)">Proteção Animal</button>
             <button type="button" class="pill-btn" data-denfilter="Outros" onclick="filterDenunciasHistory('Outros', this)">Outros</button>
+          </div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label for="denunciaBairroFilter" style="font-size:calc(0.72rem * var(--font-scale));">Filtrar por Bairro</label>
+            <select id="denunciaBairroFilter" class="form-input" onchange="handleDenunciaBairroFilterChange()">
+              <option value="">Todos os bairros</option>
+              <option value="Perequê">Perequê</option>
+              <option value="Pitangueiras">Pitangueiras</option>
+              <option value="Centro">Centro</option>
+              <option value="Enseada">Enseada</option>
+              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+              <option value="Paecara">Paecara</option>
+              <option value="Vila Maia">Vila Maia</option>
+              <option value="Astúrias">Astúrias</option>
+              <option value="Tombo">Tombo</option>
+              <option value="Santa Rosa">Santa Rosa</option>
+              <option value="Santo Antônio">Santo Antônio</option>
+              <option value="Morrinhos">Morrinhos</option>
+              <option value="Pernambuco">Pernambuco</option>
+              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+              <option value="Vila Lígia">Vila Lígia</option>
+              <option value="Vila Júlia">Vila Júlia</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <div id="denunciaBairroFilterOutroWrap" style="display:none; margin-top:6px;">
+              <input type="text" id="denunciaBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderDenunciasHistory()" />
+            </div>
           </div>
           <div id="denunciasHistoryList"></div>
         </div>
@@ -478,11 +540,12 @@
               </svg>
               <span>Voltar</span>
             </button>
-            <h2>Nova Denúncia</h2>
+            <h2 id="denunciaFormTitle">Nova Denúncia</h2>
           </div>
 
           <div class="app-card">
             <form id="denunciaForm" onsubmit="handleDenunciaSubmit(event)">
+              <input type="hidden" id="denunciaEditingId" value="" />
               <div class="form-field">
                 <label for="denunciaSelectTipo">Natureza da Ocorrência</label>
                 <select id="denunciaSelectTipo" class="form-input" required onchange="handleDenunciaTipoChange()"></select>
@@ -494,15 +557,44 @@
               </div>
 
               <div class="form-field">
-                <label for="denunciaLocalInput">Endereço ou Ponto de Referência</label>
-                <div style="display:flex; gap:6px;">
-                  <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Ex.: Av. Dom Pedro I, próximo ao nº 900" required />
-                  <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-                    </svg>
-                    <span>GPS</span>
-                  </button>
+                <label for="denunciaLocalInput">Endereço, CEP ou Ponto de Referência</label>
+                <div class="cep-autocomplete-wrap">
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Ex.: 11460-100 ou Av. Dom Pedro I, nº 900" autocomplete="off" required oninput="handleDenunciaLocalCepInput(this.value)" />
+                    <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                      </svg>
+                      <span>GPS</span>
+                    </button>
+                  </div>
+                  <div id="denunciaCepDropdown" class="cep-autocomplete-dropdown" style="display:none;" role="listbox" aria-label="Sugestões de endereço por CEP"></div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="denunciaBairroSelect">Bairro da Ocorrência</label>
+                <select id="denunciaBairroSelect" class="form-input" required onchange="handleBairroSelectChange('denunciaBairroSelect', 'denunciaBairroOutroWrap', 'denunciaBairroOutro')">
+                  <option value="Perequê">Perequê</option>
+                  <option value="Pitangueiras">Pitangueiras</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Enseada">Enseada</option>
+                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                  <option value="Paecara">Paecara</option>
+                  <option value="Vila Maia">Vila Maia</option>
+                  <option value="Astúrias">Astúrias</option>
+                  <option value="Tombo">Tombo</option>
+                  <option value="Santa Rosa">Santa Rosa</option>
+                  <option value="Santo Antônio">Santo Antônio</option>
+                  <option value="Morrinhos">Morrinhos</option>
+                  <option value="Pernambuco">Pernambuco</option>
+                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                  <option value="Vila Lígia">Vila Lígia</option>
+                  <option value="Vila Júlia">Vila Júlia</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <div id="denunciaBairroOutroWrap" style="display:none; margin-top:6px;">
+                  <input type="text" id="denunciaBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
                 </div>
               </div>
 
@@ -548,7 +640,7 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
+              <button type="submit" id="denunciaSubmitBtn" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
             </form>
           </div>
         </div>
@@ -573,6 +665,32 @@
             <h2>Iniciativas em Destaque</h2>
             <span style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Ordenado por relevância</span>
           </div>
+          <div class="form-field" style="margin-bottom:10px;">
+            <label for="muralBairroFilter" style="font-size:calc(0.72rem * var(--font-scale));">Filtrar por Bairro</label>
+            <select id="muralBairroFilter" class="form-input" onchange="handleMuralBairroFilterChange()">
+              <option value="">Todos os bairros</option>
+              <option value="Perequê">Perequê</option>
+              <option value="Pitangueiras">Pitangueiras</option>
+              <option value="Centro">Centro</option>
+              <option value="Enseada">Enseada</option>
+              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+              <option value="Paecara">Paecara</option>
+              <option value="Vila Maia">Vila Maia</option>
+              <option value="Astúrias">Astúrias</option>
+              <option value="Tombo">Tombo</option>
+              <option value="Santa Rosa">Santa Rosa</option>
+              <option value="Santo Antônio">Santo Antônio</option>
+              <option value="Morrinhos">Morrinhos</option>
+              <option value="Pernambuco">Pernambuco</option>
+              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+              <option value="Vila Lígia">Vila Lígia</option>
+              <option value="Vila Júlia">Vila Júlia</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <div id="muralBairroFilterOutroWrap" style="display:none; margin-top:6px;">
+              <input type="text" id="muralBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderCommunityFeed()" />
+            </div>
+          </div>
           <div id="communityFeedList"></div>
         </div>
 
@@ -584,11 +702,12 @@
               </svg>
               <span>Voltar</span>
             </button>
-            <h2>Publicar no Mural</h2>
+            <h2 id="muralFormTitle">Publicar no Mural</h2>
           </div>
 
           <div class="app-card">
             <form id="muralForm" onsubmit="handlePostSubmit(event)">
+              <input type="hidden" id="muralEditingId" value="" />
               <div class="form-field">
                 <label for="postAutor">Responsável ou Coletivo</label>
                 <input type="text" id="postAutor" class="form-input" placeholder="Ex.: Associação de Moradores Vila Maia" required disabled/>
@@ -602,6 +721,32 @@
                   <option value="Proteção Animal">Proteção Animal</option>
                   <option value="Saúde Pública">Saúde Pública</option>
                 </select>
+              </div>
+
+              <div class="form-field">
+                <label for="postBairro">Bairro</label>
+                <select id="postBairro" class="form-input" required onchange="handleBairroSelectChange('postBairro', 'postBairroOutroWrap', 'postBairroOutro')">
+                  <option value="Perequê">Perequê</option>
+                  <option value="Pitangueiras">Pitangueiras</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Enseada">Enseada</option>
+                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                  <option value="Paecara">Paecara</option>
+                  <option value="Vila Maia">Vila Maia</option>
+                  <option value="Astúrias">Astúrias</option>
+                  <option value="Tombo">Tombo</option>
+                  <option value="Santa Rosa">Santa Rosa</option>
+                  <option value="Santo Antônio">Santo Antônio</option>
+                  <option value="Morrinhos">Morrinhos</option>
+                  <option value="Pernambuco">Pernambuco</option>
+                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                  <option value="Vila Lígia">Vila Lígia</option>
+                  <option value="Vila Júlia">Vila Júlia</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <div id="postBairroOutroWrap" style="display:none; margin-top:6px;">
+                  <input type="text" id="postBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+                </div>
               </div>
 
               <div class="form-field">
@@ -646,31 +791,83 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn-main">Publicar no Mural</button>
+              <button type="submit" id="muralSubmitBtn" class="btn-main">Publicar no Mural</button>
             </form>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TELA 5: MAPA DE ONGs ==================== -->
+      <!-- ==================== TELA 5: MAPA INTERATIVO (SATÉLITE ESRI + CLUSTERS) ==================== -->
       <section id="screen-mapa" class="app-screen">
-        <div class="screen-header-bar">
-          <h2>Rede de ONGs e Apoio Social</h2>
+        <div class="screen-header-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2>Mapa Interativo — Guarujá</h2>
+          <span id="mapVisibleCounter" style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);"></span>
         </div>
 
-        <div class="pill-row">
-          <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todas as ONGs</button>
+        <!-- Barra de busca do Mapa -->
+        <div class="search-box" style="margin-bottom:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="search"
+            id="mapSearchInput"
+            class="search-input"
+            placeholder="Buscar UBS, farmácia, ONG, bairro (ex.: Perequê)..."
+            aria-label="Buscar no mapa"
+            oninput="handleMapSearchInput(this.value)"
+          />
+          <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca do mapa">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Controles inteligentes: Aberto agora, Farmácias visíveis, Minha localização, Satélite/Ruas -->
+        <div class="map-controls-toolbar">
+          <button type="button" id="btnMapOpenNow" class="map-ctrl-chip" onclick="toggleMapOpenNow()" aria-pressed="false">
+            <span class="map-ctrl-dot" style="background:#16a34a;"></span>
+            <span>Aberto agora</span>
+          </button>
+          <button type="button" id="btnMapTogglePharmacies" class="map-ctrl-chip active" onclick="toggleMapPharmaciesVisible()" aria-pressed="true">
+            <span class="map-ctrl-dot" style="background:#059669;"></span>
+            <span>Farmácias visíveis</span>
+          </button>
+          <button type="button" id="btnMapMyLocation" class="map-ctrl-chip" onclick="locateUserOnMap()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+            <span>Minha localização</span>
+          </button>
+          <button type="button" id="btnMapBaseLayer" class="map-ctrl-chip active" onclick="toggleMapBaseLayer()" title="Alternar entre Satélite Esri e Mapa de Ruas">
+            <span id="mapBaseLayerLabel">Satélite HD</span>
+          </button>
+        </div>
+
+        <!-- Filtros por categoria -->
+        <div class="pill-row" style="margin-bottom:10px;">
+          <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todos</button>
           <button type="button" class="pill-btn" data-mapfilter="saude" onclick="filterMapPoints('saude', this)">Saúde Pública</button>
+          <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
           <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
           <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
-          <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
           <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Ocorrências</button>
         </div>
 
-        <!-- Contentor do Leaflet -->
-        <div id="mobile-map"></div>
+        <!-- Contentor do Leaflet (Satélite Esri + Clusters Numerados) -->
+        <div class="map-stage-wrap">
+          <div id="mobile-map"></div>
+          <div class="map-legend-bar" aria-label="Legenda de categorias do mapa">
+            <span><i style="background:#159947;"></i>Saúde</span>
+            <span><i style="background:#059669;"></i>Farmácia</span>
+            <span><i style="background:#0d9488;"></i>Ambiental</span>
+            <span><i style="background:#d97706;"></i>Animal</span>
+            <span><i style="background:#dc2626;"></i>Ocorrência</span>
+          </div>
+        </div>
 
-        <!-- Lista de ONGs sincronizada -->
+        <!-- Lista de pontos sincronizada -->
         <div id="mapLocationsContainer"></div>
       </section>
 
@@ -698,8 +895,29 @@
               <input type="text" id="editProfileName" class="form-input" placeholder="Seu nome" required maxlength="60" />
             </div>
             <div class="form-field">
-              <label for="editProfileBairro">Bairro</label>
-              <input type="text" id="editProfileBairro" class="form-input" placeholder="Ex.: Vicente de Carvalho" required maxlength="60" />
+              <label for="editProfileBairroSelect">Bairro</label>
+              <select id="editProfileBairroSelect" class="form-input" onchange="handleBairroSelectChange('editProfileBairroSelect', 'editProfileBairroOutroWrap', 'editProfileBairro')">
+                <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                <option value="Perequê">Perequê</option>
+                <option value="Pitangueiras">Pitangueiras</option>
+                <option value="Centro">Centro</option>
+                <option value="Enseada">Enseada</option>
+                <option value="Vila Maia">Vila Maia</option>
+                <option value="Paecara">Paecara</option>
+                <option value="Astúrias">Astúrias</option>
+                <option value="Tombo">Tombo</option>
+                <option value="Santa Rosa">Santa Rosa</option>
+                <option value="Santo Antônio">Santo Antônio</option>
+                <option value="Morrinhos">Morrinhos</option>
+                <option value="Pernambuco">Pernambuco</option>
+                <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                <option value="Vila Lígia">Vila Lígia</option>
+                <option value="Vila Júlia">Vila Júlia</option>
+                <option value="Outros">Outros</option>
+              </select>
+              <div id="editProfileBairroOutroWrap" style="display:none; margin-top:6px;">
+                <input type="text" id="editProfileBairro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+              </div>
             </div>
             <div style="display:flex; gap:8px;">
               <button type="submit" class="btn-main" style="flex:1;">Salvar perfil</button>

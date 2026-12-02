@@ -1,8 +1,6 @@
-name: CuidAção — APK Android (yayayyayyay/cuidacao)
+name: CuidAção — APK Android (legado manual)
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
