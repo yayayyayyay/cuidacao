@@ -1,3 +1,4 @@
+import gzip
 import json
 import sqlite3
 import tempfile
@@ -303,14 +304,77 @@ class ApiTests(unittest.TestCase):
             page = response.read().decode("utf-8")
 
         self.assertIn('id="mobile-map"', page)
-        self.assertIn('id="mapStyleToggle"', page)
+        self.assertIn('id="btnMapBaseLayer"', page)
+        self.assertIn('href="manifest.json"', page)
+        self.assertIn('id="denunciaCepDropdown"', page)
+        self.assertIn("Perequê", page)
+        self.assertIn('style.css?v=20261202', page)
+        self.assertIn('script.js?v=20261202', page)
         self.assertNotIn('id="kaue-map-frame"', page)
-        self.assertIn('id="denunciasOverview"', page)
-        self.assertIn('id="btnOpenDenunciaSteps"', page)
-        self.assertRegex(page, r'id="denunciasWizardView"[^>]*\bhidden\b')
-        self.assertIn('id="comunidadeOverview"', page)
-        self.assertIn('id="btnOpenComunidadeSteps"', page)
-        self.assertRegex(page, r'id="comunidadeWizardView"[^>]*\bhidden\b')
+
+    def test_static_assets_headers_cache_and_gzip(self):
+        # 1) HTML raiz com e sem gzip
+        with urlopen(self.base_url) as raw_resp:
+            raw_html = raw_resp.read()
+            self.assertEqual(raw_resp.status, 200)
+            self.assertEqual(raw_resp.headers.get("Content-Type"), "text/html; charset=utf-8")
+            self.assertEqual(raw_resp.headers.get("Cache-Control"), "no-cache")
+            self.assertIn("Accept-Encoding", raw_resp.headers.get("Vary", ""))
+            self.assertIsNone(raw_resp.headers.get("Content-Encoding"))
+
+        gz_req = Request(self.base_url, headers={"Accept-Encoding": "gzip"})
+        with urlopen(gz_req) as gz_resp:
+            gz_bytes = gz_resp.read()
+            self.assertEqual(gz_resp.status, 200)
+            self.assertEqual(gz_resp.headers.get("Content-Encoding"), "gzip")
+            self.assertLess(len(gz_bytes), len(raw_html))
+            self.assertEqual(gzip.decompress(gz_bytes), raw_html)
+
+        # 2) manifest.json
+        with urlopen(f"{self.base_url}/manifest.json") as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.headers.get("Content-Type"), "application/json; charset=utf-8")
+            self.assertEqual(resp.headers.get("Cache-Control"), "no-cache")
+            manifest = json.loads(resp.read().decode("utf-8"))
+            self.assertEqual(manifest["display"], "standalone")
+
+        # 3) CSS e JS versionados com gzip + cache 3600s
+        for asset, expected_ct in (
+            ("/style.css?v=20261202", "text/css; charset=utf-8"),
+            ("/script.js?v=20261202", "application/javascript; charset=utf-8"),
+        ):
+            req = Request(f"{self.base_url}{asset}", headers={"Accept-Encoding": "gzip"})
+            with urlopen(req) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("Content-Type"), expected_ct)
+                self.assertEqual(resp.headers.get("Cache-Control"), "public, max-age=3600")
+                self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
+                self.assertGreater(len(gzip.decompress(resp.read())), 1024)
+
+        # 4) Ícone PNG com cache 86400s e sem gzip
+        req_icon = Request(f"{self.base_url}/icons/icon-192.png", headers={"Accept-Encoding": "gzip"})
+        with urlopen(req_icon) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.headers.get("Content-Type"), "image/png")
+            self.assertEqual(resp.headers.get("Cache-Control"), "public, max-age=86400")
+            self.assertIsNone(resp.headers.get("Content-Encoding"))
+            self.assertTrue(resp.read().startswith(b"\x89PNG"))
+
+        # 5) API > 1KB (/api/v1/locations) comprimida com gzip e Cache-Control no-cache
+        req_api = Request(f"{self.base_url}/api/v1/locations", headers={"Accept-Encoding": "gzip"})
+        with urlopen(req_api) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
+            self.assertIn("no-cache", resp.headers.get("Cache-Control", ""))
+            payload = json.loads(gzip.decompress(resp.read()).decode("utf-8"))
+            self.assertEqual(payload["status"], "success")
+            self.assertEqual(payload["count"], 48)
+
+        # 6) Path traversal em /icons/ bloqueado
+        with self.assertRaises(HTTPError) as error:
+            urlopen(f"{self.base_url}/icons/../server.py")
+        self.assertEqual(error.exception.code, 404)
+        error.exception.close()
 
     def test_server_exposes_only_public_files(self):
         for path in (
@@ -443,11 +507,11 @@ class ApiTests(unittest.TestCase):
                 "name": "Outra Pessoa",
                 "email": "short-pass@example.test",
                 "neighborhood": "Perequê",
-                "password": "1234567",
+                "password": "12345",
             },
         )
         self.assertEqual(status, 400)
-        self.assertIn("8 e 128", response["message"])
+        self.assertIn("6 e 128", response["message"])
 
     def test_admin_creation_requires_at_least_eight_character_password(self):
         with self.assertRaisesRegex(ValueError, "8 e 128"):

@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import hmac
 import json
@@ -91,10 +92,31 @@ PUBLIC_FILES = {
     "/script.js",
     "/style.css",
     "/manifest.json",
+    "/manifest.webmanifest",
+    "/favicon.ico",
     "/admin.html",
     "/admin.js",
     "/medicamentos-anvisa.json",
 }
+STATIC_MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".webp": "image/webp",
+}
+GZIP_MIN_BYTES = 1024
+GZIP_COMPRESSIBLE_PREFIXES = (
+    "text/",
+    "application/javascript",
+    "application/json",
+    "application/manifest+json",
+    "image/svg+xml",
+)
 
 
 def utc_now():
@@ -216,7 +238,9 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-CSRF-Token")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
             self.send_header("Access-Control-Max-Age", "86400")
-            self.send_header("Vary", "Origin")
+            self.send_header("Vary", "Origin, Accept-Encoding")
+        else:
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("X-Frame-Options", "DENY")
@@ -224,11 +248,11 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "Content-Security-Policy",
             "default-src 'self'; "
             "img-src 'self' data: blob: https:; "
-            "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com https://cdn.jsdelivr.net; "
-            "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; "
-            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
-            "frame-src 'self'; "
-            "connect-src 'self' https://viacep.com.br https://brasilapi.com.br https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://api.rss2json.com https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com https://cdn.jsdelivr.net https://vlibras.gov.br; "
+            "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://vlibras.gov.br; "
+            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://vlibras.gov.br; "
+            "frame-src 'self' https://vlibras.gov.br; "
+            "connect-src 'self' https://cuidacao-api.onrender.com https://viacep.com.br https://brasilapi.com.br https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://api.rss2json.com https://cdn.jsdelivr.net https://vlibras.gov.br; "
             "media-src 'self' data: blob:; "
             "worker-src 'self' blob:; "
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
@@ -264,12 +288,71 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             return True
         return False
 
-    def send_json(self, status_code, payload, headers=()):
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(status_code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+    def client_accepts_gzip(self):
+        accept_encoding = self.headers.get("Accept-Encoding", "").lower()
+        return "gzip" in accept_encoding
+
+    def maybe_gzip(self, body, content_type):
+        if (
+            self.client_accepts_gzip()
+            and len(body) > GZIP_MIN_BYTES
+            and content_type.startswith(GZIP_COMPRESSIBLE_PREFIXES)
+        ):
+            return gzip.compress(body, compresslevel=6), True
+        return body, False
+
+    def resolve_public_file(self, path):
+        if path in PUBLIC_FILES:
+            rel = "index.html" if path == "/" else path.lstrip("/")
+            candidate = (ROOT / rel).resolve()
+            if candidate.parent == ROOT.resolve() and candidate.is_file():
+                return candidate
+            return None
+        icon_match = re.fullmatch(r"/icons/([A-Za-z0-9._-]+\.(?:png|svg|ico|webp))", path)
+        if icon_match:
+            icons_root = (ROOT / "icons").resolve()
+            candidate = (icons_root / icon_match.group(1)).resolve()
+            if candidate.parent == icons_root and candidate.is_file():
+                return candidate
+        return None
+
+    def static_cache_control(self, file_path):
+        ext = file_path.suffix.lower()
+        if ext in {".png", ".svg", ".ico", ".webp"}:
+            return "public, max-age=86400"
+        if ext in {".css", ".js"} or file_path.name == "medicamentos-anvisa.json":
+            return "public, max-age=3600"
+        return "no-cache"
+
+    def serve_public_file(self, path, head_only=False):
+        file_path = self.resolve_public_file(path)
+        if not file_path:
+            self.send_error(404, "Arquivo não encontrado.")
+            return
+        ext = file_path.suffix.lower()
+        content_type = STATIC_MIME_TYPES.get(ext, "application/octet-stream")
+        raw_body = file_path.read_bytes()
+        body, is_gzip = self.maybe_gzip(raw_body, content_type)
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", self.static_cache_control(file_path))
+        if is_gzip:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
+
+    def send_json(self, status_code, payload, headers=()):
+        raw_body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        content_type = "application/json; charset=utf-8"
+        body, is_gzip = self.maybe_gzip(raw_body, content_type)
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-cache, no-store")
+        if is_gzip:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
         for name, value in headers:
             self.send_header(name, value)
         self.end_headers()
@@ -1569,10 +1652,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         if path.startswith("/api/"):
             self.error_json(404, "Endpoint não encontrado.")
             return
-        if path in PUBLIC_FILES:
-            super().do_GET()
-            return
-        self.send_error(404, "Arquivo não encontrado.")
+        self.serve_public_file(path, head_only=False)
 
     def do_POST(self):
         path = unquote(urlsplit(self.path).path)
@@ -1702,11 +1782,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         self.error_json(404, "Endpoint não encontrado.")
 
     def do_HEAD(self):
-        path = urlsplit(self.path).path
-        if path in PUBLIC_FILES:
-            super().do_HEAD()
-            return
-        self.send_error(404, "Arquivo não encontrado.")
+        path = unquote(urlsplit(self.path).path)
+        self.serve_public_file(path, head_only=True)
 
 
 def create_admin(email, password):

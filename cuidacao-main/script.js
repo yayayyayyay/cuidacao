@@ -38,7 +38,7 @@ function setJsonStorage(key, obj) {
   }
 }
 
-/* Ícones Vetoriais Minimalistas */
+/* Ícones Vetoriais Minimalistas (Zero Emojis) */
 const ICONS = {
   bell: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
   check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
@@ -46,24 +46,12 @@ const ICONS = {
   clock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
   phone: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
   mail: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-  starFilled: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  starFilled: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke-currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   starOutline: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   comment: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   thumbUp: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
   reply: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`,
-  trash: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`,
-  eyeOpen: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
-  eyeOff: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
-  chevronDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`
-};
-
-const MAP_PIN_ICONS = {
-  clinic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 4a1.5 1.5 0 0 0-1.5 1.5V9H5.5A1.5 1.5 0 0 0 4 10.5v3A1.5 1.5 0 0 0 5.5 15H9v3.5A1.5 1.5 0 0 0 10.5 20h3a1.5 1.5 0 0 0 1.5-1.5V15h3.5a1.5 1.5 0 0 0 1.5-1.5v-3A1.5 1.5 0 0 0 18.5 9H15V5.5A1.5 1.5 0 0 0 13.5 4h-3z"/></svg>`,
-  hospital: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>`,
-  pill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
-  recycle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.56-.88 1.8 1.8 0 0 1 0-1.78L7.2 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.58-.91 1.8 1.8 0 0 0 0-1.8L17 10"/><path d="m14 12 3-3 3 3"/><path d="M14.5 4.5 12 2 9.5 4.5"/><path d="M12 2v6.5a1.5 1.5 0 0 0 1.5 1.5H17"/><path d="m6 16 2 3-2 3"/></svg>`,
-  tree: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 14h3v6h10v-6h3L12 2zm0 3.8L15.5 9h-7L12 5.8z"/></svg>`,
-  paw: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>`
+  trash: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`
 };
 
 const palavrasProibidasExatas = [
@@ -212,73 +200,245 @@ function renderStarIcons(count) {
 }
 
 /* ==========================================================================
-2. AUTENTICAÇÃO E SESSÃO DO USUÁRIO
+2. AUTENTICAÇÃO E SESSÃO OBRIGATÓRIA DO USUÁRIO
    ========================================================================== */
-let currentUser = null;
-let csrfToken = "";
-let currentActiveScreen = "inicio";
-let pendingPostAuthScreen = null;
+const DEFAULT_ACCOUNT_PREFS = {
+  theme: "light",
+  fontIdx: 1,
+  highContrast: false,
+  boldText: false,
+  readingSpacing: false,
+  largeTargets: false,
+  reduceMotion: false,
+  vlibras: false,
+  prefMedAlerts: true,
+  prefOngAlerts: true,
+  favoriteMeds: []
+};
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
+let currentUser = getJsonStorage("cuidacao_user_session", null);
+
+function getAccountKey(user) {
+  if (!user) return "";
+  return String(user.email || user.documento || "").trim().toLowerCase();
 }
 
-function readCsrfCookie() {
-  const cookie = document.cookie.split("; ").find(item => item.startsWith("cuidacao_csrf="));
-  return cookie ? decodeURIComponent(cookie.slice("cuidacao_csrf=".length)) : "";
+function getAllAccountProfiles() {
+  return getJsonStorage("cuidacao_account_profiles", {});
 }
 
-async function apiRequest(path, options = {}) {
-  const method = options.method || "GET";
-  const headers = new Headers(options.headers || {});
-  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+function saveAccountProfileRecord(user, prefsOverride) {
+  const key = getAccountKey(user);
+  if (!key) return;
+  const profiles = getAllAccountProfiles();
+  const existing = profiles[key] || {};
+  const mergedPrefs = Object.assign(
+    {},
+    DEFAULT_ACCOUNT_PREFS,
+    existing.prefs || {},
+    prefsOverride || {}
+  );
+  profiles[key] = {
+    nome: user.nome,
+    documento: user.documento,
+    bairro: user.bairro,
+    email: user.email,
+    password: user.password || existing.password || "",
+    prefs: mergedPrefs
+  };
+  setJsonStorage("cuidacao_account_profiles", profiles);
+  return profiles[key];
+}
+
+function getCurrentAccountPrefs() {
+  const key = getAccountKey(currentUser);
+  if (!key) return Object.assign({}, DEFAULT_ACCOUNT_PREFS);
+  const profiles = getAllAccountProfiles();
+  const rec = profiles[key];
+  return Object.assign({}, DEFAULT_ACCOUNT_PREFS, (rec && rec.prefs) || {});
+}
+
+function updateCurrentAccountPrefs(partialPrefs) {
+  if (!currentUser) return;
+  saveAccountProfileRecord(currentUser, partialPrefs);
+}
+
+function applyAccountPreferencesToUI(prefs) {
+  const p = Object.assign({}, DEFAULT_ACCOUNT_PREFS, prefs || {});
+  applyAppTheme(p.theme);
+  applyFontScaleByIndex(p.fontIdx, false);
+
+  const root = document.documentElement;
+  root.setAttribute("data-high-contrast", p.highContrast ? "true" : "false");
+  root.setAttribute("data-bold-text", p.boldText ? "true" : "false");
+  root.setAttribute("data-reading-spacing", p.readingSpacing ? "true" : "false");
+  root.setAttribute("data-large-targets", p.largeTargets ? "true" : "false");
+  root.setAttribute("data-reduce-motion", p.reduceMotion ? "true" : "false");
+
+  const bindChk = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = Boolean(val);
+  };
+  bindChk("prefHighContrast", p.highContrast);
+  bindChk("prefBoldText", p.boldText);
+  bindChk("prefReadingSpacing", p.readingSpacing);
+  bindChk("prefLargeTargets", p.largeTargets);
+  bindChk("prefReduceMotion", p.reduceMotion);
+  bindChk("prefVLibras", p.vlibras);
+  bindChk("prefMedAlerts", p.prefMedAlerts);
+  bindChk("prefOngAlerts", p.prefOngAlerts);
+
+  toggleVLibrasWidget(Boolean(p.vlibras));
+}
+
+function saveAccountAccessibilityPrefs() {
+  const readChk = (id) => Boolean(document.getElementById(id)?.checked);
+  const next = {
+    highContrast: readChk("prefHighContrast"),
+    boldText: readChk("prefBoldText"),
+    readingSpacing: readChk("prefReadingSpacing"),
+    largeTargets: readChk("prefLargeTargets"),
+    reduceMotion: readChk("prefReduceMotion"),
+    vlibras: readChk("prefVLibras")
+  };
+  updateCurrentAccountPrefs(next);
+  applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  showToast("Acessibilidade salva na sua conta.");
+}
+
+let vlibrasScriptLoaded = false;
+function toggleVLibrasWidget(enabled) {
+  const root = document.getElementById("vlibrasRoot");
+  if (!root) return;
+  root.style.display = enabled ? "block" : "none";
+  if (enabled && !vlibrasScriptLoaded) {
+    vlibrasScriptLoaded = true;
+    const s = document.createElement("script");
+    s.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    s.async = true;
+    s.onload = () => {
+      try {
+        if (window.VLibras && window.VLibras.Widget) {
+          new window.VLibras.Widget("https://vlibras.gov.br/app");
+        }
+      } catch (err) {}
+    };
+    s.onerror = () => {
+      vlibrasScriptLoaded = false;
+    };
+    document.body.appendChild(s);
   }
-  if (!["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
-    csrfToken = csrfToken || readCsrfCookie();
-    if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
-  }
-  const response = await fetch(path, {
-    ...options,
-    method,
-    headers,
-    credentials: "same-origin"
+}
+
+function saveAccountNotificationPrefs() {
+  const medChk = document.getElementById("prefMedAlerts");
+  const ongChk = document.getElementById("prefOngAlerts");
+  updateCurrentAccountPrefs({
+    prefMedAlerts: medChk ? medChk.checked : true,
+    prefOngAlerts: ongChk ? ongChk.checked : true
   });
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error("O servidor retornou uma resposta inválida.");
-  }
-  if (!response.ok) {
-    throw new Error(payload.message || `A solicitação falhou (HTTP ${response.status}).`);
-  }
-  return payload;
+  showToast("Preferências de notificação salvas na sua conta.");
 }
 
-function setCurrentUser(user) {
-  if (!user) {
-    currentUser = null;
+function handleBairroSelectChange(selectId, wrapId, inputId) {
+  const select = document.getElementById(selectId);
+  const wrap = document.getElementById(wrapId);
+  const input = document.getElementById(inputId);
+  if (!select || !wrap || !input) return;
+  const isOutros = select.value === "Outros" || select.value === "Outro";
+  wrap.style.display = isOutros ? "block" : "none";
+  input.required = isOutros && selectId !== "denunciaBairroFilter" && selectId !== "muralBairroFilter";
+  if (isOutros) {
+    input.focus();
+  } else {
+    input.value = "";
+  }
+}
+
+function getBairroSelectValue(selectId, inputId) {
+  const select = document.getElementById(selectId);
+  const input = document.getElementById(inputId);
+  if (!select) return "";
+  if (select.value === "Outros" || select.value === "Outro") {
+    return (input ? input.value : "").trim();
+  }
+  return select.value.trim();
+}
+
+function setBairroSelectValue(selectId, wrapId, inputId, value) {
+  const select = document.getElementById(selectId);
+  const wrap = document.getElementById(wrapId);
+  const input = document.getElementById(inputId);
+  if (!select) return;
+  const targetNorm = normalizeSearchText(value);
+  let matched = "";
+  if (targetNorm) {
+    for (const opt of Array.from(select.options)) {
+      if (opt.value && opt.value !== "Outros" && opt.value !== "Outro" && normalizeSearchText(opt.value) === targetNorm) {
+        matched = opt.value;
+        break;
+      }
+    }
+  }
+  if (matched) {
+    select.value = matched;
+    if (wrap) wrap.style.display = "none";
+    if (input) {
+      input.value = "";
+      input.required = false;
+    }
+  } else if (value && String(value).trim()) {
+    select.value = "Outros";
+    if (wrap) wrap.style.display = "block";
+    if (input) {
+      input.value = String(value).trim();
+      input.required = selectId !== "denunciaBairroFilter" && selectId !== "muralBairroFilter";
+    }
+  } else {
+    select.selectedIndex = 0;
+    if (wrap) wrap.style.display = "none";
+    if (input) {
+      input.value = "";
+      input.required = false;
+    }
+  }
+}
+
+function toggleEditProfileForm(forceState) {
+  const form = document.getElementById("editProfileForm");
+  const btn = document.getElementById("btnToggleEditProfile");
+  if (!form) return;
+  const shouldOpen = typeof forceState === "boolean" ? forceState : form.style.display === "none";
+  form.style.display = shouldOpen ? "block" : "none";
+  if (btn) btn.style.display = shouldOpen ? "none" : "inline-flex";
+  if (shouldOpen && currentUser) {
+    const nEl = document.getElementById("editProfileName");
+    if (nEl) nEl.value = currentUser.nome || "";
+    setBairroSelectValue("editProfileBairroSelect", "editProfileBairroOutroWrap", "editProfileBairro", currentUser.bairro || "Perequê");
+    if (nEl) nEl.focus();
+  }
+}
+
+function handleProfileSave(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+  const nome = (document.getElementById("editProfileName")?.value || "").trim();
+  const bairro = getBairroSelectValue("editProfileBairroSelect", "editProfileBairro");
+  if (!nome || !bairro) {
+    showToast("Preencha nome e bairro.");
     return;
   }
-
-  // O login e o endpoint /auth/me usam o mesmo contrato, mas contas antigas
-  // podem ainda devolver alguns campos opcionais ausentes. Normalize aqui para
-  // que a atualização da interface nunca interrompa a saída da tela de login.
-  currentUser = {
-    id: user.id,
-    nome: String(user.name ?? user.nome ?? "Usuário").trim() || "Usuário",
-    email: String(user.email ?? "").trim(),
-    bairro: String(user.neighborhood ?? user.bairro ?? "").trim(),
-    role: user.role || "citizen",
-    avatarUrl: user.avatarUrl || ""
-  };
+  if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(bairro)) {
+    showToast("Ops! Linguagem inadequada detectada no perfil. Use um nome respeitoso.");
+    return;
+  }
+  currentUser.nome = nome;
+  currentUser.bairro = bairro;
+  setJsonStorage("cuidacao_user_session", currentUser);
+  saveAccountProfileRecord(currentUser);
+  syncUserInterfaceWithSession();
+  toggleEditProfileForm(false);
+  showToast("Perfil da conta atualizado.");
 }
 
 function switchAuthTab(mode) {
@@ -303,3561 +463,171 @@ function switchAuthTab(mode) {
 function togglePasswordVisibility(inputId, btnEl) {
   const input = document.getElementById(inputId);
   if (!input) return;
-  const showing = input.type === "password";
-  input.type = showing ? "text" : "password";
-  if (btnEl) {
-    btnEl.innerHTML = showing ? ICONS.eyeOff : ICONS.eyeOpen;
-    btnEl.setAttribute("aria-label", showing ? "Ocultar senha" : "Mostrar senha");
-  }
+  input.type = input.type === "password" ? "text" : "password";
 }
 
-function syncBodyScrollLock() {
-  if (!document.body) return;
-  const notifSheet = document.getElementById("notificationsSheet");
-  const newsSheet = document.getElementById("newsDetailSheet");
-
-  const notifOpen = Boolean(notifSheet && notifSheet.classList.contains("open"));
-  const newsOpen = Boolean(newsSheet && newsSheet.classList.contains("open"));
-
-  document.body.classList.toggle("overlay-open", notifOpen || newsOpen);
+function fillDemoCredentials() {
+  const idInput = document.getElementById("loginIdentifier");
+  const passInput = document.getElementById("loginPassword");
+  if (idInput) idInput.value = "morador@cuidacao.org.br";
+  if (passInput) passInput.value = "cuidacao2026";
+  showToast("Credenciais de demonstração preenchidas.");
 }
 
-function switchUserProfileSection(section = "todos") {
-  const validSections = ["todos", "conta", "acessibilidade", "preferencias"];
-  const active = validSections.includes(section) ? section : "todos";
-
-  document.querySelectorAll("[data-profile-filter]").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-profile-filter") === active);
-  });
-
-  const grid = document.getElementById("userProfileGrid");
-  if (grid) {
-    grid.classList.toggle("single-section-mode", active !== "todos");
-  }
-
-  document.querySelectorAll("[data-profile-block]").forEach(block => {
-    const blockName = block.getAttribute("data-profile-block");
-    block.hidden = active !== "todos" && blockName !== active;
-  });
-
-}
-
-function openUserProfileTab(section = "todos", options = {}) {
-  if (!currentUser) {
-    showLoginOverlay();
-    if (options.focusLogin) {
-      switchAuthTab("login");
-    }
+function handleForgotPassword() {
+  const idInput = document.getElementById("loginIdentifier");
+  const val = idInput ? idInput.value.trim() : "";
+  if (!val) {
+    showToast("Informe seu CPF, e-mail ou Cartão SUS para recuperar o acesso.");
+    if (idInput) idInput.focus();
     return;
   }
-  openAppScreen("configuracoes");
-  switchUserProfileSection(section);
+  showToast(`Instruções de redefinição enviadas para ${val}.`);
 }
 
-function requestUserAuthentication(message, returnScreen = null) {
-  pendingPostAuthScreen = returnScreen || (currentActiveScreen !== "configuracoes" ? currentActiveScreen : null);
-  openUserProfileTab("conta", { focusLogin: true });
-  if (message) showToast(message);
-}
-
-function showLoginOverlay() {
-  const overlay = document.getElementById("loginScreenOverlay");
-  if (overlay) overlay.classList.remove("hidden");
-  switchAuthTab("login");
-  setTimeout(() => {
-    const emailInput = document.getElementById("loginIdentifier");
-    if (emailInput) emailInput.focus();
-  }, 60);
-}
-
-async function handleLoginSubmit(e) {
-  e.preventDefault();
-  const email = document.getElementById("loginIdentifier").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  try {
-    const result = await apiRequest("/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password })
-    });
-    csrfToken = result.csrfToken;
-    setCurrentUser(result.user);
-    const passInput = document.getElementById("loginPassword");
-    if (passInput) passInput.value = "";
-    await completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`, { afterFormAuth: true });
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-async function handleRegisterSubmit(e) {
-  e.preventDefault();
-  const nome = document.getElementById("regName").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const bairro = document.getElementById("regBairro").value;
-  const password = document.getElementById("regPassword").value;
-
-  try {
-    const result = await apiRequest("/api/v1/auth/register", {
-      method: "POST",
-      body: JSON.stringify({ name: nome, email, neighborhood: bairro, password })
-    });
-    csrfToken = result.csrfToken;
-    setCurrentUser(result.user);
-    const regForm = document.getElementById("registerForm");
-    if (regForm) regForm.reset();
-    await completeAuthentication(`Cadastro concluído. Bem-vindo(a), ${currentUser.nome}.`, { afterFormAuth: true });
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-async function handleProfileUpdateSubmit(e) {
-  e.preventDefault();
-  if (!currentUser) {
-    requestUserAuthentication("Entre na sua conta para editar o perfil.");
-    return;
-  }
-
-  const nameInput = document.getElementById("profileEditName");
-  const bairroSelect = document.getElementById("profileEditBairro");
-  const currentPassInput = document.getElementById("profileCurrentPassword");
-  const newPassInput = document.getElementById("profileNewPassword");
-  const saveBtn = document.getElementById("profileSaveBtn");
-
-  const name = nameInput ? nameInput.value.trim() : "";
-  const neighborhood = bairroSelect ? bairroSelect.value.trim() : "";
-  const currentPassword = currentPassInput ? currentPassInput.value : "";
-  const newPassword = newPassInput ? newPassInput.value : "";
-
-  if (name.length < 2) {
-    showToast("Informe um nome com pelo menos 2 caracteres.");
-    if (nameInput) nameInput.focus();
-    return;
-  }
-
-  const payload = { name, neighborhood };
-  if (currentPassword || newPassword) {
-    if (!currentPassword) {
-      showToast("Informe sua senha atual para alterar a senha.");
-      if (currentPassInput) currentPassInput.focus();
-      return;
-    }
-    if (newPassword.length < 8) {
-      showToast("A nova senha deve ter pelo menos 8 caracteres.");
-      if (newPassInput) newPassInput.focus();
-      return;
-    }
-    payload.current_password = currentPassword;
-    payload.new_password = newPassword;
-  }
-
-  if (saveBtn) {
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Salvando...";
-  }
-
-  try {
-    const result = await apiRequest("/api/v1/auth/me", {
-      method: "PATCH",
-      body: JSON.stringify(payload)
-    });
-    setCurrentUser(result.user);
-    syncUserInterfaceWithSession();
-    renderCommunityFeed();
-    if (currentPassInput) currentPassInput.value = "";
-    if (newPassInput) newPassInput.value = "";
-    const details = document.getElementById("profilePasswordDetails");
-    if (details) details.open = false;
-    showToast("Configurações do perfil atualizadas com sucesso.");
-  } catch (error) {
-    showToast(error.message);
-  } finally {
-    if (saveBtn) {
-      saveBtn.disabled = false;
-      saveBtn.textContent = "Salvar Configurações do Perfil";
-    }
-  }
-}
-
-async function completeAuthentication(toastMsg, { afterFormAuth = false } = {}) {
-  // A sessão já foi aceita pelo servidor neste ponto. Feche a tela bloqueadora
-  // imediatamente; consultas de histórico/notificações são complementares.
-  syncUserInterfaceWithSession();
-  renderCommunityFeed();
-  await Promise.allSettled([loadDenunciasHistory(), loadNotifications()]);
-  if (afterFormAuth) {
-    switchUserProfileSection("todos");
-    if (pendingPostAuthScreen) {
-      const targetScreen = pendingPostAuthScreen;
-      pendingPostAuthScreen = null;
-      openAppScreen(targetScreen);
-    }
-  }
-  if (toastMsg) showToast(toastMsg);
-}
-
-async function handleLogout() {
-  try {
-    await apiRequest("/api/v1/auth/logout", { method: "POST" });
-  } catch (error) {
-    showToast(error.message);
-    return;
-  }
-  csrfToken = "";
-  pendingPostAuthScreen = null;
-  setCurrentUser(null);
-  notificationsList = [];
-  denunciasHistory = [];
-  updateNotificationBadge();
-  renderNotificationsList();
-  renderDenunciasHistory();
-  renderCommunityFeed();
-  showDenunciaStep(1);
-  showComunidadeStep(1);
-  closeDenunciaWizard({ scroll: false });
-  closeComunidadeWizard({ scroll: false });
-
-  switchAuthTab("login");
-  syncUserInterfaceWithSession();
-  openUserProfileTab("todos");
-  showToast("Sessão encerrada com segurança.");
-}
-
-function syncProfileNeighborhoodSelect(neighborhood) {
-  const select = document.getElementById("profileEditBairro");
-  if (!select) return;
-  const normalized = String(neighborhood ?? "").trim();
-  const customOptId = "profileCustomBairroOpt";
-  let customOpt = document.getElementById(customOptId);
-
-  const hasBuiltIn = Array.from(select.options).some(
-    opt => opt.id !== customOptId && opt.value === normalized
-  );
-
-  if (hasBuiltIn) {
-    if (customOpt) customOpt.remove();
-    select.value = normalized;
-  } else if (normalized) {
-    if (!customOpt) {
-      customOpt = document.createElement("option");
-      customOpt.id = customOptId;
-      select.prepend(customOpt);
-    }
-    customOpt.value = normalized;
-    customOpt.textContent = normalized;
-    select.value = normalized;
-  } else {
-    if (customOpt) customOpt.remove();
-    select.value = "Outro";
-  }
-}
-
-function syncUserInterfaceWithSession() {
-  const headerProfileBtn = document.getElementById("headerProfileBtn");
-  const headerAvatarEl = document.getElementById("headerUserAvatar");
-  const headerLabelEl = document.getElementById("headerUserLabel");
-  const guestAuthWrap = document.getElementById("userGuestAuthWrap");
-  const connectedProfileWrap = document.getElementById("userConnectedProfileWrap");
-  const adminLink = document.getElementById("settingsAdminLink");
-  const welcomeEl = document.getElementById("welcomeHeaderTitle");
-  const loginOverlay = document.getElementById("loginScreenOverlay");
-
-  if (!currentUser) {
-    if (loginOverlay) loginOverlay.classList.remove("hidden");
-    if (headerProfileBtn) headerProfileBtn.hidden = true;
-    if (guestAuthWrap) guestAuthWrap.hidden = false;
-    if (connectedProfileWrap) connectedProfileWrap.hidden = true;
-    if (adminLink) adminLink.hidden = true;
-    if (welcomeEl) {
-      welcomeEl.innerHTML = "Olá! Como podemos<br>cuidar de você hoje?";
-    }
-    syncBodyScrollLock();
-    return;
-  }
-
-  if (loginOverlay) loginOverlay.classList.add("hidden");
-  if (headerProfileBtn) headerProfileBtn.hidden = false;
-  if (guestAuthWrap) guestAuthWrap.hidden = true;
-  if (connectedProfileWrap) connectedProfileWrap.hidden = false;
-  syncBodyScrollLock();
-
-  const firstName = currentUser.nome.split(" ")[0];
-  if (welcomeEl) {
-    welcomeEl.innerHTML = `Olá, ${escapeHtml(firstName)}! Como podemos<br>cuidar de você hoje?`;
-  }
-
-  const initials = currentUser.nome
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(p => p[0].toUpperCase())
-    .join("");
-
-  if (headerAvatarEl) headerAvatarEl.textContent = initials || "MC";
-  if (headerLabelEl) headerLabelEl.textContent = firstName || "Perfil";
-  const avatarEl = document.getElementById("settingsUserAvatar");
-  const nameEl = document.getElementById("settingsUserName");
-  const roleBadgeEl = document.getElementById("settingsUserRoleBadge");
-  const metaEl = document.getElementById("settingsUserMeta");
-  const editNameEl = document.getElementById("profileEditName");
-  const editEmailEl = document.getElementById("profileEditEmail");
-
-  if (avatarEl) avatarEl.textContent = initials || "MC";
-  if (nameEl) nameEl.textContent = currentUser.nome;
-  if (roleBadgeEl) {
-    roleBadgeEl.textContent = currentUser.role === "admin" ? "Administrador" : "Cidadão";
-  }
-  if (metaEl) {
-    metaEl.textContent = [currentUser.bairro, currentUser.email].filter(Boolean).join(" • ");
-  }
-  if (editNameEl) editNameEl.value = currentUser.nome;
-  if (editEmailEl) editEmailEl.value = currentUser.email;
-  syncProfileNeighborhoodSelect(currentUser.bairro);
-  if (adminLink) adminLink.hidden = currentUser.role !== "admin";
-
-  // A foto precisa ser aplicada depois dos textos/estado da sessão para que o
-  // avatar exibido logo após o login seja o do usuário recém-autenticado.
-  if (currentUser.avatarUrl) {
-    const separator = currentUser.avatarUrl.includes("?") ? "&" : "?";
-    applyProfilePhoto(`${currentUser.avatarUrl}${separator}t=${Date.now()}`);
-  }
-}
-
-async function initializeUserSession() {
-  csrfToken = readCsrfCookie();
-  try {
-    const result = await apiRequest("/api/v1/auth/me");
-    setCurrentUser(result.user);
-    await completeAuthentication("");
-  } catch (error) {
-    if (!error.message.includes("Sessão não encontrada") && !error.message.includes("Sessão expirada")) {
-      showToast(error.message);
-    }
-    setCurrentUser(null);
-    syncUserInterfaceWithSession();
-    renderDenunciasHistory();
-  }
-}
-
-/* ==========================================================================
-3. SISTEMA DE NOTIFICAÇÕES
-   ========================================================================== */
-let notificationsList = [];
-let currentNotifFilter = "todas";
-
-function saveNotificationsState() {
-  updateNotificationBadge();
-}
-
-function updateNotificationBadge() {
-  const badge = document.getElementById("notifBadge");
-  if (!badge) return;
-  const unreadCount = notificationsList.filter(notification => !notification.read_at).length;
-  badge.style.display = unreadCount > 0 ? "inline-flex" : "none";
-  badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-}
-
-function renderNotificationsList() {
-  const container = document.getElementById("notificationsListContainer");
-  const summary = document.getElementById("notifSheetSummary");
-  if (!container) return;
-
-  const unreadCount = notificationsList.filter(notification => !notification.read_at).length;
-  if (summary) {
-    summary.textContent = unreadCount > 0
-      ? `${unreadCount} notificação(ões) pendente(s) de leitura`
-      : "Todas as notificações foram lidas";
-  }
-
-  const filtered = currentNotifFilter === "naolidas"
-    ? notificationsList.filter(notification => !notification.read_at)
-    : notificationsList;
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="app-card" style="text-align:center; padding:18px 12px;">
-        <p style="font-size:calc(0.8rem * var(--font-scale)); font-weight:600; color:var(--text-secondary);">
-          Nenhuma notificação ${currentNotifFilter === "naolidas" ? "não lida " : ""}registrada.
-        </p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = filtered.map(notif => {
-    const isRead = Boolean(notif.read_at);
-    const date = new Date(notif.created_at).toLocaleString("pt-BR");
-    return `
-      <div class="app-card notif-card ${isRead ? "read" : "unread"}">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
-          <span class="badge-pill" style="margin:0;">${notif.kind === "report_status" ? "Atualização de denúncia" : "Denúncia recebida"}</span>
-          <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:600; color:${isRead ? "var(--text-muted)" : "var(--brand-primary)"};">
-            ${isRead ? "Lida" : "Nova"} • ${escapeHtml(date)}
-          </span>
-        </div>
-        <p style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-secondary); margin-top:4px; line-height:1.42;">
-          ${escapeHtml(notif.message)}
-        </p>
-
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          ${notif.report_id ? `
-            <button type="button" class="pill-btn" onclick="closeNotificationsSheet(); openAppScreen('denuncias');">
-              Ver protocolos
-            </button>
-          ` : "<span></span>"}
-          ${!isRead ? `
-            <button
-              type="button"
-              class="pill-btn active"
-              style="padding:4px 10px; font-size:calc(0.7rem * var(--font-scale));"
-              onclick="markNotificationAsRead(${Number(notif.id)})"
-            >
-              ${ICONS.check}
-              <span>Marcar como lida</span>
-            </button>
-          ` : `
-            <span style="font-size:calc(0.69rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Visualizada</span>
-          `}
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-async function loadNotifications() {
-  if (!currentUser) {
-    notificationsList = [];
-    renderNotificationsList();
-    updateNotificationBadge();
-    return;
-  }
-  try {
-    const result = await apiRequest("/api/v1/notifications");
-    notificationsList = Array.isArray(result.data) ? result.data : [];
-    renderNotificationsList();
-    updateNotificationBadge();
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-function setNotifFilter(filter) {
-  currentNotifFilter = filter;
-  const btnAll = document.getElementById("notifFilterAll");
-  const btnUnread = document.getElementById("notifFilterUnread");
-  if (btnAll) btnAll.classList.toggle("active", filter === "todas");
-  if (btnUnread) btnUnread.classList.toggle("active", filter === "naolidas");
-  renderNotificationsList();
-}
-
-async function markNotificationAsRead(id) {
-  const item = notificationsList.find(notification => notification.id === id);
-  if (item && !item.read_at) {
-    try {
-      await apiRequest(`/api/v1/notifications/${id}/read`, { method: "POST" });
-      item.read_at = new Date().toISOString();
-      saveNotificationsState();
-      renderNotificationsList();
-      showToast("Notificação marcada como lida.");
-    } catch (error) {
-      showToast(error.message);
-    }
-  }
-}
-
-async function markAllNotificationsRead() {
-  if (!notificationsList.some(notification => !notification.read_at)) {
-    showToast("Não há notificações pendentes.");
-    return;
-  }
-  try {
-    await apiRequest("/api/v1/notifications/read-all", { method: "POST" });
-    const timestamp = new Date().toISOString();
-    notificationsList.forEach(notification => {
-      if (!notification.read_at) notification.read_at = timestamp;
-    });
-    saveNotificationsState();
-    renderNotificationsList();
-    showToast("Todas as notificações foram marcadas como lidas.");
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-/* ==========================================================================
-4. CATÁLOGO OFICIAL: GUIA DE MEDICAMENTOS (RENAME / REMUME)
-   ========================================================================== */
-const medicamentosData = [
-  {
-    id: 1,
-    nome: "Losartana Potássica",
-    dosagem: "50 mg (Comprimido)",
-    categoria: "pressao",
-    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
-    docs: "Documento oficial com foto e Cartão Nacional de Saúde (SUS)",
-    locais: "Farmácia Polo Vicente de Carvalho e UBS do município"
-  },
-  {
-    id: 2,
-    nome: "Cloridrato de Metformina",
-    dosagem: "850 mg (Comprimido)",
-    categoria: "diabetes",
-    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
-    docs: "Documento original com foto e Cartão SUS",
-    locais: "Farmácia Polo Vicente de Carvalho e todas as UBS"
-  },
-  {
-    id: 3,
-    nome: "Amoxicilina",
-    dosagem: "500 mg (Cápsula)",
-    categoria: "antibiotico",
-    receita: "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias",
-    docs: "RG/CNH do paciente e do responsável, e receita em 2 vias dentro do prazo",
-    locais: "Farmácia Básica Vila Maia e Farmácia Polo Vicente de Carvalho"
-  },
-  {
-    id: 4,
-    nome: "Dipirona Monoidratada",
-    dosagem: "500 mg (Comprimido ou Solução Oral)",
-    categoria: "dor",
-    receita: "Receita Comum (1 via) — Validade: 30 dias",
-    docs: "Documento oficial com foto e Cartão SUS",
-    locais: "Todas as UBSs e Unidades de Pronto Atendimento"
-  },
-  {
-    id: 5,
-    nome: "Omeprazol",
-    dosagem: "20 mg (Cápsula)",
-    categoria: "dor",
-    receita: "Receita Comum (1 via) — Validade: 60 dias",
-    docs: "Documento oficial com foto e Cartão SUS",
-    locais: "Farmácia Básica Vila Maia e Farmácias das UBSs"
-  },
-  {
-    id: 6,
-    nome: "Glibenclamida",
-    dosagem: "5 mg (Comprimido)",
-    categoria: "diabetes",
-    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
-    docs: "Documento com foto, Cartão SUS e Receita Médica",
-    locais: "UBS Vila Baiana e todas as UBS do município"
-  },
-  {
-    id: 7,
-    nome: "Cefalexina",
-    dosagem: "500 mg (Cápsula)",
-    categoria: "antibiotico",
-    receita: "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias",
-    docs: "Documento do paciente e comprador, receita em 2 vias legível",
-    locais: "Farmácia Polo Vicente de Carvalho e UBS Vila Maia"
-  },
-  {
-    id: 8,
-    nome: "Hidroclorotiazida",
-    dosagem: "25 mg (Comprimido)",
-    categoria: "pressao",
-    receita: "Receita Comum (1 via) — Validade: 180 dias",
-    docs: "Documento com foto e Cartão Nacional de Saúde (SUS)",
-    locais: "Farmácia Central e Farmácias das UBSs"
-  }
-];
-
-const MED_CATEGORY_LABELS = {
-  pressao: "Hipertensão",
-  diabetes: "Diabetes",
-  antibiotico: "Antibiótico",
-  dor: "Dor e Febre"
-};
-
-let currentMedCat = "todos";
-let currentMedQuery = "";
-const expandedMedIds = new Set();
-
-function toggleMedCard(id) {
-  const numericId = Number(id);
-  const isExpanding = !expandedMedIds.has(numericId);
-  if (isExpanding) {
-    expandedMedIds.add(numericId);
-  } else {
-    expandedMedIds.delete(numericId);
-  }
-
-  const card = document.querySelector(`[data-med-card-id="${numericId}"]`);
-  if (card) {
-    card.classList.toggle("expanded", isExpanding);
-    const trigger = card.querySelector(".expand-card-trigger");
-    if (trigger) trigger.setAttribute("aria-expanded", String(isExpanding));
-  } else {
-    renderMedicamentosList();
-  }
-}
-
-function openHealthUnitsOnMap() {
-  openAppScreen("mapa");
-  filterMapPoints("health");
-}
-
-function renderMedicamentosList() {
-  const container = document.getElementById("medicamentosListContainer");
-  if (!container) return;
-
-  const filtered = medicamentosData.filter(m => {
-    const catMatch = currentMedCat === "todos" || m.categoria === currentMedCat;
-    const q = currentMedQuery.toLowerCase().trim();
-    const queryMatch = !q || m.nome.toLowerCase().includes(q) || m.dosagem.toLowerCase().includes(q);
-    return catMatch && queryMatch;
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="app-card empty-state-card" style="text-align:center; padding:20px 14px;">
-        <p style="font-size:calc(0.83rem * var(--font-scale)); font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
-          Nenhum item localizado para "${escapeHtml(currentMedQuery)}".
-        </p>
-        <span style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-muted); display:block;">
-          Este catálogo não consulta disponibilidade. Confirme a informação com a unidade de saúde.
-        </span>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = filtered.map(med => {
-    const isExpanded = expandedMedIds.has(med.id);
-    const catLabel = MED_CATEGORY_LABELS[med.categoria] || "Uso geral";
-    return `
-      <article class="med-card expandable-card ${isExpanded ? "expanded" : ""}" data-med-card-id="${med.id}">
-        <button
-          type="button"
-          class="expand-card-trigger"
-          aria-expanded="${isExpanded}"
-          aria-controls="med-details-${med.id}"
-          onclick="toggleMedCard(${med.id})"
-        >
-          <div class="expand-card-summary">
-            <div class="expand-card-title-row">
-              <h3 class="med-name">${escapeHtml(med.nome)}</h3>
-              <span class="med-cat-tag">${escapeHtml(catLabel)}</span>
-            </div>
-            <span class="med-dose">${escapeHtml(med.dosagem)}</span>
-          </div>
-          <span class="expand-chevron" aria-hidden="true">${ICONS.chevronDown}</span>
-        </button>
-
-        <div id="med-details-${med.id}" class="expand-card-panel">
-          <div class="expand-card-inner">
-            <div class="med-meta-box">
-              <div class="med-row">
-                <strong>Receituário:</strong>
-                <span>${escapeHtml(med.receita)}</span>
-              </div>
-              <div class="med-row">
-                <strong>Documentos:</strong>
-                <span>${escapeHtml(med.docs)}</span>
-              </div>
-              <div class="med-row">
-                <strong>Onde retirar:</strong>
-                <span>${escapeHtml(med.locais)}</span>
-              </div>
-            </div>
-
-            <div class="med-actions-bar">
-              <span class="status-indicator">
-                <span class="status-dot"></span>
-                <span>Sem consulta de estoque</span>
-              </span>
-              <button type="button" class="pill-btn" onclick="openHealthUnitsOnMap()">
-                ${ICONS.pin}
-                <span>Ver unidades no mapa</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-function searchMedicamentos(query) {
-  currentMedQuery = query;
-  renderMedicamentosList();
-}
-
-function filterMedByCategory(cat, btnEl) {
-  currentMedCat = cat;
-  document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
-  renderMedicamentosList();
-}
-
-function switchSaudeSubTab(tab) {
-  const catView = document.getElementById("saudeCatalogoView");
-  const popView = document.getElementById("saudeFarmaciaPopularView");
-  const btnCat = document.getElementById("subTabMedCatalogo");
-  const btnPop = document.getElementById("subTabFarmaciaPop");
-
-  if (tab === "popular") {
-    if (catView) catView.style.display = "none";
-    if (popView) popView.style.display = "block";
-    if (btnCat) btnCat.classList.remove("active");
-    if (btnPop) btnPop.classList.add("active");
-    loadMapLocations();
-    renderFarmaciaPopularResults();
-  } else {
-    if (catView) catView.style.display = "block";
-    if (popView) popView.style.display = "none";
-    if (btnCat) btnCat.classList.add("active");
-    if (btnPop) btnPop.classList.remove("active");
-  }
-}
-
-/* ==========================================================================
-5. BUSCA POR FARMÁCIA POPULAR (API VIACEP + LOCAIS DO MAPA)
-   ========================================================================== */
-let currentFpQuery = "";
-const expandedFpIds = new Set();
-
-function toggleFpCard(id) {
-  const strId = String(id);
-  const isExpanding = !expandedFpIds.has(strId);
-  if (isExpanding) {
-    expandedFpIds.add(strId);
-  } else {
-    expandedFpIds.delete(strId);
-  }
-
-  const card = document.querySelector(`[data-fp-card-id="${CSS.escape(strId)}"]`);
-  if (card) {
-    card.classList.toggle("expanded", isExpanding);
-    const trigger = card.querySelector(".expand-card-trigger");
-    if (trigger) trigger.setAttribute("aria-expanded", String(isExpanding));
-  } else {
-    renderFarmaciaPopularResults();
-  }
-}
-
-function summarizePharmacyAddress(address) {
-  if (!address) return "Endereço sob consulta";
-  return String(address).replace(/,\s*Guarujá\s*-\s*SP\s*$/i, "").trim();
-}
-
-function renderFarmaciaPopularResults() {
-  const container = document.getElementById("farmaciaPopularResultsContainer");
-  const countLabel = document.getElementById("fpCountLabel");
-  if (!container) return;
-
-  if (!mapLocationsLoaded) {
-    container.innerHTML = `
-      <div class="app-card empty-state-card" style="text-align:center; padding:18px 12px;">
-        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-secondary);">
-          Carregando unidades cadastradas no mapa...
-        </p>
-      </div>
-    `;
-    return;
-  }
-
-  const q = currentFpQuery.toLocaleLowerCase("pt-BR").trim();
-  const filtered = mapLocations.filter(location =>
-    location.isPharmacy &&
-    location.hasPopularPharmacy &&
-    (!q || `${location.name} ${location.address} ${location.categoryName}`.toLocaleLowerCase("pt-BR").includes(q))
-  );
-
-  if (countLabel) {
-    countLabel.textContent = `${filtered.length} unidade(s)`;
-  }
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="app-card empty-state-card" style="text-align:center; padding:18px 12px;">
-        <p style="font-size:calc(0.8rem * var(--font-scale)); font-weight:600; color:var(--text-secondary);">
-          Nenhum local cadastrado no mapa corresponde a "${escapeHtml(currentFpQuery)}".
-        </p>
-        <span style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-muted);">
-          A pesquisa não consulta nem confirma credenciamento oficial.
-        </span>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = filtered.map(fp => {
-    const isExpanded = expandedFpIds.has(String(fp.id));
-    const shortAddr = summarizePharmacyAddress(fp.address);
-    const status = getMapLocationStatus(fp.openingHours);
-    const services = Array.isArray(fp.services) ? fp.services.slice(0, 4) : [];
-    const safeId = escapeHtml(fp.id);
-
-    return `
-      <article class="med-card expandable-card ${isExpanded ? "expanded" : ""}" data-fp-card-id="${safeId}">
-        <button
-          type="button"
-          class="expand-card-trigger"
-          aria-expanded="${isExpanded}"
-          aria-controls="fp-details-${safeId}"
-          onclick="toggleFpCard('${safeId}')"
-        >
-          <div class="expand-card-summary">
-            <div class="expand-card-title-row">
-              <h3 class="med-name">${escapeHtml(fp.name)}</h3>
-            </div>
-            <span class="med-dose fp-short-addr">${escapeHtml(shortAddr)}</span>
-          </div>
-          <span class="expand-chevron" aria-hidden="true">${ICONS.chevronDown}</span>
-        </button>
-
-        <div id="fp-details-${safeId}" class="expand-card-panel">
-          <div class="expand-card-inner">
-            <div class="med-meta-box">
-              <div class="med-row">
-                <strong>Endereço:</strong>
-                <span>${escapeHtml(fp.address || "Endereço não informado")}</span>
-              </div>
-              <div class="med-row">
-                <strong>Horário:</strong>
-                <span class="${status.open ? "fp-status-open" : ""}">${escapeHtml(status.text)}</span>
-              </div>
-              ${services.length > 0 ? `
-                <div class="med-row">
-                  <strong>Serviços:</strong>
-                  <span>${escapeHtml(services.join(" • "))}</span>
-                </div>
-              ` : ""}
-            </div>
-
-            <div class="med-actions-bar">
-              <span class="fp-demo-note">Cadastro demonstrativo — confirme com a unidade</span>
-              <button
-                type="button"
-                class="pill-btn active"
-                onclick="focusFarmaciaPopularOnMap('${safeId}')"
-              >
-                ${ICONS.pin}
-                <span>Ver no Mapa</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-async function lookupCepViaApi(cepDigits) {
-  const statusBox = document.getElementById("fpCepApiStatus");
-  if (!statusBox) return;
-
-  statusBox.style.display = "block";
-  statusBox.textContent = "Consultando o endereço do CEP. Isso não verifica credenciamento.";
-
-  try {
-    const resp = await fetch(`https://viacep.com.br/ws/${cepDigits}/json/`);
-    if (!resp.ok) throw new Error(`Consulta de CEP falhou (HTTP ${resp.status}).`);
-    const data = await resp.json();
-
-    if (data && !data.erro) {
-      const locationText = [data.logradouro, data.bairro, data.localidade, data.uf].filter(Boolean).join(" — ");
-      statusBox.textContent = `Endereço identificado: ${locationText || data.cep}. A lista abaixo mostra somente locais já cadastrados no mapa e não confirma participação no programa.`;
-      currentFpQuery = data.bairro || data.localidade || "";
-      renderFarmaciaPopularResults();
-    } else {
-      statusBox.textContent = "CEP não localizado na base nacional. Verifique os números informados.";
-    }
-  } catch (error) {
-    statusBox.textContent = `${error.message} A consulta não confirma credenciamento.`;
-  }
-}
-
-function searchFarmaciaPopularLive(val) {
-  currentFpQuery = val;
-  const statusBox = document.getElementById("fpCepApiStatus");
-  const digits = val.replace(/\D/g, "");
-
-  if (digits.length === 8) {
-    lookupCepViaApi(digits);
-  } else {
-    if (statusBox) statusBox.style.display = "none";
-    currentFpQuery = val;
-    renderFarmaciaPopularResults();
-  }
-}
-
-function handleFarmaciaPopularSearch(e) {
-  e.preventDefault();
-  const input = document.getElementById("fpSearchInput");
-  if (!input) return;
-  searchFarmaciaPopularLive(input.value);
-}
-
-function quickFilterFarmaciaPopular(term, btnEl) {
-  currentFpQuery = term;
-  const input = document.getElementById("fpSearchInput");
-  if (input) input.value = term;
-  const statusBox = document.getElementById("fpCepApiStatus");
-  if (statusBox) statusBox.style.display = "none";
-
-  document.querySelectorAll("[data-fpquick]").forEach(b => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
-  renderFarmaciaPopularResults();
-}
-
-async function focusFarmaciaPopularOnMap(id) {
-  openAppScreen("mapa");
-  mapSearchQuery = "";
-  const searchInput = document.getElementById("mapLocationSearch");
-  if (searchInput) searchInput.value = "";
-  filterMapPoints("health");
-
-  await new Promise(resolve => setTimeout(resolve, 180));
-  if (mapLocationsLoadPromise) await mapLocationsLoadPromise;
-  if (!leafletMapInstance || !mapLocationsLoaded) return;
-  const location = mapLocations.find(item => item.id === id && item.isPharmacy && item.hasPopularPharmacy);
-  if (!location) {
-    showToast("Este local não está cadastrado como ponto Farmácia Popular no mapa.");
-    return;
-  }
-
-  leafletMapInstance.setView(location.coords, 16, { animate: true });
-  const marker = leafletMarkersGroup.getLayers().find(layer => layer.mapLocationId === location.id);
-  if (marker && typeof leafletMarkersGroup.zoomToShowLayer === "function") {
-    leafletMarkersGroup.zoomToShowLayer(marker, () => marker.openPopup());
-  } else if (marker) {
-    marker.openPopup();
-  }
-  showToast(`Ponto do mapa: ${location.name}. Confirme a participação no programa com a unidade.`);
-}
-
-/* ==========================================================================
-6. UPLOAD E PRÉVIA DE IMAGENS DA GALERIA / EVIDÊNCIAS
-   ========================================================================== */
-const MAX_REPORT_PHOTO_BYTES = 5 * 1024 * 1024;
-const ALLOWED_REPORT_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-function handleImageFileSelect(inputEl, wrapId, imgId) {
-  const file = inputEl.files && inputEl.files[0];
-  const wrap = document.getElementById(wrapId);
-  const img = document.getElementById(imgId);
-
-  if (!file || !wrap || !img) return;
-  if (file.size > MAX_REPORT_PHOTO_BYTES) {
-    inputEl.value = "";
-    showToast("Escolha uma imagem com até 5 MB.");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    img.src = evt.target.result;
-    img.setAttribute("data-attached", evt.target.result);
-    img.setAttribute("data-filename", file.name);
-    wrap.style.display = "block";
-    showToast("Imagem anexada com sucesso.");
-  };
-  reader.readAsDataURL(file);
-}
-
-function handleReportPhotoSelect(inputEl) {
-  const file = inputEl.files && inputEl.files[0];
-  const wrap = document.getElementById("denunciaImgPreviewWrap");
-  const img = document.getElementById("denunciaImgPreview");
-  if (!file || !wrap || !img) return;
-
-  if (!ALLOWED_REPORT_PHOTO_TYPES.includes(file.type)) {
-    inputEl.value = "";
-    showToast("Formato não permitido. Envie uma imagem JPEG, PNG ou WebP.");
-    return;
-  }
-  if (file.size > MAX_REPORT_PHOTO_BYTES) {
-    inputEl.value = "";
-    showToast("A fotografia deve ter no máximo 5 MB.");
-    return;
-  }
-
-  if (img.dataset.previewUrl) {
-    URL.revokeObjectURL(img.dataset.previewUrl);
-  }
-  const objectUrl = URL.createObjectURL(file);
-  img.dataset.previewUrl = objectUrl;
-  img.src = objectUrl;
-  img.setAttribute("data-attached", file.name);
-  wrap.style.display = "block";
-  showToast("Evidência fotográfica anexada.");
-}
-
-function clearSelectedImage(inputId, wrapId, imgId) {
-  const inputEl = document.getElementById(inputId);
-  const wrap = document.getElementById(wrapId);
-  const img = document.getElementById(imgId);
-
-  if (inputEl) inputEl.value = "";
-  if (img) {
-    if (img.dataset.previewUrl) URL.revokeObjectURL(img.dataset.previewUrl);
-    delete img.dataset.previewUrl;
-    img.src = "";
-    img.removeAttribute("data-attached");
-    img.removeAttribute("data-filename");
-  }
-  if (wrap) wrap.style.display = "none";
-}
-
-/* ==========================================================================
-7. BARRA DE PROGRESSO ESCOPADA (UTILITÁRIO COMPARTILHADO)
-   ========================================================================== */
-function updateScopedProgressBar(barSelector, activeStep) {
-  const bar = document.querySelector(barSelector);
-  if (!bar) return;
-
-  const steps = bar.querySelectorAll(".progress-step");
-  const dividers = bar.querySelectorAll(".progress-divider");
-
-  steps.forEach(stepEl => {
-    const num = parseInt(stepEl.dataset.step, 10);
-    stepEl.classList.toggle("completed", num < activeStep);
-    stepEl.classList.toggle("active", num === activeStep);
-    stepEl.setAttribute("aria-current", num === activeStep ? "step" : "false");
-  });
-
-  dividers.forEach((dividerEl, idx) => {
-    dividerEl.classList.toggle("completed", idx + 1 < activeStep);
-  });
-}
-
-/* ==========================================================================
-8. NOTÍCIAS, COMUNIDADE, SISTEMA DE APOIO E FEEDBACKS
-   ========================================================================== */
-let newsData = [
-  {
-    "id": 5000,
-    "tag": "SAÚDE",
-    "title": "Canetas podem ajudar a controlar ganho de peso causado por antipsicótico",
-    "date": "01 Dez 2026 • 05:00",
-    "desc": "Canetas emagrecedoras podem controlar ganho de peso por antipsicóticos, mas o tema ainda divide opiniões de especialistas",
-    "img": "https://images.metroimg.com/2026/10/canetas-emagrecedoras-retratutide-ozempic-glp1.jpg",
-    "fullText": "Os antipsicóticos são uma classe de medicamentos que atuam no sistema nervoso central para diminuir ou controlar sintomas de psicose, incluindo delírios, alucinações e pensamentos desorganizados. Entre os efeitos colaterais que os pacientes podem apresentar está o aumento de peso. É justamente contra esse efeito que as canetas emagrecedoras podem atuar como tratamento complementar à terapia psiquiátrica e evitar o abandono da abordagem terapêutica. Porém, o tema ainda divide as opiniões de especialistas, pois há poucos estudos sobre o tema. “Alguns antidepressivos, antipsicóticos e estabilizadores do humor podem provocar alterações metabólicas, aumento do apetite e ganho de peso. Medicamentos como a semaglutida e a tirzepatida podem atuar sobre os mecanismos cerebrais de fome e saciedade, além de favorecerem o controle glicêmico, melhorando a saúde metabólica e contribuindo para a adesão ao tratamento psiquiátrico ”, explica o psiquiatra Oswaldo Petermann Neto, que atua na plataforma digital Doctoralia. Por outro lado, apesar de cumprirem um papel importante na adesão ao tratamento, o psiquiatra Ervin Cotrik, da Associação Brasileira de Psiquiatria (ABP), avalia que ainda é necessário ter cautela na inclusão das canetas emagrecedoras como tratamento complementar. “Ainda precisamos de mais estudos que comprovem sua segurança e eficácia especificamente em pessoas com transtornos psiquiátricos”, considera o médico. Quando as canetas não são recomendadas ou exigem cautela Mesmo que antipsicóticos provoquem aumento de peso, não é todo paciente que tem recomendação para utilizar as canetas emagrecedoras. Os medicamentos agonistas de GLP-1 não são recomendados na gestação e na amamentação, nem para indivíduos com histórico pessoal ou familiar de carcinoma medular de tireoide ou de neoplasia endócrina múltipla tipo 2, ou para pessoas com histórico de pancreatite, esvaziamento lento do estômago, doença na vesícula ou doença grave nos rins ou fígado. Quanto à relação direta entre as canetas e algum medicamento psiquiátrico, destaca-se o uso conjunto com a clozapina, um antipsicótico indicado para casos de esquizofrenia que não responderam a outros tratamentos. Um estudo recente, publicado em novembro, na revista The Lancet Psychiatry , conduzido por Cotrik e pelo psiquiatra Antônio Geraldo da Silva, presidente da ABP, apontou que o uso em conjunto de clozapina e canetas emagrecedoras pode aumentar o risco gastrointestinal ligado à associação dos dois medicamentos. “A clozapina, por si só, pode deixar o intestino muito mais lento. Como os agonistas do receptor de GLP-1 também retardam o esvaziamento do estômago e podem alterar o trânsito intestinal, a combinação exige cautela e acompanhamento ativo do funcionamento do intestino, pelo risco potencial de prisão de ventre grave, paralisia do intestino e até obstrução”, explica Cotrik. O especialista ainda afirma que o efeito precisa ser medido por outros estudos, mas que os resultados apontam que deve haver prudência no uso associado da clozapina com as canetas emagrecedoras. As canetas podem trazer um benefício extra ao tratamento psiquiátrico? Os membros da ABP reforçam que a relação entre as canetas emagrecedoras e o uso de medicamentos psiquiátricos ainda é uma área de pesquisa recente , porém que tem crescido rapidamente. Por conta disso, as evidências ainda são consideradas insuficientes para tornar os medicamentos agonistas de GLP-1 uma solução complementar capaz de potencializar o tratamento psiquiátrico. Entre as preocupações dos especialistas está a de que a utilização desses medicamentos possa desencadear e agravar transtornos alimentares restritivos, como a anorexia nervosa. “Por isso, o histórico alimentar deve ser avaliado antes da prescrição. Ainda precisamos de mais estudos em pessoas com transtornos psiquiátricos”, avalia o presidente da ABP.",
-    "link": "https://www.metropoles.com/saude/canetas-podem-ajudar-a-controlar-ganho-de-peso-causado-por-antipsicotico"
-  },
-  {
-    "id": 5001,
-    "tag": "SAÚDE",
-    "title": "Informações no rótulo ajudam a identificar produtos sem registro na Anvisa",
-    "date": "01 Dez 2026 • 05:00",
-    "desc": "Consumidores devem observar as informações obrigatórias nas embalagens e consultar a regularidade dos itens antes da compra",
-    "img": "https://images.metroimg.com/2026/12/olhar-rotulos-produtos-metropoles.jpg",
-    "fullText": "Comprar um cosmético ou produto de limpeza exige atenção a informações que vão além da marca e do preço. Itens sem controle sanitário podem ter substâncias em concentrações diferentes das declaradas, conter contaminantes e causar problemas de saúde. Para evitar riscos, o consumidor deve conferir se o produto está regularizado na Agência Nacional de Vigilância Sanitária ( Anvisa ). Uma das formas de conferir a situação do produto é olhar o rótulo . Cosméticos, detergentes, desinfetantes e alvejantes devem trazer um número de regularização, que pode corresponder ao registro ou à notificação na Anvisa. O que conferir no rótulo antes de comprar O rótulo é uma das principais ferramentas para verificar a regularidade do produto e identificar quem responde por sua fabricação ou importação. Segundo Bruno Rios, gerente de Cosméticos e Saneantes da Anvisa, as informações devem estar em português, ser legíveis e permanecer fixadas na embalagem. Entre os dados obrigatórios estão o nome e a finalidade do produto, o número de regularização na Anvisa, a razão social, o CNPJ, o endereço e o telefone do Serviço de Atendimento ao Consumidor (SAC) do fabricante ou importador. A embalagem também deve informar a composição, o lote, a data de fabricação, o prazo de validade, o modo de uso, os cuidados necessários, as advertências e as orientações de primeiros socorros. Nos produtos de limpeza, o rótulo deve indicar ainda o teor do princípio ativo. No caso dos itens importados, é obrigatória uma etiqueta complementar em português com os dados do importador legal e o número de regularização. Leia também Saúde Médicos alertam que uso de cosméticos falsos pode causar danos à saúde Brasil Anvisa apreende lotes de medicamentos contra câncer falsos; veja quais Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe dois tira-manchas à base de percarbonato. Veja marcas Rios orienta que o consumidor confira essas informações e consulte o número no portal da Anvisa . A compra deve ser feita em estabelecimentos regulares, com emissão de nota fiscal. Produtos sem rótulo ou lacre, vendidos a granel ou fracionados, como em galões sem identificação ou garrafas PET reaproveitadas, devem ser evitados . Esse tipo de comercialização não é permitido . Também é preciso desconfiar de embalagens com rótulos caseiros ou mal impressos, sem CNPJ ou com apenas um número de WhatsApp ou perfil em rede social como contato. Outros sinais de alerta são a ausência de etiqueta em português em produtos importados, promessas de cura ou efeitos milagrosos e preços muito abaixo dos praticados no mercado. Como consultar produtos irregulares e fazer denúncias Para verificar se um produto foi proibido, suspenso ou retirado do mercado, o consumidor pode acessar o Portal de Consultas da Anvisa, entrar na área de Empresas, Fiscalização e Monitoramento de Produtos e selecionar Produtos Irregulares. As decisões sobre produtos irregulares também podem ser consultadas na página de Fiscalização e Monitoramento da agência. Denúncias sobre a venda desses produtos em mercados, feiras, lojas ou por vendedores ambulantes devem ser encaminhadas à Vigilância Sanitária do município ou do estado. Também é possível registrar denúncias diretamente à Anvisa pelo telefone 0800 642 9782 , pelos canais de atendimento no site da agência ou pela plataforma Fala.BR , selecionando a opção “Denúncia”. Para ajudar na investigação, é importante informar o nome do produto, enviar fotos do rótulo e indicar o local onde ele está sendo vendido. Produtos irregulares podem causar intoxicações A falta de controle sanitário na fabricação pode fazer com que um produto tenha composição diferente da informada no rótulo , concentração inadequada de substâncias ou contaminantes. Isso compromete a segurança e, em alguns casos, a eficácia do item. Segundo Leslie Corrêa, especialista em toxicologia regulatória do GETox Regulatório da Sociedade Brasileira de Toxicologia (SBTox), produtos adulterados ou fabricados sem controle sanitário podem provocar irritações, dermatites de contato, queimaduras químicas, lesões oculares, problemas respiratórios e intoxicações. A gravidade depende das substâncias presentes, da quantidade e do tempo de exposição. “Os produtos de limpeza clandestinos ou sem procedência conhecida podem expor o consumidor a riscos por meio da inalação de vapores, do contato com a pele e os olhos ou da ingestão acidental. Além dos riscos à saúde, esses itens podem não ter a eficácia de limpeza ou desinfecção anunciada”, explica a pesquisadora. Cosméticos podem provocar alergias e queimaduras O dermatologista Rafael Parisi, do Hospital Brasília, destaca que entre as reações mais comuns provocadas por cosméticos está a dermatite de contato, uma inflamação da pele que pode ocorrer por irritação ou alergia. Os sintomas incluem ardor, coceira, vermelhidão, inchaço e descamação. As mãos, o rosto, as pálpebras e o couro cabeludo estão entre as regiões mais afetadas. A reação, porém, nem sempre aparece no local onde o produto foi aplicado. “Uma tintura de cabelo, por exemplo, pode provocar coceira nas orelhas e inchaço nas pálpebras”, diz o médico. O especialista orienta interromper o uso se houver ardor intenso durante a aplicação. Reações alérgicas também podem surgir horas ou dias depois, com coceira, inchaço e descamação. Se os sintomas persistirem ou piorarem mesmo após a suspensão do produto, é necessário procurar avaliação médica. Dor forte, bolhas, feridas extensas, dor nos olhos ou visão embaçada exigem atendimento de urgência. Dificuldade para respirar, sensação de garganta fechando ou inchaço da língua são sinais de emergência. Nesses casos, é preciso acionar o Serviço de Atendimento Móvel de Urgência (Samu), pelo telefone 192. O que fazer em caso de contato ou intoxicação Em caso de exposição acidental, interrompa o contato com o produto. Se houver inalação, leve a pessoa para um local aberto e ventilado. No contato com a pele ou os olhos, lave a região com água corrente em abundância. Se houver ingestão, não provoque vômito nem tente neutralizar a substância. O Disque-Intoxicação atende gratuitamente, 24 horas por dia, pelo telefone 0800 722 6001. Sempre que possível, preserve a embalagem ou o rótulo para ajudar na identificação do produto.",
-    "link": "https://www.metropoles.com/saude/informacoes-no-rotulo-ajudam-a-identificar-produtos-sem-registro-na-anvisa"
-  },
-  {
-    "id": 5002,
-    "tag": "SAÚDE",
-    "title": "Saúde do coração: segredo não é só cortar carboidratos e gorduras",
-    "date": "30 Nov 2026 • 18:59",
-    "desc": "Estudo com quase 200 mil pessoas acompanhadas por 30 anos associa dietas de melhor qualidade a menor risco de doença coronariana",
-    "img": "https://images.metroimg.com/2026/05/alimentacao-saudavel.jpg",
-    "fullText": "A saúde do coração depende mais da qualidade dos alimentos consumidos do que simplesmente da quantidade de carboidratos ou gorduras na dieta . É o que indica um estudo liderado por pesquisadores da Universidade Harvard, nos Estados Unidos, que acompanhou quase 200 mil pessoas por cerca de 30 anos. O trabalho, publicado em fevereiro no Journal of the American College of Cardiology , identificou que pessoas que seguiam dietas com baixo teor de carboidratos ou de gordura, mas priorizavam alimentos de boa qualidade, apresentavam menor risco de desenvolver doença arterial coronariana, uma das principais causas de infarto . A diferença estava nos alimentos escolhidos. Dietas com maior presença de vegetais, frutas, grãos integrais e gorduras saudáveis foram associadas a melhores indicadores cardiovasculares. Já dietas com mais produtos processados e proteínas ou gorduras de origem animal não apresentaram os mesmos benefícios. “Não se trata simplesmente de cortar carboidratos ou gorduras, mas sim da qualidade dos alimentos que as pessoas escolhem para compor essas dietas”, afirma Zhiyuan Wu, epidemiologista de Harvard e líder da pesquisa. Qualidade da alimentação faz diferença Os pesquisadores observaram que participantes que mantinham dietas de melhor qualidade apresentavam níveis mais altos de HDL, conhecido como colesterol bom, e níveis mais baixos de gorduras no sangue e de marcadores inflamatórios. Esses participantes também tiveram menor risco de desenvolver doença arterial coronariana em comparação com pessoas que seguiam dietas com menor qualidade nutricional. Leia também Saúde Alimentação saudável e menos açúcar podem reduzir o risco de demência Vida & Estilo Alimentação saudável: comer bem custa menos do que você pode imaginar Saúde Alimentação saudável ajuda no combate à calvície. Veja melhores opções Saúde Nutrólogo ensina como adotar uma alimentação saudável em 2026 Os resultados foram semelhantes tanto entre aqueles que adotavam uma alimentação com baixo teor de carboidratos quanto entre os que priorizavam a redução de gorduras. Isso indica que não é necessário excluir completamente um desses grupos de nutrientes para cuidar do coração. “Focar apenas na composição nutricional, e não na qualidade dos alimentos, pode não trazer benefícios para a saúde”, destaca Wu. Estudo acompanhou participantes por décadas A pesquisa reuniu dados de quase 200 mil homens e mulheres dos Estados Unidos, acompanhados por aproximadamente 30 anos. Ao todo, o período de observação correspondeu a mais de 5,2 milhões de pessoas-ano. Os resultados, porém, têm limitações. As informações sobre alimentação foram fornecidas pelos próprios participantes, que eram profissionais da área da saúde. Por isso, podem ter maior conhecimento sobre hábitos saudáveis e acesso a cuidados médicos do que a população em geral. A conclusão dos autores é que uma alimentação com vegetais, frutas, grãos integrais e gorduras saudáveis pode favorecer a saúde cardiovascular, independentemente de a pessoa optar por reduzir carboidratos ou gorduras.",
-    "link": "https://www.metropoles.com/saude/saude-do-coracao-segredo-nao-esta-em-cortar-carboidratos-e-gorduras"
-  },
-  {
-    "id": 5003,
-    "tag": "SAÚDE",
-    "title": "Combinação de exercício e melatonina pode prevenir perda óssea na menopausa",
-    "date": "30 Nov 2026 • 14:55",
-    "desc": "Estudo da UFSCar mostrou que a associação aumentou a concentração de cálcio e a resistência dos ossos em animais após 12 semanas",
-    "img": "https://images.metroimg.com/2026/11/mulher-fazendo-natacao.jpg",
-    "fullText": "A combinação de atividade física e melatonina pode ajudar a proteger os ossos contra a perda de massa óssea associada à menopausa . A conclusão é de um estudo da Universidade Federal de São Carlos (UFSCar), publicado em abril na revista Hormone and Metabolic Research. Nos experimentos, feitos com ratas, a associação das duas intervenções aumentou a concentração de minerais nos ossos e melhorou a resistência a fraturas. A perda de estrogênio durante a menopausa favorece a redução da massa óssea e aumenta o risco de osteoporose. Para investigar formas de reduzir esse processo, os pesquisadores avaliaram os efeitos da prática de exercícios e da administração de melatonina , hormônio conhecido por regular o ciclo do sono e que também pode participar da formação do tecido ósseo. “O exercício físico já é reconhecido por estimular o fortalecimento dos ossos por meio da contração muscular, enquanto cada vez mais estudos demonstram que a melatonina também pode favorecer a formação do tecido ósseo”, explica Wladimir Rafael Beck, pesquisador da UFSCar e coautor do estudo, à Fapesp. Como foi feito o experimento A equipe utilizou 40 ratas e simulou a menopausa por meio da retirada dos ovários, procedimento que interrompe a produção de estrogênio. Depois, os animais foram divididos em quatro grupos. Um não recebeu intervenção, outro recebeu melatonina, um terceiro praticou exercícios e o último combinou as duas estratégias. Os treinos consistiram em sessões de natação de 30 minutos, cinco vezes por semana, durante 12 semanas. Já a melatonina foi administrada diariamente, em uma dose de 10 miligramas por quilo de peso corporal. Ao fim do período, os pesquisadores analisaram o fêmur dos animais para medir a concentração de cálcio e fósforo e avaliar a resistência do tecido ósseo. Leia também Saúde Mulher descobre câncer após confundir menstruação intensa com perimenopausa Pouca vergonha Secura vaginal não é sintoma exclusivo da menopausa, destaca ginecologista Claudia Meireles Ginecologista revela se existem estratégias para retardar a menopausa Pouca vergonha Medo de fazer sexo durante a menopausa pode desencadear quadro de ansiedade Ossos ficaram mais resistentes As ratas que receberam melatonina e fizeram exercícios apresentaram concentração de cálcio no fêmur quase 60% maior do que as do grupo que não recebeu nenhuma intervenção . Nos testes de resistência, os ossos desse grupo suportaram uma carga de ruptura de aproximadamente 200 newtons, enquanto os do grupo de controle suportaram cerca de 150 newtons. “Os principais resultados indicam que os parâmetros que mais responderam à associação de ambas as intervenções foram o aumento da concentração de cálcio e fósforo no fêmur, bem como a capacidade de suportar carga máxima e a rigidez”, afirma Taciane Pejon, primeira autora do estudo e doutoranda na UFSCa. Mais estudos são necessários Apesar dos resultados, os pesquisadores ressaltam que os testes foram feitos em animais. Ainda são necessários estudos para avaliar se a combinação apresenta os mesmos benefícios em mulheres e se é segura para uso. Taciane também chama a atenção para a dose de melatonina utilizada. “Por se tratar de um hormônio, a transferência dessa dose para a clínica precisaria ser mais bem investigada, especialmente em contexto crônico, garantindo segurança em relação aos possíveis efeitos adversos”, afirma. Portanto, os resultados não significam que mulheres na menopausa devam começar a tomar melatonina para proteger os ossos. A pesquisa ainda está em uma etapa experimental.",
-    "link": "https://www.metropoles.com/saude/combinacao-de-exercicio-e-melatonina-pode-prevenir-perda-ossea-na-menopausa"
-  },
-  {
-    "id": 5004,
-    "tag": "SAÚDE",
-    "title": "Novo medicamento para tratamento de câncer de pulmão é aprovado pela Anvisa",
-    "date": "30 Nov 2026 • 12:56",
-    "desc": "Anvisa aprova registro de medicamento da Bayer para câncer de pulmão, mas indicação de uso no Brasil não foi detalhada",
-    "img": "https://images.metroimg.com/2026/06/pulmao.jpg",
-    "fullText": "A Agência Nacional de Vigilância Sanitária ( Anvisa ) aprovou o registro do Hyrnuo, medicamento da farmacêutica Bayer indicado para o tratamento de câncer de pulmão . O produto tem como princípio ativo o sevabertinibe e teve a autorização publicada no Diário Oficial da União (DOU) nesta segunda-feira (30/11). O registro, no entanto, não detalha quais pacientes poderão receber o medicamento no Brasil. Nos Estados Unidos, a agência reguladora (FDA) autorizou o uso do sevabertinibe para adultos com câncer de pulmão de não pequenas células não escamoso, localmente avançado ou metastático, com alterações específicas no gene HER2. Leia também Saúde Anvisa aprova novas canetas de semaglutida e liraglutida no Brasil Saúde Anvisa recolhe sete suplementos da Muwiz e proíbe fibra capilar Fortem Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe anabolizantes e suplementos e apreende 3 medicamentos A primeira autorização da FDA foi concedida em novembro de 2025 e contemplava pacientes que já haviam passado por tratamento sistêmico. Em setembro de 2026, a agência estendeu o uso para pessoas que ainda não tinham recebido esse tipo de terapia. A indicação considera alterações no domínio da tirosina quinase do gene HER2, identificadas por meio de teste autorizado pelo órgão norte-americano.",
-    "link": "https://www.metropoles.com/saude/novo-medicamento-para-tratamento-de-cancer-de-pulmao-e-aprovado-pela-anvisa"
-  },
-  {
-    "id": 5005,
-    "tag": "SAÚDE",
-    "title": "Anvisa aprova novas canetas de semaglutida e liraglutida no Brasil",
-    "date": "30 Nov 2026 • 12:33",
-    "desc": "Novas autorizações incluem substâncias usadas contra diabetes tipo 2 e obesidade, mas preços e datas de lançamento não foram divulgados",
-    "img": "https://images.metroimg.com/2026/08/canetas-emagrecedoras.jpg",
-    "fullText": "A Agência Nacional de Vigilância Sanitária ( Anvisa ) aprovou o registro de duas novas canetas injetáveis à base de semaglutida e liraglutida, substâncias utilizadas em medicamentos para o tratamento de diabetes tipo 2 e obesidade. Os produtos autorizados são o Moduclick, da farmacêutica Althaia, e o Conlira, da Farma Vision. As aprovações foram publicadas no Diário Oficial da União (DOU) nesta segunda-feira (30/11). Os dois medicamentos pertencem à classe dos agonistas do receptor de GLP-1 , que imitam a ação de um hormônio produzido pelo intestino e participam do controle da glicose e do apetite. Quais são as canetas aprovadas? O Moduclick tem semaglutida como princípio ativo e foi registrado pela Althaia S.A. Indústria Farmacêutica. Já o Conlira contém liraglutida e teve o registro concedido à Farma Vision Importação e Exportação de Medicamentos. As duas substâncias já são utilizadas em medicamentos comercializados no Brasil. A semaglutida está presente em produtos como Ozempic e Wegovy , enquanto a liraglutida é o princípio ativo de Saxenda e Victoza. Leia também Saúde Anvisa recolhe sete suplementos da Muwiz e proíbe fibra capilar Fortem Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe anabolizantes e suplementos e apreende 3 medicamentos Saúde Anvisa aprova novo medicamento para tratar câncer de mama HER2-positivo Apesar de pertencerem à mesma classe, os medicamentos podem ter indicações e esquemas de tratamento diferentes. A aprovação de um produto para diabetes, por exemplo, não significa que ele também esteja autorizado para tratar obesidade. Como funcionam as substâncias? A semaglutida e a liraglutida imitam a ação do GLP-1, hormônio liberado pelo intestino após a alimentação. Ele participa da regulação da glicose no sangue e da sensação de saciedade. Os medicamentos dessa classe estimulam a liberação de insulina quando os níveis de açúcar estão elevados, retardam o esvaziamento do estômago e atuam em regiões do cérebro relacionadas ao apetite. Uma diferença entre as duas substâncias é a frequência de aplicação. A liraglutida costuma ser administrada diariamente, enquanto a semaglutida injetável é aplicada uma vez por semana. Quando chegam às farmácias? Apesar da aprovação da Anvisa, as datas de lançamento e os preços de comercialização do Moduclick e do Conlira ainda não foram informados.",
-    "link": "https://www.metropoles.com/saude/anvisa-aprova-novas-canetas-de-semaglutida-e-liraglutida-no-brasil"
-  },
-  {
-    "id": 5006,
-    "tag": "SAÚDE",
-    "title": "“Emocionado”: pesquisador ganha prêmio do Capes com tese sobre Alzheimer",
-    "date": "30 Nov 2026 • 05:00",
-    "desc": "O Grande Prêmio Capes de Tese 2026, é uma das principais distinções acadêmicas do Brasil e premia as melhores de doutorado no país",
-    "img": "https://images.metroimg.com/2026/11/pesquisador-premio-alzheimer.jpeg",
-    "fullText": "O médico e biomédico João Pedro Ferrari Souza foi o vencedor do Grande Prêmio Capes de Tese 2026, uma das principais distinções acadêmicas do Brasil. Doutor pela Universidade Federal do Rio Grande do Sul (UFRGS), Souza venceu na categoria de Ciências Biológicas, da Saúde e Agrárias com uma tese que investigou os impactos dos processos inflamatórios, fatores genéticos e riscos vasculares para a progressão do Alzheimer. Criado em 2005, o prêmio é a maior honraria concedida pela Coordenação de Aperfeiçoamento de Pessoal de Nível Superior (Capes) às teses de conclusão de doutorado do Brasil. A Capes é vinculada ao Ministério da Educação (MEC). Segundo a Capes, entre os critérios para levar a honraria estão originalidade do trabalho, relevância para o desenvolvimento científico, tecnológico, cultural, social e de inovação e o valor agregado pelo sistema educacional ao candidato. “Confesso que, quando recebi a notícia do prêmio, fiquei muito emocionado. Foi algo que mexeu bastante comigo, afinal, esse é o maior reconhecimento que temos no país para uma tese de doutorado. Acredito que esse prêmio é, acima de tudo, uma celebração da ciência brasileira”, diz o vencedor em entrevista ao Metrópoles . Segundo Souza, as descobertas do trabalho ajudarão, de forma significativa, a melhorar o entendimento sobre o Alzheimer para, quem sabe, um dia criar novas formas de prevenção à doença ou até cura. “Ainda falta muito nessa luta, mas acredito que o prêmio também demonstra uma validação de que estamos no caminho certo. Creio que é possível vencer o Alzheimer, e a ciência é o único caminho para que isso seja possível”, ressalta o pesquisador, que recebeu a honraria em 12 de novembro. Como é a tese sobre Alzheimer feita pelo cientista O objetivo do trabalho era analisar a contribuição de três fatores determinantes para a progressão da doença: a inflamação do cérebro – também chamada de neuroinflamação –, os fatores genéticos e as condições cardiovasculares. De acordo com o pesquisador, os resultados ajudariam a responder à pergunta central do estudo: “Por que duas pessoas com características semelhantes podem apresentar trajetórias tão diferentes na progressão do Alzheimer?” Inicialmente, o pesquisador focou em dois tipos de células: os astrócitos, que ajudam os neurônios e mantêm o funcionamento do cérebro, e as micróglias, que atuam na defesa imunológica do sistema nervoso central. Ao investigar biomarcadores em pacientes com Alzheimer, Souza descobriu que alterações associadas aos astrócitos favorecem o desenvolvimento da doença . O achado demonstra que a causa e a progressão da condição vão além do acúmulo da proteína beta-amiloide no cérebro , apontado por muito tempo como um dos principais fatores para o desenvolvimento do Alzheimer. Estudos anteriores feitos com animais já mostravam que os astrócitos e as micróglias se comunicam e a última poderia fazer o primeiro reagir, caso fosse necessário. No estudo de Souza, foi encontrado o mesmo mecanismo, mostrando o papel importante das células na progressão do quadro. Também foi descoberto no trabalho que o APOEε4, uma variante genética que eleva o risco do Alzheimer, está ligado à ativação das micróglias, além de potencializar os efeitos do acúmulo da proteína tau nas áreas afetadas pela doença . Segundo o estudo, isso ajuda a explicar parte do porquê as pessoas têm trajetórias diferentes em relação à progressão da doença. Fatores modificáveis para o Alzheimer Outro achado que chamou atenção na tese foi que a combinação de fatores de risco vascular e cardiovascular, como hipertensão e diabetes, pode gerar um avanço mais rápido da neurodegeneração e do declínio cognitivo em indivíduos com alterações biológicas associadas ao Alzheimer. “O que quero dizer com isso? Avaliamos a presença de uma série de fatores cardiovasculares, como pressão alta, diabetes e tabagismo. As pessoas que apresentavam um número elevado desses fatores, combinados a exames alterados que indicavam risco para a doença de Alzheimer, tinham uma progressão mais acelerada”, exemplifica o pesquisador. De acordo com Souza, a descoberta demonstra que há vários fatores de risco para a doença que são modificáveis – ou seja, controlados pelo indivíduo . “Atualmente, sabemos que até 45% a 50% dos casos de demência em geral, incluindo a doença de Alzheimer, podem ser prevenidos ou ter seu aparecimento retardado por meio do controle desses fatores de risco modificáveis. Eles incluem aspectos relacionados ao estilo de vida e condições como hipertensão, diabetes e colesterol alto”, afirma. Na avaliação do cientista, a pesquisa poderá tanto avançar no entendimento da doença quanto na criação de novos tratamentos, seja para prevenção ou cura. Atualmente, Souza está fazendo pós-doutorado na Universidade de Harvard, nos Estados Unidos, onde pretende seguir em uma linha de estudo semelhante à atual a fim de ampliar os conhecimentos sobre o Alzheimer.",
-    "link": "https://www.metropoles.com/saude/emocionado-pesquisador-ganha-premio-do-capes-com-tese-sobre-alzheimer"
-  },
-  {
-    "id": 5007,
-    "tag": "SAÚDE",
-    "title": "Homem descobre ter esclerose múltipla após tropeçar e perceber visão turva",
-    "date": "30 Nov 2026 • 05:00",
-    "desc": "Em transição para técnico, atleta de 26 anos diagnosticado com esclerose múltipla precisou mudar planos para tratar a doença",
-    "img": "https://images.metroimg.com/2026/11/atleta-esclerose-metropoles-1.jpg",
-    "fullText": "O jogador de vôlei Edson dos Santos Pereira, 26 anos, de São Paulo, estava em transição de carreira para ser técnico quando foi diagnosticado com esclerose múltipla (EM) no início de novembro. Ele faz parte da minoria dos pacientes homens com a doença , que é mais frequente em mulheres. Segundo dados epidemiológicos e protocolos oficiais do Ministério da Saúde , as proporções de incidência variam de cerca de duas a três mulheres para cada homem — a razão ainda não é completamente compreendida. “Tudo é novo para mim, estou conhecendo meus limites agora. Sigo com esperança e confiando em Deus”, afirma. A esclerose múltipla é uma doença autoimune crônica que atinge o sistema nervoso, o cérebro, o cerebelo, o tronco cerebral, a medula e os nervos óticos. Na doença, o próprio corpo ataca a bainha de mielina, uma região que protege parte do neurônio. “Quando ocorre a desmielinização, acontece uma dificuldade na condução do impulso nervoso e, consequentemente, na transmissão do comando do cérebro para o corpo “, explica a neurologista Bruna Mendonça Lima. O paciente percebe problemas relacionados aos nervos — no caso de Edson, os primeiros sinais foram visão turva, acompanhada de falta de equilíbrio e perda de força motora nas pernas, principalmente na esquerda, o que fazia com que ele andasse tropeçando. Bruna ensina que, em adultos jovens, o médico se atenta ao histórico clínico do paciente para chegar ao diagnóstico, pesquisando se há registros de perda de sensibilidade, força, dificuldade de visão e equilíbrio, de maneira única ou recorrente. Os sintomas variam de acordo com a região que é afetada pela doença. “A esclerose múltipla tem maior incidência na faixa etária entre 20 e 40 anos de idade, mas pode ocorrer em crianças, adolescentes e em adultos acima dos 50 anos”, relata a médica. Opções de tratamento da esclerose múltipla O tratamento de Edson é feito por meio de administração medicamentosa por infusão intravenosa. Ele vai ao hospital uma vez por semana, além de fazer acompanhamento com fisioterapia neurofuncional, psicóloga e nutricionista. Para o paulistano, o mais difícil, desde os sintomas até a descoberta da doença, é afastar-se do vôlei. Ele recebeu convites para jogar no Paraná em 2026, mas não conseguiu seguir por sentir desequilíbrio, falta de força na perna para saltar, dificuldade de deslocamento e visão turva. Edson conta que já que tinha fechado contrato como técnico com dois times de Ibiporã (Paraná), mas precisou retornar a São Paulo: “Tive que voltar para me internar, fechar o diagnóstico e iniciar a pulsoterapia e o tratamento”, completa. Edson tinha fechado contrato como técnico com dois times, mas precisou retornar a São Paulo para tratar a doença Bruna detalha que o tratamento da esclerose múltipla pode ser feito por três vias de ação que se baseiam em terapias modificadoras da doença, podendo ser orais ou injetáveis. “Em quadros agudos de esclerose múltipla, o tratamento inclui pulsoterapia intravenosa com corticoide e plasmaférese, ambos exigindo internação. Além disso, a reabilitação e a manutenção da qualidade de vida envolvem fisioterapia, fonoterapia, terapia ocupacional e medicamentos para sintomas frequentes, como o cansaço”, acrescenta. O neurologista e neuroimunologista Thiago Taya, do Hospital Brasília Águas Claras, enfatiza que a esclerose múltipla é bastante tratável hoje, sobretudo quando diagnosticada precocemente. “Há alguns anos, a doença causava muita perda de qualidade de vida e de capacidade funcional, podendo levar à cadeira de rodas, limitações de visão e sensibilidade, perda cognitiva e dificuldade para andar”, lembra. Atualmente, existem drogas modificadoras de alta eficácia que reduzem a progressão, os surtos de inflamação e a chance de evoluir para a fase progressiva , já que a doença tem surtos e remissões — inflama e desinflama. “Com drogas modernas de alta eficácia e técnicas de reabilitação multiprofissional, conseguimos estabilizar vários pacientes”, acrescenta Taya.",
-    "link": "https://www.metropoles.com/saude/homem-descobre-ter-esclerose-multipla-apos-tropecar-e-perceber-visao-turva"
-  },
-  {
-    "id": 5008,
-    "tag": "SAÚDE",
-    "title": "Escolha das palavras pode ajudar a detectar sinais precoces de Alzheimer",
-    "date": "29 Nov 2026 • 21:01",
-    "desc": "Estudo com mais de mil idosos associou a variedade e a especificidade das palavras à função cognitiva e ao risco de declínio",
-    "img": "https://images.metroimg.com/2026/11/idoso-gesticulando-enquanto-fala.jpg",
-    "fullText": "A maneira como uma pessoa fala pode oferecer pistas sobre a saúde do cérebro. Além de esquecer palavras ou demorar para encontrá-las, mudanças no vocabulário, como repetir termos genéricos e usar menos palavras diferentes, podem estar associadas ao declínio cognitivo e a doenças como o Alzheimer. O estudo, publicado em abril na Springer Nature , analisou gravações de fala espontânea de mais de mil adultos mais velhos e identificou uma relação entre as características da linguagem e o desempenho cognitivo . Entre os aspectos avaliados, a diversidade e a especificidade do vocabulário foram os que apresentaram a associação mais forte com a função cognitiva. Os pesquisadores também usaram algoritmos para analisar a fala de pessoas saudáveis e de pacientes com Alzheimer . A partir das gravações, os modelos conseguiram estimar o desempenho cognitivo dos participantes, indicando que a linguagem pode ser uma fonte de informações sobre o funcionamento cerebral. O que muda na fala? Segundo o neurocientista Adolfo García, diretor do Centro de Neurociência Cognitiva da Argentina, pessoas com Alzheimer podem cometer mais erros ao escolher palavras, produzir menos termos e recorrer com maior frequência a expressões comuns e genéricas. “As pausas para encontrar as palavras certas tornam-se mais longas e frequentes. As histórias tornam-se menos informativas e coerentes, dependendo mais de frases feitas”, explica García, em comunicado. O pesquisador ressalta que a pessoa pode manter a capacidade de articular palavras e construir frases corretamente, mesmo quando começa a apresentar dificuldades para organizar e transmitir ideias. “Mesmo quando a gramática está intacta, a mensagem começa a se desfazer”, esclarece. Leia também Saúde Mãe tenta arrecadar R$ 23 milhões para tratar filho com Alzheimer infantil Saúde Vacina da gripe em dose alta é associada a risco 22% menor de Alzheimer Saúde Terapia cardíaca dos anos 1970 pode melhorar memória em casos de Alzheimer Saúde Estudo encontra variante genética que pode triplicar risco de Alzheimer A velocidade da fala e a duração das pausas também foram consideradas na pesquisa. As características se relacionam ao desempenho cognitivo, mas a diversidade e a especificidade das palavras foram os aspectos que apresentaram a associação mais forte com os resultados dos testes. Fala pode ajudar na detecção precoce Outras pesquisas também investigam a relação entre linguagem e declínio cognitivo. Em 2024, um estudo treinou um modelo de inteligência artificial para analisar gravações de pessoas com comprometimento cognitivo leve. O sistema conseguiu prever quais participantes desenvolveriam Alzheimer nos seis anos seguintes, com precisão próxima de 80%. Ainda não existe, porém, um padrão definitivo para identificar o risco de demência apenas pela fala. Estudos diferentes encontraram relações distintas entre velocidade, pausas e escolha de palavras. Também é necessário avaliar se os resultados se repetem em grupos maiores e em populações diferentes. A expectativa dos pesquisadores é que ferramentas de análise da fala possam, no futuro, complementar as avaliações cognitivas feitas por profissionais de saúde. Uma gravação curta, por exemplo, poderia ajudar a identificar pessoas que precisam de uma investigação mais detalhada. Os cientistas ressaltam que mudanças na fala, isoladamente, não confirmam demência nem significam que uma pessoa desenvolverá Alzheimer. A proposta é estudar essas características como possíveis sinais que ajudem a reconhecer alterações cognitivas mais cedo.",
-    "link": "https://www.metropoles.com/saude/escolha-das-palavras-pode-ajudar-a-detectar-sinais-precoces-de-alzheimer"
-  },
-  {
-    "id": 5009,
-    "tag": "SAÚDE",
-    "title": "Estudo identifica circuito cerebral ligado à hipersensibilidade no autismo",
-    "date": "29 Nov 2026 • 18:34",
-    "desc": "Em testes com camundongos, pesquisadores conseguiram reduzir reações exageradas ao toque e ao calor ao inibir neurônios específicos",
-    "img": "https://images.metroimg.com/2026/10/cerebro-milad-fakurian-unsplash.jpg",
-    "fullText": "Pessoas com transtorno do espectro autista (TEA) podem apresentar sensibilidade aumentada a estímulos como toque, calor e dor . Um estudo publicado na revista Molecular Psychiatry em 25 de novembro identificou um circuito cerebral envolvido nessas reações e mostrou que a inibição de neurônios específicos conseguiu reduzir a hipersensibilidade em camundongos. A pesquisa foi conduzida por cientistas do Instituto de Ciências Básicas (IBS) e do Instituto Avançado de Ciência e Tecnologia da Coreia (KAIST), na Coreia do Sul. A equipe investigou a relação entre alterações no gene ADNP, responsável pela produção da proteína neuroprotetora dependente da atividade, e respostas sensoriais exageradas. Mutações nesse gene podem causar a síndrome de ADNP, uma condição rara do neurodesenvolvimento associada ao autismo. Região cerebral apresentou atividade excessiva Os pesquisadores estudaram camundongos com uma das duas cópias funcionais do gene Adnp alterada . Os animais reagiram com mais intensidade a estímulos mecânicos, ao calor e a choques elétricos do que os camundongos sem a alteração . Para entender a origem dessas respostas, a equipe analisou a atividade cerebral dos animais. Os exames identificaram atividade excessiva em diferentes regiões, principalmente no córtex cingulado anterior (ACC) — área envolvida no processamento dos aspectos emocionais da dor. Leia também Saúde Estudo encontra 19 substâncias químicas nos dentes de crianças com autismo Saúde Infecções congênitas raras na gravidez podem triplicar o risco de autismo Saúde Exposição a substância do plástico na gestação é associada a autismo e TDAH Saúde Análise genética revela relação entre TOC, síndrome de Tourette e autismo Os cientistas também observaram que determinados neurônios excitatórios dessa região eram ativados com mais facilidade e apresentavam alterações na comunicação com outras células. A hipótese é que essa atividade excessiva contribua para as respostas exageradas a estímulos sensoriais. Inibição seletiva reduziu reações exageradas Na etapa seguinte, os pesquisadores utilizaram uma técnica chamada quimiogenética, que permite controlar a atividade de neurônios por meio de substâncias químicas. Quando reduziram a atividade de todos os neurônios excitatórios do córtex cingulado anterior, os cientistas conseguiram diminuir a sensibilidade ao toque e ao calor. No entanto, os camundongos passaram a apresentar mais episódios de congelamento diante de choques elétricos. A equipe então adotou uma estratégia mais específica. Em vez de inibir todos os neurônios excitatórios da região, bloqueou apenas aqueles que haviam sido ativados anteriormente pelos choques. Dessa vez, os animais apresentaram respostas mais próximas do normal ao toque e ao calor, além de redução de algumas reações defensivas aos choques. A diferença entre os dois experimentos sugere que a escolha dos neurônios a serem controlados pode ser importante para evitar efeitos indesejados. Resultados ainda precisam ser testados em humanos Os pesquisadores também encontraram alterações em genes e proteínas relacionados às sinapses, estruturas que permitem a comunicação entre os neurônios, e aos canais iônicos, responsáveis pela transmissão de sinais elétricos nas células. Para Kim Eunjoon, diretor do centro de pesquisa do IBS e um dos líderes do trabalho, os resultados mostram a relação entre a atividade de grupos específicos de neurônios e a hipersensibilidade sensorial no modelo estudado. “Em vez de suprimir a atividade em toda uma região do cérebro, direcionar precisamente as populações neuronais responsáveis por essas anormalidades pode fornecer uma direção importante para o desenvolvimento de futuros tratamentos”, afirma. Os resultados, porém, foram obtidos em camundongos com uma alteração genética associada à síndrome de ADNP. Ainda são necessários mais estudos para verificar se o mesmo mecanismo ocorre em pessoas com autismo e se uma estratégia semelhante poderia ser usada em tratamentos.",
-    "link": "https://www.metropoles.com/saude/estudo-identifica-circuito-cerebral-ligado-a-hipersensibilidade-no-autismo"
-  }
-];
-
-const defaultCommunityData = [
-  {
-    id: 102,
-    autor: "Rede Proteção Animal Litoral",
-    autorEmail: "rede@animal.org",
-    tema: "Proteção Animal",
-    assunto: "Mutirão de castração gratuita e guarda responsável",
-    texto: "Mutirão de castração gratuita com inscrições abertas para tutores cadastrados. Confira a documentação necessária e apoie a divulgação no bairro.",
-    imagem: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80",
-    curtidas: 68,
-    apoiadores: ["morador@cuidacao.org.br"],
-    feedbacks: [
-      {
-        id: 9001,
-        autor: "Mariana Santos",
-        autorEmail: "mariana@teste.com",
-        nota: 5,
-        texto: "Realizei o procedimento na semana passada, equipe veterinária extremamente atenciosa e organizada.",
-        data: "Há 2h",
-        likes: 4,
-        liked: false
-      }
-    ]
-  },
-  {
-    id: 101,
-    autor: "Associação de Moradores Vila Maia",
-    autorEmail: "vila@maia.org",
-    tema: "Preservação Ambiental",
-    assunto: "Plantio coletivo de mudas nativas na praça central",
-    texto: "Neste sábado às 08h realizaremos o plantio coletivo de 40 mudas nativas da Mata Atlântica e limpeza da praça central.",
-    imagem: "",
-    curtidas: 42,
-    apoiadores: [],
-    feedbacks: [
-      {
-        id: 9002,
-        autor: "Carlos Eduardo",
-        autorEmail: "carlos@teste.com",
-        nota: 5,
-        texto: "Excelente iniciativa para o bairro. Levarei sacos de coleta seletiva e luvas extras.",
-        data: "Há 5h",
-        likes: 2,
-        liked: false
-      }
-    ]
-  }
-];
-
-let communityData = getJsonStorage("cuidacao_community_posts", defaultCommunityData);
-let openFeedbackPanels = {};
-let currentComunidadeStep = 1;
-
-function saveCommunityState() {
-  setJsonStorage("cuidacao_community_posts", communityData);
-}
-
-const LIVE_HEALTH_FEEDS = [
-  { url: "https://www.metropoles.com/saude/feed", source: "Metrópoles Saúde" },
-  { url: "https://g1.globo.com/rss/g1/ciencia-e-saude/", source: "G1 Saúde" }
-];
-const METROPOLES_SAUDE_RSS = LIVE_HEALTH_FEEDS[0].url;
-const NEWS_CACHE_KEY = "cuidacao_live_health_news_v1";
-let liveNewsLoading = false;
-
-function stripHtmlTags(htmlStr) {
-  return String(htmlStr || "")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#8220;|&#8221;/g, '"')
-    .replace(/&#8216;|&#8217;/g, "'")
-    .replace(/&#8211;|&#8212;/g, "—")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function formatPtBrNewsDate(rawDate) {
-  if (!rawDate) return "Agora";
-  const d = new Date(String(rawDate).replace(" ", "T"));
-  if (isNaN(d.getTime())) return String(rawDate).slice(0, 16);
-  const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-  const dia = String(d.getDate()).padStart(2, "0");
-  const mes = meses[d.getMonth()];
-  const ano = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${dia} ${mes} ${ano} • ${hh}:${mm}`;
-}
-
-function extractFirstImgFromHtml(htmlStr) {
-  const m = String(htmlStr || "").match(/<img[^>]+src=["']([^"']+)["']/i);
-  return m ? m[1] : "";
-}
-
-async function fetchMetropolesSaudeItems() {
-  for (const feed of LIVE_HEALTH_FEEDS) {
-    try {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-      const data = await fetchJsonWithTimeout(apiUrl, 8000);
-      if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
-        return data.items.slice(0, 10).map((it, idx) => {
-          const rawDesc = it.description || it.content || "";
-          const cleanDesc = stripHtmlTags(rawDesc);
-          const cleanFull = stripHtmlTags(it.content || it.description || "");
-          const thumb = it.thumbnail || (it.enclosure && it.enclosure.link) || extractFirstImgFromHtml(it.content || it.description) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80";
-          const cat = Array.isArray(it.categories) && it.categories.length > 0 ? it.categories[0] : feed.source;
-          return {
-            id: 5000 + idx,
-            tag: String(cat).toUpperCase().slice(0, 28),
-            title: stripHtmlTags(it.title || "Notícia de Saúde"),
-            date: formatPtBrNewsDate(it.pubDate),
-            desc: cleanDesc.slice(0, 160),
-            img: thumb,
-            fullText: cleanFull || cleanDesc || "Leia a reportagem completa no portal de saúde.",
-            link: it.link || "https://www.metropoles.com/saude"
-          };
-        });
-      }
-    } catch (_) {
-      // Tenta próximo feed
-    }
-  }
-  return null;
-}
-
-async function loadLiveHealthNews(showFeedback = false) {
-  if (liveNewsLoading) return;
-  liveNewsLoading = true;
-  if (showFeedback && typeof showToast === "function") {
-    showToast("Atualizando notícias de saúde em tempo real...");
-  }
-
-  // Mostra cache recente imediatamente na primeira abertura
-  if (!showFeedback) {
-    const cached = getJsonStorage(NEWS_CACHE_KEY, null);
-    if (Array.isArray(cached) && cached.length > 0) {
-      newsData = cached;
-      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
-    }
-  }
-
-  try {
-    const fresh = await fetchMetropolesSaudeItems();
-    if (Array.isArray(fresh) && fresh.length > 0) {
-      newsData = fresh;
-      setJsonStorage(NEWS_CACHE_KEY, fresh);
-      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
-      if (showFeedback && typeof showToast === "function") {
-        showToast("Notícias de saúde atualizadas em tempo real!");
-      }
-    } else if (showFeedback && typeof showToast === "function") {
-      showToast("Não foi possível atualizar agora. Exibindo últimas notícias salvas.");
-    }
-  } finally {
-    liveNewsLoading = false;
-  }
-}
-
-function renderNewsCards(searchQuery = "") {
-  const container = document.getElementById("homeNewsList");
-  if (!container) return;
-
-  const qNorm = typeof normalizeSearchText === "function"
-    ? normalizeSearchText(searchQuery)
-    : String(searchQuery || "").toLowerCase().trim();
-
-  const filtered = newsData.filter(item => {
-    if (!qNorm) return true;
-    const hay = typeof normalizeSearchText === "function"
-      ? normalizeSearchText(`${item.title} ${item.tag} ${item.desc}`)
-      : `${item.title} ${item.tag} ${item.desc}`.toLowerCase();
-    return hay.includes(qNorm);
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="app-card" style="text-align:center; color:var(--text-secondary); font-size:calc(0.76rem * var(--font-scale));">Nenhuma notícia correspondente encontrada.</div>`;
-    return;
-  }
-
-  container.innerHTML = filtered.map(n => `
-    <article class="focus-card" onclick="openNewsDetail(${n.id})">
-      <img class="focus-img" src="${n.img}" alt="${n.title}" onerror="this.src='https://placehold.co/240x200/159947/ffffff?text=cuidACAO'" />
-      <div class="focus-body">
-        <span class="focus-tag">${n.tag}</span>
-        <h3 class="focus-title">${n.title}</h3>
-        <span class="focus-date">${n.date}</span>
-      </div>
-    </article>
-  `).join("");
-}
-
-function openNewsDetail(id) {
-  const n = newsData.find(item => item.id === id);
-  if (!n) return;
-  document.getElementById("detailNewsCat").textContent = n.tag;
-  document.getElementById("detailNewsImg").src = n.img;
-  document.getElementById("detailNewsTitle").textContent = n.title;
-  document.getElementById("detailNewsDate").textContent = n.date;
-  document.getElementById("detailNewsText").textContent = n.fullText;
-  const linkEl = document.getElementById("detailNewsSourceLink");
-  if (linkEl) {
-    if (n.link) {
-      linkEl.href = n.link;
-      linkEl.style.display = "flex";
-    } else {
-      linkEl.style.display = "none";
-    }
-  }
-  document.getElementById("newsDetailSheet").classList.add("open");
-}
-
-function closeNewsDetailSheet() {
-  document.getElementById("newsDetailSheet").classList.remove("open");
-  syncBodyScrollLock();
-}
-
-function openImageLightbox(image) {
-  const lightbox = document.getElementById("imageLightbox");
-  const lightboxImage = document.getElementById("lightboxImage");
-  const caption = document.getElementById("lightboxCaption");
-  if (!lightbox || !lightboxImage || !image) return;
-
-  lightboxImage.src = image.currentSrc || image.src;
-  lightboxImage.alt = image.alt || "Imagem ampliada";
-  if (caption) caption.textContent = image.alt || "";
-  lightbox.classList.add("open");
-  lightbox.setAttribute("aria-hidden", "false");
-  document.body.classList.add("overlay-open");
-}
-
-function closeImageLightbox(event) {
-  if (event) event.stopPropagation();
-  const lightbox = document.getElementById("imageLightbox");
-  const lightboxImage = document.getElementById("lightboxImage");
-  if (!lightbox) return;
-  lightbox.classList.remove("open");
-  lightbox.setAttribute("aria-hidden", "true");
-  if (lightboxImage) lightboxImage.src = "";
-  syncBodyScrollLock();
-}
-
-document.addEventListener("click", event => {
-  const image = event.target.closest("img.zoomable-image");
-  if (!image) return;
-  event.stopPropagation();
-  openImageLightbox(image);
-});
-
-function renderCommunityFeed() {
-  const homePreview = document.getElementById("homeCommunityPreview");
-  const fullList = document.getElementById("communityFeedList");
-
-  communityData.sort((a, b) => (b.curtidas || 0) - (a.curtidas || 0));
-
-  const defaultAuthorName = currentUser ? currentUser.nome : "";
-  const userEmail = currentUser ? currentUser.email : "";
-
-  const buildPostCard = (post, isPreview = false) => {
-    if (!Array.isArray(post.apoiadores)) post.apoiadores = [];
-
-    const isSupported = Boolean(userEmail && post.apoiadores.includes(userEmail));
-    const feedbacks = Array.isArray(post.feedbacks) ? post.feedbacks : [];
-    const isPanelOpen = Boolean(openFeedbackPanels[post.id]);
-    const isAuthor = Boolean(userEmail && userEmail === post.autorEmail);
-
-    const avgRating = feedbacks.length > 0
-      ? (feedbacks.reduce((acc, f) => acc + (Number(f.nota) || 5), 0) / feedbacks.length).toFixed(1)
-      : null;
-
-    const headline = post.assunto || post.autor;
-    const showAuthorSubline = Boolean(post.assunto);
-
-    return `
-      <div class="app-card" id="post-${Number(post.id)}">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
-          <span class="badge-pill" style="margin:0;">${escapeHtml(post.tema)}</span>
-          <div style="display:flex; gap:8px; align-items:center;">
-            ${avgRating ? `
-              <span class="rating-badge">
-                <span style="color:var(--brand-primary); display:inline-flex;">${ICONS.starFilled}</span>
-                <span>${avgRating} (${feedbacks.length})</span>
-              </span>
-            ` : ""}
-            ${isAuthor && !isPreview ? `
-              <button type="button" class="btn-outline" style="padding:3px 7px; width:auto; color:#dc2626; border-color:#fca5a5;" onclick="deletePost(${Number(post.id)})" title="Excluir publicação" aria-label="Excluir publicação">
-                ${ICONS.trash}
-              </button>
-            ` : ""}
-          </div>
-        </div>
-
-        <h3 style="font-size:calc(0.88rem * var(--font-scale)); font-weight:700; margin-top:4px; margin-bottom:2px; color:var(--text-primary);">
-          ${escapeHtml(headline)}
-        </h3>
-        ${showAuthorSubline ? `
-          <p style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); font-weight:600; margin-bottom:6px;">
-            Publicado por ${escapeHtml(post.autor)}
-          </p>
-        ` : ""}
-        <p style="font-size:calc(0.78rem * var(--font-scale)); color:var(--text-secondary); line-height:1.45;">
-          ${escapeHtml(post.texto)}
-        </p>
-
-        ${post.imagem ? `
-          <img src="${escapeHtml(post.imagem)}" alt="Imagem anexada à publicação de ${escapeHtml(post.autor)}" class="attached-media-img zoomable-image" title="Clique para ampliar a imagem" />
-        ` : ""}
-
-        <div class="post-actions-row">
-          <button
-            type="button"
-            onclick="${isPreview ? "openAppScreen('comunidade')" : `toggleFeedbackSection(${Number(post.id)})`}"
-            class="pill-btn ${isPanelOpen && !isPreview ? "active" : ""}"
-            style="padding:5px 11px;"
-          >
-            ${ICONS.comment}
-            <span>Feedbacks (${feedbacks.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="toggleLikePost(${Number(post.id)})"
-            class="pill-btn ${isSupported ? "active" : ""}"
-            style="padding:5px 11px;"
-            title="${isSupported ? "Remover apoio" : "Apoiar publicação"}"
-          >
-            ${isSupported ? ICONS.starFilled : ICONS.starOutline}
-            <span>${isSupported ? "Apoiado" : "Apoiar"} (${Number(post.curtidas) || 0})</span>
-          </button>
-        </div>
-
-        ${!isPreview && isPanelOpen ? `
-          <div class="feedback-section">
-            <h4 style="font-size:calc(0.76rem * var(--font-scale)); font-weight:700; margin-bottom:8px;">
-              Avaliações e Comentários
-            </h4>
-
-            ${feedbacks.length === 0 ? `
-              <p style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted); margin-bottom:8px;">
-                Nenhum comentário registrado. Envie o primeiro feedback abaixo.
-              </p>
-            ` : feedbacks.map(fb => `
-              <div class="feedback-item">
-                <div class="feedback-item-header">
-                  <span class="feedback-author">${escapeHtml(fb.autor)}</span>
-                  <div style="display:flex; gap:8px; align-items:center;">
-                    <span class="feedback-stars" aria-label="Nota ${Number(fb.nota) || 5} de 5">${renderStarIcons(fb.nota)}</span>
-                    ${userEmail && fb.autorEmail === userEmail ? `
-                      <button type="button" style="background:none; border:none; color:#dc2626; cursor:pointer;" onclick="deleteFeedback(${Number(post.id)}, ${Number(fb.id)})" title="Excluir comentário" aria-label="Excluir comentário">
-                        ${ICONS.trash}
-                      </button>
-                    ` : ""}
-                  </div>
-                </div>
-                <p class="feedback-text">${escapeHtml(fb.texto)}</p>
-                <div class="feedback-meta-actions">
-                  <span style="font-size:calc(0.66rem * var(--font-scale)); color:var(--text-muted);">${escapeHtml(fb.data || "Hoje")}</span>
-                  <button type="button" class="feedback-mini-btn" onclick="likeFeedbackComment(${Number(post.id)}, ${Number(fb.id)})">
-                    ${ICONS.thumbUp}
-                    <span>Útil (${Number(fb.likes) || 0})</span>
-                  </button>
-                  <button type="button" class="feedback-mini-btn" onclick="replyToFeedback(${Number(post.id)}, decodeURIComponent('${encodeURIComponent(fb.autor || "")}'))">
-                    ${ICONS.reply}
-                    <span>Responder</span>
-                  </button>
-                </div>
-              </div>
-            `).join("")}
-
-            <form class="feedback-form" onsubmit="handleFeedbackSubmit(event, ${Number(post.id)})">
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <input
-                  type="text"
-                  id="fbAutor-${Number(post.id)}"
-                  class="form-input"
-                  style="flex:1; min-width:140px; padding:7px 10px; font-size:calc(0.75rem * var(--font-scale));"
-                  placeholder="Seu nome"
-                  value="${escapeHtml(defaultAuthorName)}"
-                  required
-                  disabled
-                />
-                <select
-                  id="fbNota-${Number(post.id)}"
-                  class="form-input"
-                  style="width:145px; padding:7px 8px; font-size:calc(0.74rem * var(--font-scale));"
-                  aria-label="Avaliação"
-                >
-                  <option value="5">Nota 5 — Excelente</option>
-                  <option value="4">Nota 4 — Muito bom</option>
-                  <option value="3">Nota 3 — Regular</option>
-                  <option value="2">Nota 2 — Baixa</option>
-                  <option value="1">Nota 1 — Crítica</option>
-                </select>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <input
-                  type="text"
-                  id="fbTexto-${Number(post.id)}"
-                  class="form-input"
-                  style="padding:7px 10px; font-size:calc(0.75rem * var(--font-scale));"
-                  placeholder="Escreva seu comentário ou avaliação..."
-                  required
-                  maxlength="200"
-                />
-                <button type="submit" class="btn-main" style="width:auto; padding:0 14px; font-size:calc(0.75rem * var(--font-scale));">
-                  Enviar
-                </button>
-              </div>
-            </form>
-          </div>
-        ` : ""}
-      </div>
-    `;
-  };
-
-  if (homePreview) {
-    homePreview.innerHTML = communityData.length > 0
-      ? buildPostCard(communityData[0], true)
-      : `<div class="app-card" style="text-align:center; color:var(--text-secondary);">Nenhuma iniciativa publicada ainda.</div>`;
-  }
-  if (fullList) {
-    fullList.innerHTML = communityData.length > 0
-      ? communityData.map(p => buildPostCard(p, false)).join("")
-      : `<div class="app-card" style="text-align:center; color:var(--text-secondary);">Nenhuma publicação registrada no mural.</div>`;
-  }
-}
-
-function toggleLikePost(id) {
-  if (!currentUser) {
-    showToast("Faça login para apoiar.");
-    return;
-  }
-  const p = communityData.find(item => item.id === id);
-  if (!p) return;
-
-  if (!Array.isArray(p.apoiadores)) p.apoiadores = [];
-
-  const userEmail = currentUser.email;
-  const index = p.apoiadores.indexOf(userEmail);
-
-  if (index > -1) {
-    p.apoiadores.splice(index, 1);
-    p.curtidas = Math.max(0, (p.curtidas || 0) - 1);
-    showToast("Apoio removido.");
-  } else {
-    p.apoiadores.push(userEmail);
-    p.curtidas = (p.curtidas || 0) + 1;
-    showToast("Apoio contabilizado.");
-  }
-
-  saveCommunityState();
-  renderCommunityFeed();
-}
-
-function toggleFeedbackSection(postId) {
-  openFeedbackPanels[postId] = !openFeedbackPanels[postId];
-  renderCommunityFeed();
-}
-
-function deletePost(postId) {
-  if (!currentUser) return;
-  const postIndex = communityData.findIndex(item => item.id === postId);
-  if (postIndex === -1) return;
-
-  if (communityData[postIndex].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
-    showToast("Você não tem permissão para excluir esta publicação.");
-    return;
-  }
-
-  if (confirm("Tem certeza que deseja excluir esta publicação? Essa ação não pode ser desfeita.")) {
-    communityData.splice(postIndex, 1);
-    saveCommunityState();
-    renderCommunityFeed();
-    showToast("Publicação excluída com sucesso.");
-  }
-}
-
-function deleteFeedback(postId, fbId) {
-  if (!currentUser) return;
-  const post = communityData.find(item => item.id === postId);
-  if (!post || !Array.isArray(post.feedbacks)) return;
-
-  const fbIndex = post.feedbacks.findIndex(f => f.id === fbId);
-  if (fbIndex === -1) return;
-
-  if (post.feedbacks[fbIndex].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
-    showToast("Você não tem permissão para excluir este comentário.");
-    return;
-  }
-
-  if (confirm("Tem certeza que deseja excluir seu comentário?")) {
-    post.feedbacks.splice(fbIndex, 1);
-    saveCommunityState();
-    renderCommunityFeed();
-    showToast("Comentário excluído.");
-  }
-}
-
-function handleFeedbackSubmit(e, postId) {
-  e.preventDefault();
-  if (!currentUser) {
-    showToast("Faça login para comentar.");
-    return;
-  }
-
-  const post = communityData.find(item => item.id === postId);
-  if (!post) return;
-
-  const notaInput = document.getElementById(`fbNota-${postId}`);
-  const textoInput = document.getElementById(`fbTexto-${postId}`);
-
-  const nota = notaInput ? parseInt(notaInput.value, 10) : 5;
-  const texto = textoInput ? textoInput.value.trim() : "";
-
-  if (!texto) return;
-
-  if (contemLinguagemInadequada(texto)) {
-    showToast("Linguagem inadequada detectada. Por favor, mantenha o respeito.");
-    return;
-  }
-
-  if (!Array.isArray(post.feedbacks)) {
-    post.feedbacks = [];
-  }
-
-  post.feedbacks.push({
-    id: Date.now(),
-    autor: currentUser.nome,
-    autorEmail: currentUser.email,
-    nota,
-    texto,
-    data: "Agora mesmo",
-    likes: 0,
-    liked: false
-  });
-
-  openFeedbackPanels[postId] = true;
-  saveCommunityState();
-  renderCommunityFeed();
-  showToast("Feedback registrado na publicação.");
-}
-
-function likeFeedbackComment(postId, fbId) {
-  const post = communityData.find(item => item.id === postId);
-  if (!post || !Array.isArray(post.feedbacks)) return;
-
-  const fb = post.feedbacks.find(f => f.id === fbId);
-  if (!fb) return;
-
-  if (fb.liked) {
-    showToast("Avaliação de comentário já registrada.");
-    return;
-  }
-
-  fb.liked = true;
-  fb.likes = (fb.likes || 0) + 1;
-  saveCommunityState();
-  renderCommunityFeed();
-}
-
-function replyToFeedback(postId, authorName) {
-  openFeedbackPanels[postId] = true;
-  renderCommunityFeed();
-  setTimeout(() => {
-    const input = document.getElementById(`fbTexto-${postId}`);
-    if (input) {
-      input.value = `@${authorName} `;
-      input.focus();
-    }
-  }, 50);
-}
-
-/* Fluxo em 4 etapas do Mural Comunitário */
-function validateComunidadeStep(upToStep) {
-  if (upToStep >= 2) {
-    const assuntoInput = document.getElementById("postAssunto");
-    const assunto = assuntoInput ? assuntoInput.value.trim() : "";
-    if (assunto.length < 3) {
-      showToast("Informe um assunto com pelo menos 3 caracteres.");
-      if (assuntoInput) assuntoInput.focus();
-      return false;
-    }
-    if (contemLinguagemInadequada(assunto)) {
-      showToast("Linguagem inadequada detectada no assunto.");
-      if (assuntoInput) assuntoInput.focus();
-      return false;
-    }
-  }
-
-  if (upToStep >= 3) {
-    const textoInput = document.getElementById("postTexto");
-    const texto = textoInput ? textoInput.value.trim() : "";
-    if (texto.length < 5) {
-      showToast("Escreva o conteúdo da publicação (mínimo de 5 caracteres).");
-      if (textoInput) textoInput.focus();
-      return false;
-    }
-    if (contemLinguagemInadequada(texto)) {
-      showToast("Linguagem inadequada detectada. Por favor, mantenha o respeito.");
-      if (textoInput) textoInput.focus();
-      return false;
-    }
-  }
-
-  return true;
-}
-
-function showComunidadeStep(stepNum) {
-  currentComunidadeStep = stepNum;
-  document.querySelectorAll(".comunidade-step").forEach(step => step.classList.remove("active"));
-
-  const stepContainer = document.getElementById(`comunidade-step-${stepNum}`);
-  if (stepContainer) stepContainer.classList.add("active");
-
-  updateScopedProgressBar(".comunidade-progress-bar", stepNum);
-
-  const assunto = document.getElementById("postAssunto")?.value.trim() || "—";
-  const step2Assunto = document.getElementById("comunidade-step2-assunto");
-  if (step2Assunto) step2Assunto.textContent = assunto;
-
-  if (stepNum === 4) {
-    const tema = document.getElementById("postTema")?.value || "—";
-    const texto = document.getElementById("postTexto")?.value.trim() || "—";
-    const imgPreview = document.getElementById("postImgPreview");
-    const imgAttached = imgPreview ? (imgPreview.getAttribute("data-attached") || "") : "";
-    const fileName = imgPreview ? (imgPreview.getAttribute("data-filename") || "Fotografia anexada") : "";
-
-    document.getElementById("comunidade-step4-tipo").textContent = tema;
-    document.getElementById("comunidade-step4-assunto").textContent = assunto;
-    document.getElementById("comunidade-step4-texto").textContent = texto;
-    document.getElementById("comunidade-step4-img").textContent = imgAttached ? fileName : "Nenhuma imagem anexada";
-  }
-}
-
-function nextComunidadeStep(targetStep) {
-  if (!validateComunidadeStep(targetStep)) return;
-  showComunidadeStep(targetStep);
-}
-
-function openComunidadeWizard() {
-  if (!currentUser) {
-    showLoginOverlay();
-    showToast("Faça login para publicar no mural comunitário.");
-    return;
-  }
-  const overview = document.getElementById("comunidadeOverview");
-  const wizardView = document.getElementById("comunidadeWizardView");
-  if (overview) {
-    overview.hidden = true;
-    overview.setAttribute("aria-hidden", "true");
-  }
-  if (wizardView) {
-    wizardView.hidden = false;
-    wizardView.setAttribute("aria-hidden", "false");
-  }
-  showComunidadeStep(currentComunidadeStep || 1);
-  scrollAppToTop();
-}
-
-function closeComunidadeWizard({ scroll = true } = {}) {
-  const overview = document.getElementById("comunidadeOverview");
-  const wizardView = document.getElementById("comunidadeWizardView");
-  if (wizardView) {
-    wizardView.hidden = true;
-    wizardView.setAttribute("aria-hidden", "true");
-  }
-  if (overview) {
-    overview.hidden = false;
-    overview.setAttribute("aria-hidden", "false");
-  }
-  if (scroll) scrollAppToTop();
-}
-
-function goToComunidadeStep(targetStep) {
-  if (targetStep <= currentComunidadeStep) {
-    showComunidadeStep(targetStep);
-    return;
-  }
-  nextComunidadeStep(targetStep);
-}
-
-function handlePostSubmit(e) {
-  e.preventDefault();
-  if (!currentUser) {
-    showToast("Faça login para publicar no mural comunitário.");
-    return false;
-  }
-
-  if (currentComunidadeStep < 4) {
-    nextComunidadeStep(currentComunidadeStep + 1);
-    return false;
-  }
-
-  if (!validateComunidadeStep(4)) return false;
-
-  const tema = document.getElementById("postTema")?.value || "Ação Comunitária";
-  const assunto = document.getElementById("postAssunto")?.value.trim() || "";
-  const texto = document.getElementById("postTexto")?.value.trim() || "";
-  const imgPreview = document.getElementById("postImgPreview");
-  const imgAttached = imgPreview ? (imgPreview.getAttribute("data-attached") || "") : "";
-
-  const newPost = {
-    id: Date.now(),
-    autor: currentUser.nome,
-    autorEmail: currentUser.email,
-    tema,
-    assunto,
-    texto,
-    imagem: imgAttached,
-    curtidas: 0,
-    apoiadores: [],
-    feedbacks: []
-  };
-
-  communityData.unshift(newPost);
-  saveCommunityState();
-  renderCommunityFeed();
-
-  const form = document.getElementById("postForm");
-  if (form) form.reset();
-  const counterEl = document.getElementById("contadorCaracteresMural");
-  if (counterEl) counterEl.textContent = "0 / 400";
-  clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
-  showComunidadeStep(1);
-  closeComunidadeWizard();
-
-  showToast("Comunicado publicado no mural comunitário.");
-  return false;
-}
-
-/* ==========================================================================
-9. CENTRAL DE FISCALIZAÇÃO E DENÚNCIAS (ETAPAS, GPS E HISTÓRICO)
-   ========================================================================== */
-const DENUNCIA_TIPOS = {
-  ambiental: [
-    "Foco de dengue, água parada ou criadouro do mosquito",
-    "Descarte irregular de resíduos sólidos ou entulho",
-    "Queimada urbana ou foco de incêndio em vegetação",
-    "Lançamento de efluentes em rios, canais ou praias",
-    "Supressão ou poda predatória de vegetação nativa",
-    "Terreno baldio com vegetação densa ou lixo",
-    "Vazamento ou esgoto a céu aberto"
-  ],
-  animal: [
-    "Abandono de animal em via pública ou imóvel desocupado",
-    "Maus-tratos físicos ou privação de água e alimento",
-    "Animal ferido em via pública necessitando de resgate",
-    "Confinamento inadequado ou insalubridade severa"
-  ]
-};
-
-const GUARUJA_NEIGHBORHOODS_REF = [
-  { name: "Perequê", lat: -23.9368, lng: -46.1825 },
-  { name: "Praia de Pernambuco", lat: -23.9682, lng: -46.1912 },
-  { name: "Enseada", lat: -23.9865, lng: -46.2291 },
-  { name: "Morrinhos", lat: -23.9685, lng: -46.2510 },
-  { name: "Vila Maia", lat: -23.9906, lng: -46.2532 },
-  { name: "Pitangueiras / Centro", lat: -23.9935, lng: -46.2595 },
-  { name: "Astúrias", lat: -24.0018, lng: -46.2647 },
-  { name: "Tombo", lat: -24.0142, lng: -46.2725 },
-  { name: "Guaiúba", lat: -24.0185, lng: -46.2912 },
-  { name: "Vila Santa Rosa", lat: -23.9943, lng: -46.2862 },
-  { name: "Vicente de Carvalho", lat: -23.9410, lng: -46.2895 },
-  { name: "Paecara", lat: -23.9488, lng: -46.2922 },
-  { name: "Jardim Boa Esperança", lat: -23.9565, lng: -46.2830 },
-  { name: "Santa Cruz dos Navegantes", lat: -23.9875, lng: -46.3085 }
-];
-
-let denunciasHistory = [];
-let currentDenunciaStep = 1;
-
-function selectDenunciaType(type) {
-  const normalized = type === "animal" ? "animal" : "ambiental";
-  const catInput = document.getElementById("denunciaCatInput");
-  const selectEl = document.getElementById("denunciaSelectTipo");
-  const pillAmb = document.getElementById("pillDenAmbiental");
-  const pillAni = document.getElementById("pillDenAnimal");
-
-  if (catInput) catInput.value = normalized;
-  if (pillAmb) pillAmb.classList.toggle("active", normalized === "ambiental");
-  if (pillAni) pillAni.classList.toggle("active", normalized === "animal");
-
-  if (selectEl) {
-    const options = DENUNCIA_TIPOS[normalized] || DENUNCIA_TIPOS.ambiental;
-    selectEl.innerHTML = options
-      .map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
-      .join("");
-  }
-
-  if (currentDenunciaStep === 4) {
-    populateDenunciaReviewSummary();
-  }
-}
-
-function openDenunciaWizard(category) {
-  if (!currentUser) {
-    showLoginOverlay();
-    showToast("Faça login para registrar uma ocorrência.");
-    return;
-  }
-  if (category) {
-    selectDenunciaType(category);
-  }
-  const overview = document.getElementById("denunciasOverview");
-  const wizardView = document.getElementById("denunciasWizardView");
-  if (overview) {
-    overview.hidden = true;
-    overview.setAttribute("aria-hidden", "true");
-  }
-  if (wizardView) {
-    wizardView.hidden = false;
-    wizardView.setAttribute("aria-hidden", "false");
-  }
-  showDenunciaStep(currentDenunciaStep || 1);
-  scrollAppToTop();
-}
-
-function closeDenunciaWizard({ scroll = true } = {}) {
-  const overview = document.getElementById("denunciasOverview");
-  const wizardView = document.getElementById("denunciasWizardView");
-  if (wizardView) {
-    wizardView.hidden = true;
-    wizardView.setAttribute("aria-hidden", "true");
-  }
-  if (overview) {
-    overview.hidden = false;
-    overview.setAttribute("aria-hidden", "false");
-  }
-  if (scroll) scrollAppToTop();
-}
-
-function openDenunciaCategory(type) {
-  selectDenunciaType(type);
-  showDenunciaStep(1);
-  openAppScreen("denuncias");
-}
-
-function clearManualDenunciaCoords() {
-  const latEl = document.getElementById("denunciaLatInput");
-  const lngEl = document.getElementById("denunciaLngInput");
-  const hintEl = document.getElementById("denunciaGpsHint");
-  if (latEl) latEl.value = "";
-  if (lngEl) lngEl.value = "";
-  if (hintEl) hintEl.hidden = true;
-}
-
-function resolveNearestGuarujaArea(lat, lng) {
-  let closest = null;
-  let minMeters = Infinity;
-  for (const nb of GUARUJA_NEIGHBORHOODS_REF) {
-    const d = haversineDistanceMeters([lat, lng], [nb.lat, nb.lng]);
-    if (d < minMeters) {
-      minMeters = d;
-      closest = nb;
-    }
-  }
-  if (closest && minMeters <= 6000) {
-    return `Próximo a ${closest.name}, Guarujá/SP (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-  }
-  return `Coordenadas GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-}
-
-async function reverseGeocodeCoords(lat, lng) {
-  // 1) Nominatim (OpenStreetMap) — retorna rua, número, bairro e cidade
-  try {
-    const data = await fetchJsonWithTimeout(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=pt-BR`,
-      6000
-    );
-    const addr = data && data.address;
-    if (addr) {
-      const road = addr.road || addr.pedestrian || addr.footway || addr.path || addr.suburb || "";
-      const number = addr.house_number ? `, ${addr.house_number}` : "";
-      const bairro = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || "";
-      const cidade = addr.city || addr.town || addr.municipality || addr.village || "";
-      const uf = (addr["ISO3166-2-lvl4"] || "").replace("BR-", "") || addr.state || "";
-
-      const primeiraParte = road ? `${road}${number}` : "";
-      const segundaParte = [bairro && bairro !== road ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
-        .filter(Boolean)
-        .join(", ");
-
-      const completo = [primeiraParte, segundaParte].filter(Boolean).join(" — ");
-      if (completo) return completo;
-      if (data.display_name) return data.display_name.split(",").slice(0, 3).join(",").trim();
-    }
-  } catch (_) {
-    // Fallback para BigDataCloud
-  }
-
-  // 2) BigDataCloud (fallback gratuito sem chave)
-  try {
-    const data = await fetchJsonWithTimeout(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=pt`,
-      6000
-    );
-    if (data) {
-      const bairro = data.locality || "";
-      const cidade = data.city || "";
-      const uf = (data.principalSubdivisionCode || "").replace("BR-", "") || data.principalSubdivision || "";
-      const montado = [bairro && bairro !== cidade ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
-        .filter(Boolean)
-        .join(" — ");
-      if (montado) return montado;
-    }
-  } catch (_) {}
-
-  return null;
-}
-
-function useGpsLocation() {
-  if (!navigator.geolocation) {
-    showToast("Geolocalização não suportada neste navegador.");
-    return;
-  }
-
-  const localInput = document.getElementById("denunciaLocalInput");
-  if (localInput) localInput.value = "Buscando endereço pela sua localização...";
-  showToast("Obtendo endereço via GPS...");
-
-  navigator.geolocation.getCurrentPosition(
-    async pos => {
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
-      const latInput = document.getElementById("denunciaLatInput");
-      const lngInput = document.getElementById("denunciaLngInput");
-      const hintEl = document.getElementById("denunciaGpsHint");
-
-      if (latInput) latInput.value = String(lat);
-      if (lngInput) lngInput.value = String(lng);
-      if (hintEl) hintEl.hidden = false;
-
-      const addr = await reverseGeocodeCoords(lat.toFixed(5), lng.toFixed(5));
-      if (localInput) localInput.value = addr || resolveNearestGuarujaArea(lat, lng);
-      showToast("Endereço capturado via GPS com sucesso.");
-    },
-    () => {
-      if (localInput) localInput.value = "";
-      showToast("Não foi possível acessar o GPS. Informe o endereço manualmente.");
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-}
-
-function updateDenunciaCounter() {
-  const descInput = document.getElementById("denunciaDescInput");
-  const counterEl = document.getElementById("contadorCaracteresDenuncia");
-  if (descInput && counterEl) {
-    counterEl.textContent = `${descInput.value.length} / 1000`;
-  }
-}
-
-function setupCharacterCounters() {
-  const denunciaDesc = document.getElementById("denunciaDescInput");
-  if (denunciaDesc) {
-    denunciaDesc.addEventListener("input", updateDenunciaCounter);
-    updateDenunciaCounter();
-  }
-
-  const muralTexto = document.getElementById("postTexto");
-  const muralCounter = document.getElementById("contadorCaracteresMural");
-  if (muralTexto && muralCounter) {
-    const updateMural = () => {
-      muralCounter.textContent = `${muralTexto.value.length} / 400`;
-    };
-    muralTexto.addEventListener("input", updateMural);
-    updateMural();
-  }
-}
-
-function validateDenunciaStep(upToStep) {
-  if (upToStep >= 2) {
-    const tipo = document.getElementById("denunciaSelectTipo")?.value || "";
-    if (!tipo) {
-      showToast("Selecione a natureza da ocorrência.");
-      return false;
-    }
-  }
-
-  if (upToStep >= 3) {
-    const localInput = document.getElementById("denunciaLocalInput");
-    const localVal = localInput ? localInput.value.trim() : "";
-    if (localVal.length < 3) {
-      showToast("Informe o endereço ou ponto de referência (mínimo de 3 caracteres).");
-      if (localInput) localInput.focus();
-      return false;
-    }
-    if (contemLinguagemInadequada(localVal)) {
-      showToast("Linguagem inadequada detectada no campo de endereço.");
-      if (localInput) localInput.focus();
-      return false;
-    }
-  }
-
-  if (upToStep >= 4) {
-    const descInput = document.getElementById("denunciaDescInput");
-    const descVal = descInput ? descInput.value.trim() : "";
-    if (descVal.length < 10) {
-      showToast("A descrição do relato deve ter no mínimo 10 caracteres.");
-      if (descInput) descInput.focus();
-      return false;
-    }
-    if (contemLinguagemInadequada(descVal)) {
-      showToast("Linguagem inadequada detectada. Seja objetivo e respeitoso no relato.");
-      if (descInput) descInput.focus();
-      return false;
-    }
-  }
-
-  return true;
-}
-
-function populateDenunciaReviewSummary() {
-  const cat = document.getElementById("denunciaCatInput")?.value || "ambiental";
-  const tipo = document.getElementById("denunciaSelectTipo")?.value || "—";
-  const local = document.getElementById("denunciaLocalInput")?.value.trim() || "—";
-  const desc = document.getElementById("denunciaDescInput")?.value.trim() || "—";
-  const photoInput = document.getElementById("denunciaImagemInput");
-  const photoFile = photoInput && photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
-
-  document.getElementById("denuncia-step4-category").textContent =
-    cat === "animal" ? "Proteção e Bem-Estar Animal" : "Ocorrência Ambiental";
-  document.getElementById("denuncia-step4-tipo").textContent = tipo;
-  document.getElementById("denuncia-step4-local").textContent = local;
-  document.getElementById("denuncia-step4-desc").textContent = desc;
-  document.getElementById("denuncia-step4-img").textContent = photoFile
-    ? `Imagem anexada (${photoFile.name})`
-    : "Sem fotografia anexada";
-}
-
-function showDenunciaStep(stepNum) {
-  currentDenunciaStep = stepNum;
-  document.querySelectorAll(".denuncia-step").forEach(step => step.classList.remove("active"));
-
-  const stepContainer = document.getElementById(`denuncia-step-${stepNum}`);
-  if (stepContainer) stepContainer.classList.add("active");
-
-  updateScopedProgressBar(".denuncia-progress-bar", stepNum);
-
-  if (stepNum === 4) {
-    populateDenunciaReviewSummary();
-  }
-}
-
-function nextDenunciaStep(targetStep) {
-  if (!validateDenunciaStep(targetStep)) return;
-  showDenunciaStep(targetStep);
-}
-
-function goToDenunciaStep(targetStep) {
-  if (targetStep <= currentDenunciaStep) {
-    showDenunciaStep(targetStep);
-    return;
-  }
-  nextDenunciaStep(targetStep);
-}
-
-async function handleDenunciaSubmit(e) {
-  e.preventDefault();
-  if (!currentUser) {
-    showToast("Faça login para registrar uma ocorrência.");
-    return false;
-  }
-
-  if (currentDenunciaStep < 4) {
-    nextDenunciaStep(currentDenunciaStep + 1);
-    return false;
-  }
-
-  if (!validateDenunciaStep(4)) return false;
-
-  const catInput = document.getElementById("denunciaCatInput");
-  const tipoSelect = document.getElementById("denunciaSelectTipo");
-  const localInput = document.getElementById("denunciaLocalInput");
-  const descInput = document.getElementById("denunciaDescInput");
-  const latInput = document.getElementById("denunciaLatInput");
-  const lngInput = document.getElementById("denunciaLngInput");
-  const photoInput = document.getElementById("denunciaImagemInput");
-  const submitBtn = document.getElementById("denunciaSubmitBtn");
-
-  const formData = new FormData();
-  formData.append("category", catInput ? catInput.value : "ambiental");
-  formData.append("incident_type", tipoSelect ? tipoSelect.value : "");
-  formData.append("location", localInput ? localInput.value.trim() : "");
-  formData.append("description", descInput ? descInput.value.trim() : "");
-
-  const latVal = latInput ? latInput.value.trim() : "";
-  const lngVal = lngInput ? lngInput.value.trim() : "";
-  if (latVal && lngVal) {
-    formData.append("latitude", latVal);
-    formData.append("longitude", lngVal);
-  }
-
-  const photo = photoInput && photoInput.files ? photoInput.files[0] : null;
-  if (photo) {
-    formData.append("photo", photo);
-  }
-
-  if (submitBtn) {
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Registrando protocolo...";
-  }
-
-  try {
-    const result = await apiRequest("/api/v1/reports", {
-      method: "POST",
-      body: formData
-    });
-
-    const currentCat = catInput ? catInput.value : "ambiental";
-    const form = document.getElementById("denunciaForm");
-    if (form) form.reset();
-    selectDenunciaType(currentCat);
-    clearManualDenunciaCoords();
-    clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
-    updateDenunciaCounter();
-    showDenunciaStep(1);
-    closeDenunciaWizard();
-
-    await Promise.all([loadDenunciasHistory(), loadNotifications()]);
-    showToast(`Ocorrência registrada sob o protocolo ${result.data.protocol}.`);
-  } catch (error) {
-    showToast(error.message);
-  } finally {
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Confirmar e Enviar Denúncia";
-    }
-  }
-
-  return false;
-}
-
-async function loadDenunciasHistory() {
-  if (!currentUser) {
-    denunciasHistory = [];
-    renderDenunciasHistory();
-    return;
-  }
-  try {
-    const result = await apiRequest("/api/v1/reports");
-    denunciasHistory = Array.isArray(result.data) ? result.data : [];
-    renderDenunciasHistory();
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-
-async function refreshCitizenReports() {
-  if (!currentUser) {
-    showToast("Faça login para consultar seus protocolos.");
-    return;
-  }
-  await Promise.all([loadDenunciasHistory(), loadNotifications()]);
-  showToast("Lista de protocolos atualizada.");
-}
-
-function renderDenunciasHistory() {
-  const container = document.getElementById("denunciasHistoryList");
-  if (!container) return;
-
-  if (!currentUser || denunciasHistory.length === 0) {
-    container.innerHTML = `
-      <div class="app-card" style="text-align:center; padding:18px 14px;">
-        <p style="font-size:calc(0.8rem * var(--font-scale)); font-weight:600; color:var(--text-secondary);">
-          Nenhum protocolo registrado nesta conta até o momento.
-        </p>
-        <span style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-muted);">
-          Suas ocorrências ambientais e de proteção animal aparecerão aqui com acompanhamento de status.
-        </span>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = denunciasHistory.map(report => {
-    const createdDate = new Date(report.created_at).toLocaleString("pt-BR");
-    const catLabel = report.category === "animal" ? "Proteção Animal" : "Ambiental";
-    const statusLabel = report.status_label || report.status;
-    const photos = Array.isArray(report.photos) ? report.photos : [];
-    const history = Array.isArray(report.history) ? report.history : [];
-
-    return `
-      <article class="app-card">
-        <div class="protocol-header-row">
-          <div>
-            <span class="badge-pill" style="margin:0 6px 0 0;">${escapeHtml(catLabel)}</span>
-            <span class="protocol-code">${escapeHtml(report.protocol)}</span>
-          </div>
-          <span class="status-chip status-${escapeHtml(report.status)}">${escapeHtml(statusLabel)}</span>
-        </div>
-
-        <h3 style="font-size:calc(0.84rem * var(--font-scale)); font-weight:700; color:var(--text-primary); margin-bottom:4px;">
-          ${escapeHtml(report.incident_type)}
-        </h3>
-        <p style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-secondary); line-height:1.42; margin-bottom:6px;">
-          ${escapeHtml(report.description)}
-        </p>
-
-        <div class="ong-meta-list">
-          <div class="ong-meta-row">
-            ${ICONS.pin}
-            <span>${escapeHtml(report.location)}</span>
-          </div>
-          <div class="ong-meta-row">
-            ${ICONS.clock}
-            <span>Registrada em ${escapeHtml(createdDate)}</span>
-          </div>
-        </div>
-
-        ${photos.length > 0 ? photos.map(photo => `
-          <img src="${escapeHtml(photo.url)}" alt="Evidência do protocolo ${escapeHtml(report.protocol)}" class="report-photo-thumb zoomable-image" title="Clique para ampliar a imagem" loading="lazy" />
-        `).join("") : ""}
-
-        ${history.length > 0 ? `
-          <ul class="report-history">
-            ${history.map(item => `
-              <li>
-                <strong>${escapeHtml(item.new_status_label || item.new_status)}</strong>
-                — ${escapeHtml(new Date(item.changed_at).toLocaleString("pt-BR"))}
-              </li>
-            `).join("")}
-          </ul>
-        ` : ""}
-      </article>
-    `;
-  }).join("");
-}
-
-/* ==========================================================================
-10. MAPA DE SERVIÇOS (LEAFLET + AGRUPAMENTO + GAVETA LATERAL INTERATIVA)
-   ========================================================================== */
-const DEFAULT_MAP_CENTER = [-23.9685, -46.2450];
-const GUARUJA_CORE_BOUNDS_COORDS = [
-  [-24.0260, -46.3160], // Sudoeste: Guaiúba / Santa Cruz dos Navegantes
-  [-23.8640, -46.1320]  // Nordeste: Perequê / Serra do Guararu / Prainha Branca
-];
-const GUARUJA_MAX_BOUNDS_COORDS = [
-  [-24.0520, -46.3420], // Margem costeira sul/oeste da Ilha de Santo Amaro
-  [-23.8440, -46.1080]  // Margem costeira norte/leste da Ilha de Santo Amaro
-];
-const GUARUJA_SOFT_MAX_ZOOM = 18;
-const GUARUJA_ZOOM_SNAP = 0.125;
-let guarujaSoftMinZoom = 11.75;
-let leafletMapInstance = null;
-let leafletMarkersGroup = null;
-let mapLocations = [];
-let mapLocationsLoaded = false;
-let mapLocationsLoadPromise = null;
-let mapUserMarker = null;
-let mapReferenceCoords = [...DEFAULT_MAP_CENTER];
-
-let mapCurrentDomain = "all";
-let mapSearchQuery = "";
-let mapSearchTimer = null;
-let mapStyle = "satellite";
-
-let mapDrawerPinned = false;
-let mapDrawerHovered = false;
-let mapDrawerPeeking = false;
-let mapSuppressHoverUntilLeave = false;
-let mapDrawerHoverLeaveTimer = null;
-let mapDrawerPeekStartTimer = null;
-let mapDrawerPeekEndTimer = null;
-let mapPanelState = "expanded";
-
-function escapeMapHtml(value) {
-  return escapeHtml(value);
-}
-
-function haversineDistanceMeters(coordsA, coordsB) {
-  const [lat1, lon1] = coordsA;
-  const [lat2, lon2] = coordsB;
-  const R = 6371000;
-  const toRad = deg => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-}
-
-function getMapDistanceMeters(coords) {
-  if (!Array.isArray(coords) || coords.length < 2) return 0;
-  return haversineDistanceMeters(mapReferenceCoords, coords);
-}
-
-function formatMapDistance(meters) {
-  if (!Number.isFinite(meters)) return "";
-  return meters >= 1000
-    ? `${(meters / 1000).toFixed(1).replace(".", ",")} km`
-    : `${Math.round(meters)} m`;
-}
-
-function getMapLocationStatus(openingHours) {
-  if (!openingHours || typeof openingHours !== "object") {
-    return { open: false, text: "Horário sob consulta" };
-  }
-  const now = new Date();
-  const sched = openingHours[String(now.getDay())];
-  if (!sched || !sched.open || !sched.close) {
-    return { open: false, text: "Fechado hoje" };
-  }
-  if (sched.open === "00:00" && sched.close === "23:59") {
-    return { open: true, text: "Aberto 24 horas" };
-  }
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
-  const current = `${hh}:${mm}`;
-  if (current >= sched.open && current <= sched.close) {
-    return { open: true, text: `Aberto agora • Fecha às ${sched.close}` };
-  }
-  return { open: false, text: `Fechado • Abre às ${sched.open}` };
-}
-
-function setMapLocationsMessage(message) {
-  const container = document.getElementById("mapLocationsContainer");
-  if (!container) return;
-  container.innerHTML = `<p class="map-locations-status">${escapeMapHtml(message)}</p>`;
-}
-
-function createMapLocationIcon(location) {
-  const shortName = String(location.name || "")
-    .split("(")[0]
-    .split("–")[0]
-    .trim();
-  const pinSvg = MAP_PIN_ICONS[location.iconType] || MAP_PIN_ICONS.clinic;
-  const fpBadge = location.hasPopularPharmacy
-    ? `<span class="map-pin-fp" title="Marca demonstrativa Farmácia Popular">FP</span>`
-    : "";
-
-  const html = `
-    <div class="map-pin-wrapper" style="--pin-color: ${escapeMapHtml(location.color || "#159947")};">
-      <span class="map-pin-label">${escapeMapHtml(shortName)}</span>
-      <div class="map-pin-head">
-        ${fpBadge}
-        ${pinSvg}
-      </div>
-      <span class="map-pin-tip"></span>
-    </div>
-  `;
-
-  return L.divIcon({
-    className: "",
-    html,
-    iconSize: [44, 48],
-    iconAnchor: [22, 48],
-    popupAnchor: [0, -46]
-  });
-}
-
-function createMapLocationPopup(location) {
-  const status = getMapLocationStatus(location.openingHours);
-  const servicesList = (location.services || [])
-    .slice(0, 4)
-    .map(svc => `<li>${escapeMapHtml(svc)}</li>`)
-    .join("");
-  const fpNote = location.hasPopularPharmacy
-    ? `<p class="map-popup-fp">Programa Farmácia Popular (cadastro demonstrativo — confirme com a unidade)</p>`
-    : "";
-  const distanceStr = formatMapDistance(location.distanceMeters ?? getMapDistanceMeters(location.coords));
-  const ratingBlock = location.totalReviews > 0
-    ? `
-      <p class="map-popup-rating">Média demonstrativa: <strong>${location.score.toFixed(1)} / 5</strong> (${location.totalReviews} aval.)</p>
-      <div class="map-rating-breakdown">
-        <span>Tempo de espera <strong>${location.avgWaitTime.toFixed(1)}</strong></span>
-        <span>Acessibilidade <strong>${location.avgAccessibility.toFixed(1)}</strong></span>
-        <span>Atendimento humanizado <strong>${location.avgHumanizedCare.toFixed(1)}</strong></span>
-      </div>
-    `
-    : `<p class="map-popup-rating">Sem avaliações demonstrativas registradas</p>`;
-
-  const [lat, lng] = location.coords;
-  const [origLat, origLng] = mapReferenceCoords;
-  const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${origLat},${origLng}&destination=${lat},${lng}`;
-
-  return `
-    <div class="map-popup">
-      <span class="map-popup-category" style="background:${escapeMapHtml(location.color || "#159947")};">
-        ${escapeMapHtml(location.categoryName)}
-      </span>
-      <h4 class="map-popup-title">${escapeMapHtml(location.name)}</h4>
-      <p class="map-popup-status ${status.open ? "is-open" : "is-closed"}">${escapeMapHtml(status.text)}</p>
-      <p>${escapeMapHtml(location.address)}</p>
-      ${fpNote}
-      <p class="map-popup-distance">Distância aproximada: ${escapeMapHtml(distanceStr)}</p>
-      ${servicesList ? `<ul class="map-popup-services">${servicesList}</ul>` : ""}
-      ${ratingBlock}
-      <a class="map-popup-route" href="${escapeMapHtml(routeUrl)}" target="_blank" rel="noopener noreferrer">
-        Traçar rota no Google Maps →
-      </a>
-    </div>
-  `;
-}
-
-function updateMapFilterButtons() {
-  document.querySelectorAll("[data-mapfilter]").forEach(btn => {
-    const val = btn.getAttribute("data-mapfilter");
-    btn.classList.toggle("active", val === mapCurrentDomain);
-  });
-}
-
-function prefersReducedMapMotion() {
-  return typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function isInsideGuarujaBounds(coords) {
-  if (!Array.isArray(coords) || coords.length < 2) return false;
-  const [lat, lng] = coords;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-  const [[south, west], [north, east]] = GUARUJA_MAX_BOUNDS_COORDS;
-  return lat >= south && lat <= north && lng >= west && lng <= east;
-}
-
-/* Limites rígidos do mapa do Guarujá. A animação continua sendo controlada pelo
-   Leaflet; somente a faixa permitida de zoom deixou de ter folga. */
-
-function updateGuarujaZoomControlsState(mapInstance) {
-  if (!mapInstance) return;
-  const container = mapInstance.getContainer();
-  if (!container) return;
-  const zoom = mapInstance.getZoom();
-  const zoomInBtn = container.querySelector(".leaflet-control-zoom-in");
-  const zoomOutBtn = container.querySelector(".leaflet-control-zoom-out");
-  if (zoomInBtn) zoomInBtn.classList.toggle("is-at-soft-limit", zoom >= GUARUJA_SOFT_MAX_ZOOM - 0.01);
-  if (zoomOutBtn) zoomOutBtn.classList.toggle("is-at-soft-limit", zoom <= guarujaSoftMinZoom + 0.01);
-}
-
-function syncGuarujaZoomLimits(mapInstance, { enforceView = false } = {}) {
-  if (!mapInstance || typeof L === "undefined") return;
-  const size = mapInstance.getSize();
-  if (size.x < 80 || size.y < 80) return; // mapa ainda oculto
-
-  // Zoom mínimo = o necessário para enxergar o Guarujá inteiro neste tamanho de tela
-  mapInstance.options.minZoom = 0;
-  const fitted = mapInstance.getBoundsZoom(L.latLngBounds(GUARUJA_CORE_BOUNDS_COORDS), false, L.point(16, 16));
-  guarujaSoftMinZoom = Math.min(13, Math.max(10.5, Math.floor(fitted * 4) / 4));
-
-  mapInstance.setMinZoom(guarujaSoftMinZoom);
-  mapInstance.setMaxZoom(GUARUJA_SOFT_MAX_ZOOM);
-
-  if (enforceView) {
-    const zoom = mapInstance.getZoom();
-    const target = Math.min(GUARUJA_SOFT_MAX_ZOOM, Math.max(guarujaSoftMinZoom, zoom));
-    if (Math.abs(target - zoom) > 0.01) {
-      mapInstance.setView(mapInstance.getCenter(), target, { animate: false });
-    }
-    mapInstance.panInsideBounds(L.latLngBounds(GUARUJA_MAX_BOUNDS_COORDS), { animate: false });
-  }
-  updateGuarujaZoomControlsState(mapInstance);
-}
-
-function attachGuarujaSmoothLimits(mapInstance) {
-  if (!mapInstance || typeof L === "undefined") return;
-  const container = mapInstance.getContainer();
-  let lastInputAt = 0;
-  let reboundTimer = null;
-
-  const reboundIfNeeded = () => {
-    clearTimeout(reboundTimer);
-    reboundTimer = setTimeout(() => {
-      // Espera o usuário parar de girar a roda / soltar os dedos
-      if (Date.now() - lastInputAt < 160 || mapInstance._animatingZoom) {
-        reboundIfNeeded();
-        return;
-      }
-      const zoom = mapInstance.getZoom();
-      let target = null;
-      if (zoom < guarujaSoftMinZoom - 0.01) target = guarujaSoftMinZoom;
-      else if (zoom > GUARUJA_SOFT_MAX_ZOOM + 0.01) target = GUARUJA_SOFT_MAX_ZOOM;
-      if (target === null) return;
-      // setView já limita o centro aos maxBounds; a animação de zoom do Leaflet é curta e suave
-      mapInstance.setView(mapInstance.getCenter(), target, { animate: !prefersReducedMapMotion() });
-    }, 120);
-  };
-
-  if (container) {
-    const markInput = () => { lastInputAt = Date.now(); };
-    container.addEventListener("wheel", markInput, { passive: true });
-    container.addEventListener("touchmove", markInput, { passive: true });
-    container.addEventListener("touchend", reboundIfNeeded, { passive: true });
-  }
-
-  mapInstance.on("zoom", () => updateGuarujaZoomControlsState(mapInstance));
-  mapInstance.on("zoomend", () => {
-    updateGuarujaZoomControlsState(mapInstance);
-    reboundIfNeeded();
-  });
-}
-
-function initMobileLeaflet() {
-  if (leafletMapInstance) return;
-  const mapEl = document.getElementById("mobile-map");
-  if (!mapEl) return;
-
-  if (typeof L === "undefined") {
-    mapEl.innerHTML = `<p class="map-locations-status">Biblioteca de mapa indisponível sem conexão externa. Consulte a lista lateral de serviços.</p>`;
-    return;
-  }
-
-  const guarujaMaxBounds = L.latLngBounds(GUARUJA_MAX_BOUNDS_COORDS);
-
-  leafletMapInstance = L.map("mobile-map", {
-    zoomControl: true,
-    scrollWheelZoom: true,
-    wheelPxPerZoomLevel: 120,
-    wheelDebounceTime: 30,
-    zoomSnap: GUARUJA_ZOOM_SNAP,
-    zoomDelta: 0.5,
-    bounceAtZoomLimits: true,
-    maxBounds: guarujaMaxBounds,
-    maxBoundsViscosity: 0.85, // resiste ao sair do Guarujá e volta deslizando ao soltar
-    inertia: true,
-    inertiaDeceleration: 2600,
-    inertiaMaxSpeed: 1400,
-    easeLinearity: 0.2,
-    minZoom: 10,
-    maxZoom: GUARUJA_SOFT_MAX_ZOOM
-  });
-  // Posição inicial: o Guarujá inteiro enquadrado
-  leafletMapInstance.fitBounds(GUARUJA_CORE_BOUNDS_COORDS, { padding: [16, 16], animate: false });
-
-  leafletMapInstance.streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxNativeZoom: 19,
-    maxZoom: 19
-  });
-
-  leafletMapInstance.satelliteLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {
-      attribution: "Tiles &copy; Esri",
-      maxNativeZoom: 18,
-      maxZoom: 19
-    }
-  );
-
-  leafletMapInstance.satelliteRoadsLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-    {
-      maxNativeZoom: 18,
-      maxZoom: 19,
-      opacity: 0.85
-    }
-  );
-
-  leafletMapInstance.satelliteLabelsLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-    {
-      maxNativeZoom: 18,
-      maxZoom: 19
-    }
-  );
-
-  if (mapStyle === "satellite") {
-    leafletMapInstance.satelliteLayer.addTo(leafletMapInstance);
-    leafletMapInstance.satelliteRoadsLayer.addTo(leafletMapInstance);
-    leafletMapInstance.satelliteLabelsLayer.addTo(leafletMapInstance);
-    mapEl.classList.add("satellite-mode");
-  } else {
-    leafletMapInstance.streetLayer.addTo(leafletMapInstance);
-    mapEl.classList.remove("satellite-mode");
-  }
-
-  if (typeof L.markerClusterGroup === "function") {
-    leafletMarkersGroup = L.markerClusterGroup({
-      showCoverageOnHover: false,
-      maxClusterRadius: 42,
-      disableClusteringAtZoom: 17,
-      spiderfyOnMaxZoom: true,
-      iconCreateFunction: cluster => L.divIcon({
-        className: "cuidacao-cluster-icon",
-        html: `<div class="cuidacao-cluster-badge">${cluster.getChildCount()}</div>`,
-        iconSize: [40, 40]
-      })
-    });
-  } else {
-    leafletMarkersGroup = L.layerGroup();
-  }
-
-  leafletMarkersGroup.addTo(leafletMapInstance);
-
-  syncGuarujaZoomLimits(leafletMapInstance, { enforceView: true });
-  attachGuarujaSmoothLimits(leafletMapInstance);
-
-  window.addEventListener("resize", () => {
-    if (leafletMapInstance) {
-      leafletMapInstance.invalidateSize();
-      syncGuarujaZoomLimits(leafletMapInstance, { enforceView: true });
-    }
-  });
-
-  renderMapPoints();
-}
-
-async function loadMapLocations() {
-  if (mapLocationsLoaded) return mapLocations;
-  if (mapLocationsLoadPromise) return mapLocationsLoadPromise;
-
-  mapLocationsLoadPromise = (async () => {
-    try {
-      const result = await apiRequest("/api/v1/locations");
-      const rawList = Array.isArray(result.data) ? result.data : [];
-      mapLocations = rawList.map(item => ({
-        id: item.id,
-        name: item.name,
-        address: item.address || "",
-        contact: item.contact || "",
-        color: item.color || "#159947",
-        domain: item.domain || "health",
-        categoryId: item.category_id || "",
-        categoryName: item.category_name || item.badge || "Serviço",
-        iconType: item.icon_type || "clinic",
-        coords: [Number(item.lat), Number(item.lng)],
-        isPharmacy: item.category_id === "cat-3",
-        hasPopularPharmacy: Boolean(item.has_popular_pharmacy),
-        openingHours: item.opening_hours || {},
-        services: Array.isArray(item.services) ? item.services : [],
-        score: Number(item.overall_score) || 0,
-        totalReviews: Number(item.total_reviews) || 0,
-        avgWaitTime: Number(item.avg_wait_time) || 0,
-        avgAccessibility: Number(item.avg_accessibility) || 0,
-        avgHumanizedCare: Number(item.avg_humanized_care) || 0
-      }));
-      mapLocationsLoaded = true;
-      renderMapPoints();
-      renderFarmaciaPopularResults();
-      return mapLocations;
-    } catch (error) {
-      setMapLocationsMessage(error.message || "Não foi possível carregar os locais do mapa.");
-      return [];
-    } finally {
-      mapLocationsLoadPromise = null;
-    }
-  })();
-
-  return mapLocationsLoadPromise;
-}
-
-function syncMapDrawerClasses() {
-  const sidePanel = document.getElementById("mapSidePanel");
-  const handleBtn = document.getElementById("mapDrawerHandle");
-  const pinBtn = document.getElementById("mapDrawerPinBtn");
-  const pinLabel = document.getElementById("mapDrawerPinLabel");
-  if (!sidePanel) return;
-
-  const isOpen = mapDrawerPinned || mapDrawerHovered;
-  sidePanel.classList.toggle("is-pinned", mapDrawerPinned);
-  sidePanel.classList.toggle("is-open", isOpen);
-  sidePanel.classList.toggle("is-peeking", !isOpen && mapDrawerPeeking);
-
-  if (handleBtn) {
-    handleBtn.classList.toggle("is-visible", mapDrawerPinned || mapDrawerHovered || mapDrawerPeeking);
-    handleBtn.setAttribute("aria-expanded", String(isOpen));
-    handleBtn.title = mapDrawerPinned
-      ? "Clique para ocultar a lista de locais"
-      : "Passe o mouse para ver locais ou clique para fixar";
-  }
-  if (pinBtn) {
-    pinBtn.setAttribute("aria-pressed", String(mapDrawerPinned));
-    pinBtn.title = mapDrawerPinned
-      ? "Desafixar e ocultar lista de locais"
-      : "Fixar lista de locais aberta";
-  }
-  if (pinLabel) {
-    pinLabel.textContent = mapDrawerPinned ? "Fixado ✕" : "Fixar";
-  }
-}
-
-function setMapPanelState(state) {
-  const allowedStates = ["expanded", "reduced", "collapsed"];
-  mapPanelState = allowedStates.includes(state) ? state : "expanded";
-
-  const wrapper = document.getElementById("mapPanelWrapper");
-  const toggle = document.getElementById("mapPanelToggle");
-  const label = document.getElementById("mapPanelStateLabel");
-  if (wrapper) {
-    wrapper.classList.remove("expanded", "reduced", "collapsed");
-    wrapper.classList.add(mapPanelState);
-  }
-  document.querySelectorAll(".panel-size-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.panelState === mapPanelState);
-  });
-  if (toggle) toggle.setAttribute("aria-expanded", String(mapPanelState !== "collapsed"));
-  if (label) {
-    const names = { expanded: "Expandido", reduced: "Reduzido", collapsed: "Oculto" };
-    label.textContent = `Painel de locais: ${names[mapPanelState]}`;
-  }
-}
-
-function clearMapDrawerPeek() {
-  clearTimeout(mapDrawerPeekStartTimer);
-  clearTimeout(mapDrawerPeekEndTimer);
-  mapDrawerPeeking = false;
-}
-
-function triggerMapDrawerPeek() {
-  clearMapDrawerPeek();
-  if (mapDrawerPinned || mapDrawerHovered) {
-    syncMapDrawerClasses();
-    return;
-  }
-
-  mapDrawerPeekStartTimer = setTimeout(() => {
-    if (mapDrawerPinned || mapDrawerHovered) return;
-    mapDrawerPeeking = true;
-    syncMapDrawerClasses();
-
-    mapDrawerPeekEndTimer = setTimeout(() => {
-      mapDrawerPeeking = false;
-      syncMapDrawerClasses();
-    }, 1750);
-  }, 260);
-}
-
-function pinMapDrawerOpen() {
-  clearMapDrawerPeek();
-  clearTimeout(mapDrawerHoverLeaveTimer);
-  mapDrawerPinned = true;
-  mapSuppressHoverUntilLeave = false;
-  syncMapDrawerClasses();
-}
-
-function unpinAndCloseMapDrawer() {
-  clearMapDrawerPeek();
-  clearTimeout(mapDrawerHoverLeaveTimer);
-  mapDrawerPinned = false;
-  mapDrawerHovered = false;
-  mapSuppressHoverUntilLeave = true;
-  syncMapDrawerClasses();
-}
-
-function initMapPanel() {
-  const sidePanel = document.getElementById("mapSidePanel");
-  const handleBtn = document.getElementById("mapDrawerHandle");
-  const panelContent = document.getElementById("mapPanelContent");
-  const headerEl = document.getElementById("mapDrawerHeader");
-  const pinBtn = document.getElementById("mapDrawerPinBtn");
-  if (!sidePanel) return;
-
-  const currentPanelToggle = document.getElementById("mapPanelToggle");
-  if (currentPanelToggle) {
-    currentPanelToggle.addEventListener("click", event => {
-      event.stopPropagation();
-      setMapPanelState(mapPanelState === "collapsed" ? "expanded" : "collapsed");
-    });
-  }
-
-  if (panelContent) {
-    panelContent.addEventListener("pointermove", event => {
-      if (event.pointerType && event.pointerType !== "mouse") return;
-      const bounds = panelContent.getBoundingClientRect();
-      const isAtRightEdge = event.clientX >= bounds.right - 84;
-      if (!isAtRightEdge || mapDrawerPinned || mapDrawerHovered) {
-        if (!isAtRightEdge && !mapDrawerPinned && !mapDrawerHovered && mapDrawerPeeking) {
-          clearMapDrawerPeek();
-          syncMapDrawerClasses();
-        }
-        return;
-      }
-      clearMapDrawerPeek();
-      mapDrawerPeeking = true;
-      syncMapDrawerClasses();
-    });
-
-    panelContent.addEventListener("pointerleave", event => {
-      if (event.pointerType && event.pointerType !== "mouse") return;
-      if (mapDrawerPinned || mapDrawerHovered) return;
-      clearMapDrawerPeek();
-      syncMapDrawerClasses();
-    });
-  }
-
-  sidePanel.addEventListener("pointerenter", event => {
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    clearTimeout(mapDrawerHoverLeaveTimer);
-    if (mapSuppressHoverUntilLeave) return;
-    clearMapDrawerPeek();
-    mapDrawerHovered = true;
-    syncMapDrawerClasses();
-  });
-
-  sidePanel.addEventListener("pointerleave", event => {
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    mapSuppressHoverUntilLeave = false;
-    clearTimeout(mapDrawerHoverLeaveTimer);
-    mapDrawerHoverLeaveTimer = setTimeout(() => {
-      mapDrawerHovered = false;
-      syncMapDrawerClasses();
-    }, 160);
-  });
-
-  if (handleBtn) {
-    handleBtn.addEventListener("click", event => {
-      event.stopPropagation();
-      if (mapDrawerPinned) {
-        unpinAndCloseMapDrawer();
-      } else {
-        pinMapDrawerOpen();
-      }
-    });
-  }
-
-  if (pinBtn) {
-    pinBtn.addEventListener("click", event => {
-      event.stopPropagation();
-      if (mapDrawerPinned) {
-        unpinAndCloseMapDrawer();
-      } else {
-        pinMapDrawerOpen();
-      }
-    });
-  }
-
-  if (headerEl) {
-    headerEl.addEventListener("click", event => {
-      event.stopPropagation();
-      if (mapDrawerPinned) {
-        unpinAndCloseMapDrawer();
-      } else {
-        pinMapDrawerOpen();
-      }
-    });
-  }
-
-  sidePanel.addEventListener("click", () => {
-    if (!mapDrawerPinned) {
-      pinMapDrawerOpen();
-    }
-  });
-
-  syncMapDrawerClasses();
-}
-
-function renderMapPoints() {
-  const container = document.getElementById("mapLocationsContainer");
-  if (!container) return;
-  container.innerHTML = "";
-
-  if (leafletMarkersGroup) leafletMarkersGroup.clearLayers();
-  if (!mapLocationsLoaded) {
-    setMapLocationsMessage("Carregando locais do mapa...");
-    return;
-  }
-
-  const filtered = mapLocations.map(location => ({
-    ...location,
-    distanceMeters: getMapDistanceMeters(location.coords)
-  })).filter(location => {
-    if (mapCurrentDomain !== "all" && location.domain !== mapCurrentDomain) return false;
-    if (mapSearchQuery) {
-      const searchable = [
-        location.name,
-        location.categoryName,
-        location.address,
-        ...location.services
-      ].join(" ").toLocaleLowerCase("pt-BR");
-      if (!searchable.includes(mapSearchQuery)) return false;
-    }
-    return true;
-  });
-
-  filtered.sort((a, b) => a.distanceMeters - b.distanceMeters);
-  const count = document.getElementById("mapLocationCount");
-  if (count) {
-    count.textContent = filtered.length === mapLocations.length
-      ? `(${filtered.length})`
-      : `(${filtered.length} de ${mapLocations.length})`;
-  }
-  const handleCount = document.getElementById("mapHandleCount");
-  if (handleCount) {
-    handleCount.textContent = String(filtered.length);
-  }
-
-  if (!filtered.length) {
-    setMapLocationsMessage("Nenhum local encontrado com esses filtros.");
-    return;
-  }
-
-  filtered.forEach(location => {
-    if (leafletMarkersGroup && typeof L !== "undefined") {
-      const marker = L.marker(location.coords, {
-        icon: createMapLocationIcon(location),
-        title: location.name,
-        alt: location.categoryName,
-        keyboard: true,
-        riseOnHover: true
-      });
-      marker.mapLocationId = location.id;
-      marker.bindPopup(createMapLocationPopup(location), { maxWidth: 290 });
-      leafletMarkersGroup.addLayer(marker);
-    }
-
-    const card = document.createElement("div");
-    card.className = "app-card";
-    card.style.cursor = "pointer";
-    card.dataset.mapLocationId = location.id;
-    const status = getMapLocationStatus(location.openingHours);
-    const serviceSummary = location.services.slice(0, 3).map(escapeMapHtml).join(" · ");
-    const score = location.totalReviews > 0
-      ? `<span class="map-card-rating"><span style="color:var(--brand-primary); display:inline-flex;">${ICONS.starFilled}</span> ${location.score.toFixed(1)} (${location.totalReviews})</span>`
-      : "";
-    card.innerHTML = `
-      <div class="map-card-heading">
-        <span class="badge-pill">${escapeMapHtml(location.categoryName)}</span>
-        <span class="map-card-status ${status.open ? "is-open" : "is-closed"}">${escapeMapHtml(status.open ? "Aberto" : "Fechado")}</span>
-      </div>
-      <h3 class="map-card-title">${escapeMapHtml(location.name)}</h3>
-      <div class="ong-meta-list">
-        <div class="ong-meta-row">
-          ${ICONS.pin}
-          <span>${escapeMapHtml(location.address)}</span>
-        </div>
-        <div class="ong-meta-row">
-          ${ICONS.clock}
-          <span>${escapeMapHtml(status.text)}</span>
-        </div>
-      </div>
-      <p class="map-card-services">${serviceSummary}</p>
-      <div class="map-card-footer">${score}<span class="map-card-distance">${formatMapDistance(location.distanceMeters)}</span><span>Ver no mapa →</span></div>
-    `;
-    card.onclick = event => {
-      if (leafletMapInstance) {
-        leafletMapInstance.setView(location.coords, 16, { animate: true });
-        const marker = leafletMarkersGroup.getLayers().find(layer => layer.mapLocationId === location.id);
-        if (marker) {
-          if (typeof leafletMarkersGroup.zoomToShowLayer === "function") {
-            leafletMarkersGroup.zoomToShowLayer(marker, () => marker.openPopup());
-          } else {
-            marker.openPopup();
-          }
-        }
-      }
-      if (window.innerWidth <= 767) {
-        event.stopPropagation();
-        unpinAndCloseMapDrawer();
-      }
-      showToast(`Mapa centralizado em: ${location.name}`);
-    };
-    container.appendChild(card);
-  });
-}
-
-function filterMapPoints(type) {
-  mapCurrentDomain = ["health", "animal", "environment"].includes(type) ? type : "all";
-  updateMapFilterButtons();
-  renderMapPoints();
-}
-
-function searchMapLocations(value) {
-  clearTimeout(mapSearchTimer);
-  mapSearchTimer = setTimeout(() => {
-    mapSearchQuery = String(value || "").trim().toLocaleLowerCase("pt-BR");
-    renderMapPoints();
-  }, 180);
-}
-
-function initHorizontalMapFilterScroll() {
-  document.querySelectorAll(".map-filter-chip-row").forEach(row => {
-    row.addEventListener("wheel", event => {
-      if (row.scrollWidth <= row.clientWidth) return;
-      const delta = event.deltaY || event.deltaX;
-      if (!delta) return;
-      event.preventDefault();
-      row.scrollLeft += delta;
-    }, { passive: false });
-  });
-}
-
-function toggleMapStyle() {
-  if (!leafletMapInstance) return;
-  const button = document.getElementById("mapStyleToggle");
-  const label = document.getElementById("mapStyleToggleLabel");
-  if (mapStyle === "streets") {
-    leafletMapInstance.removeLayer(leafletMapInstance.streetLayer);
-    leafletMapInstance.satelliteLayer.addTo(leafletMapInstance);
-    leafletMapInstance.satelliteRoadsLayer.addTo(leafletMapInstance);
-    leafletMapInstance.satelliteLabelsLayer.addTo(leafletMapInstance);
-    mapStyle = "satellite";
-    leafletMapInstance.getContainer().classList.add("satellite-mode");
-    if (label) {
-      label.textContent = "Ver mapa de ruas";
-    } else if (button) {
-      button.textContent = "Ver mapa de ruas";
-    }
-  } else {
-    leafletMapInstance.removeLayer(leafletMapInstance.satelliteLayer);
-    leafletMapInstance.removeLayer(leafletMapInstance.satelliteRoadsLayer);
-    leafletMapInstance.removeLayer(leafletMapInstance.satelliteLabelsLayer);
-    leafletMapInstance.streetLayer.addTo(leafletMapInstance);
-    mapStyle = "streets";
-    leafletMapInstance.getContainer().classList.remove("satellite-mode");
-    if (label) {
-      label.textContent = "Ver satélite";
-    } else if (button) {
-      button.textContent = "Ver satélite";
-    }
-  }
-}
-
-function centerMapOnMyLocation() {
-  if (!leafletMapInstance) return;
-  if (!navigator.geolocation) {
-    showToast("Este navegador não oferece localização.");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    position => {
-      const candidateCoords = [position.coords.latitude, position.coords.longitude];
-      if (!isInsideGuarujaBounds(candidateCoords)) {
-        mapReferenceCoords = [...DEFAULT_MAP_CENTER];
-        leafletMapInstance.flyToBounds(GUARUJA_CORE_BOUNDS_COORDS, {
-          padding: [24, 24],
-          maxZoom: 13,
-          duration: 0.75,
-          animate: !prefersReducedMapMotion()
-        });
-        renderMapPoints();
-        showToast("Sua localização atual está fora do Guarujá. O mapa permanece travado no município.");
-        return;
-      }
-
-      mapReferenceCoords = candidateCoords;
-      leafletMapInstance.flyTo(mapReferenceCoords, 15.5, {
-        animate: !prefersReducedMapMotion(),
-        duration: 0.8,
-        easeLinearity: 0.22
-      });
-      if (mapUserMarker) {
-        mapUserMarker.setLatLng(mapReferenceCoords);
-      } else {
-        mapUserMarker = L.marker(mapReferenceCoords, {
-          icon: L.divIcon({
-            className: "",
-            html: '<div class="map-user-pulse-pin"></div>',
-            iconSize: [23, 23],
-            iconAnchor: [11, 11]
-          }),
-          title: "Sua localização",
-          keyboard: false,
-          zIndexOffset: 1000
-        }).addTo(leafletMapInstance);
-      }
-      renderMapPoints();
-      showToast("Busca e mapa centralizados na sua localização.");
-    },
-    () => showToast("Não foi possível obter sua localização. Verifique a permissão do navegador."),
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-}
-
-/* ==========================================================================
-11. NAVEGAÇÃO ENTRE TELAS DO APLICATIVO
-   ========================================================================== */
-function scrollAppToTop() {
-  const scrollBox = document.getElementById("mainScrollArea");
-  if (scrollBox && typeof scrollBox.scrollTo === "function") {
-    scrollBox.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  if (typeof window.scrollTo === "function") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
-
-function openAppScreen(screenId) {
-  if (!currentUser && screenId !== "mapa") {
-    showLoginOverlay();
-    showToast("Realize o login para acessar os recursos da plataforma.");
-    return;
-  }
-
-  if (!currentUser && screenId === "mapa") {
-    const overlay = document.getElementById("loginScreenOverlay");
-    if (overlay) overlay.classList.add("hidden");
-    syncBodyScrollLock();
-  }
-
-  if (screenId === "denuncias") {
-    closeDenunciaWizard({ scroll: false });
-  } else if (screenId === "comunidade") {
-    closeComunidadeWizard({ scroll: false });
-  }
-
-  currentActiveScreen = screenId;
-
-  document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
-  const target = document.getElementById("screen-" + screenId);
-  if (target) target.classList.add("active");
-
-  document.querySelectorAll(".nav-tab").forEach(b => {
-    b.classList.toggle("active", b.getAttribute("data-tab") === screenId);
-  });
-
-  scrollAppToTop();
-
-  if (screenId === "mapa") {
-    triggerMapDrawerPeek();
-    setTimeout(() => {
-      initMobileLeaflet();
-      loadMapLocations();
-      if (leafletMapInstance) {
-        leafletMapInstance.invalidateSize();
-        syncGuarujaZoomLimits(leafletMapInstance, { enforceView: true });
-      }
-    }, 100);
-  } else {
-    clearMapDrawerPeek();
-  }
-}
-
-function scrollToHomeNews() {
-  openAppScreen("inicio");
-  setTimeout(() => {
-    const header = document.getElementById("homeNewsHeader");
-    if (header) header.scrollIntoView({ behavior: "smooth" });
-  }, 60);
-}
-
-function filterHomeContent(query) {
-  const q = query.toLowerCase().trim();
-  const clearBtn = document.getElementById("clearSearchBtn");
-  if (clearBtn) clearBtn.style.display = q.length > 0 ? "inline-flex" : "none";
-
-  document.querySelectorAll("#homeServicesGrid .service-card").forEach(card => {
-    const text = `${card.innerText} ${card.getAttribute("data-keywords") || ""}`.toLowerCase();
-    card.style.display = (!q || text.includes(q)) ? "" : "none";
-  });
-
-  renderNewsCards(q);
-}
-
-function clearHomeSearch() {
-  const input = document.getElementById("homeSearchInput");
-  if (input) input.value = "";
-  filterHomeContent("");
-}
-
-/* ==========================================================================
-12. MODO CLARO, MODO ESCURO E MODO AUTOMÁTICO
-   ========================================================================== */
-const osDarkModeMatcher = window.matchMedia("(prefers-color-scheme: dark)");
-
-function applyAppTheme(mode) {
-  const effective = mode === "auto" ? (osDarkModeMatcher.matches ? "dark" : "light") : mode;
-  document.documentElement.setAttribute("data-theme", effective);
-
-  ["light", "dark", "auto"].forEach(m => {
-    const btn = document.getElementById("themeBtn-" + m);
-    if (btn) btn.classList.toggle("active", mode === m);
-  });
-}
-
-function setAppTheme(mode) {
-  setStorage("cuidacao_theme", mode);
-  applyAppTheme(mode);
-  const label = mode === "light"
-    ? "Modo Claro ativado."
-    : mode === "dark"
-      ? "Modo Escuro ativado."
-      : "Tema Automático ativado.";
-  showToast(label);
-}
-
-osDarkModeMatcher.addEventListener("change", () => {
-  const saved = getStorage("cuidacao_theme", "light");
-  if (saved === "auto") applyAppTheme("auto");
-});
-
-/* ==========================================================================
-13. ACESSIBILIDADE: ESCALA TIPOGRÁFICA
-   ========================================================================== */
-const fontLevels = ["90", "100", "125", "150", "200"];
-const fontNames = ["90%", "100%", "125%", "150%", "200%"];
-
-function applyFontScaleByIndex(indexValue) {
-  const idx = Math.max(0, Math.min(4, parseInt(indexValue, 10) || 0));
-  document.documentElement.setAttribute("data-font", fontLevels[idx]);
-
-  const slider = document.getElementById("fontSlider");
-  if (slider) slider.value = String(idx);
-
-  [0, 1, 2, 3, 4].forEach(i => {
-    const lbl = document.getElementById("fontLbl-" + i);
-    if (lbl) lbl.classList.toggle("active-label", i === idx);
-  });
-
-  setStorage("cuidacao_font_idx", String(idx));
-}
-
-function stepFontSize(delta) {
-  const cur = parseInt(getStorage("cuidacao_font_idx", "1"), 10);
-  const next = Math.max(0, Math.min(4, (Number.isNaN(cur) ? 1 : cur) + delta));
-  applyFontScaleByIndex(next);
-  showToast("Escala tipográfica: " + fontNames[next]);
-}
-
-function toggleQuickThemeFromLogin() {
-  const current = getStorage("cuidacao_theme", "light");
-  setAppTheme(current === "dark" ? "light" : "dark");
-}
-
-function setAccessibilityOption(name, enabled) {
-  const key = `cuidacao_a11y_${name}`;
-  setStorage(key, enabled ? "1" : "0");
-  document.documentElement.classList.toggle(`a11y-${name}`, Boolean(enabled));
-}
-
-function restoreAccessibilityOptions() {
-  ["bold", "spacing", "contrast", "controls", "motion"].forEach(name => {
-    const enabled = getStorage(`cuidacao_a11y_${name}`, "0") === "1";
-    const input = document.getElementById({ bold: "prefBoldText", spacing: "prefReadingSpacing", contrast: "prefHighContrast", controls: "prefLargeControls", motion: "prefReducedMotion" }[name]);
-    if (input) input.checked = enabled;
-    document.documentElement.classList.toggle(`a11y-${name}`, enabled);
-  });
-}
-
-let speechReadingChunks = [];
-let speechReadingIndex = 0;
-
-function speechReadingAvailable() {
-  return "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
-}
-
-function speakNextReadingChunk() {
-  if (!speechReadingChunks.length || speechReadingIndex >= speechReadingChunks.length) {
-    speechReadingChunks = [];
-    speechReadingIndex = 0;
-    return;
-  }
-
-  const utterance = new SpeechSynthesisUtterance(speechReadingChunks[speechReadingIndex]);
-  utterance.lang = "pt-BR";
-  utterance.rate = 0.95;
-  utterance.onend = () => {
-    speechReadingIndex += 1;
-    speakNextReadingChunk();
-  };
-  utterance.onerror = event => {
-    if (event.error !== "canceled" && event.error !== "interrupted") {
-      showToast("Não foi possível continuar a leitura em voz alta.");
-    }
-  };
-  window.speechSynthesis.speak(utterance);
-}
-
-function speakPageSelection() {
-  if (!speechReadingAvailable()) {
-    showToast("A leitura em voz alta não está disponível neste navegador.");
-    return;
-  }
-
-  const selectedText = window.getSelection?.().toString().trim();
-  const pageText = document.querySelector(".app-screen.active")?.innerText || document.body.innerText;
-  const text = (selectedText || pageText).replace(/\s+/g, " ").trim().slice(0, 12000);
-  if (!text) {
-    showToast("Não há texto disponível para leitura.");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  // Trechos curtos funcionam melhor em Chrome, Edge, Firefox e celulares.
-  speechReadingChunks = text.match(/.{1,220}(?:\s+|$)/g) || [text];
-  speechReadingIndex = 0;
-  speakNextReadingChunk();
-}
-
-function pauseSpeechReading() {
-  if (speechReadingAvailable()) window.speechSynthesis.pause();
-}
-
-function resumeSpeechReading() {
-  if (speechReadingAvailable()) window.speechSynthesis.resume();
-}
-
-function stopSpeechReading() {
-  if (speechReadingAvailable()) window.speechSynthesis.cancel();
-  speechReadingChunks = [];
-  speechReadingIndex = 0;
-}
-
-function handleProfilePhotoChange(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
-    showToast("Escolha uma imagem JPG, PNG ou WebP de até 5 MB.");
-    event.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = async () => {
-    setStorage("cuidacao_profile_photo", reader.result);
-    applyProfilePhoto(reader.result);
-    if (currentUser) {
-      try {
-        const form = new FormData();
-        form.append("photo", file, file.name);
-        const result = await apiRequest("/api/v1/auth/avatar", { method: "POST", body: form });
-        if (result.avatarUrl) {
-          currentUser.avatarUrl = result.avatarUrl;
-          const separator = result.avatarUrl.includes("?") ? "&" : "?";
-          applyProfilePhoto(`${result.avatarUrl}${separator}t=${Date.now()}`);
-        }
-        showToast("Foto do perfil atualizada.");
-      } catch (error) {
-        showToast(`Foto salva localmente: ${error.message}`);
-      }
-    } else {
-      showToast("Foto do perfil atualizada neste dispositivo.");
-    }
-  };
-  reader.readAsDataURL(file);
-}
-
-function applyProfilePhoto(src) {
-  if (!src) return;
-  ["headerUserAvatar", "settingsUserAvatar"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.textContent = "";
-      el.style.backgroundImage = `url("${src}")`;
-      el.classList.add("has-profile-photo");
-    }
-  });
-}
-
-/* ==========================================================================
-14. MODAL DE NOTIFICAÇÕES E TOAST FEEDBACK
-   ========================================================================== */
-function openNotificationsSheet() {
-  if (!currentUser) {
-    showLoginOverlay();
-    showToast("Entre na sua conta para consultar suas notificações.");
-    return;
-  }
-  renderNotificationsList();
-  document.getElementById("notificationsSheet").classList.add("open");
-  syncBodyScrollLock();
-}
-
-function closeNotificationsSheet() {
-  document.getElementById("notificationsSheet").classList.remove("open");
-  syncBodyScrollLock();
-}
-
-document.addEventListener("keydown", event => {
-  if (event.key !== "Escape") return;
-  const imageLightbox = document.getElementById("imageLightbox");
-  if (imageLightbox && imageLightbox.classList.contains("open")) {
-    closeImageLightbox();
-    return;
-  }
-  const newsSheet = document.getElementById("newsDetailSheet");
-  if (newsSheet && newsSheet.classList.contains("open")) {
-    closeNewsDetailSheet();
-    return;
-  }
-  const notifSheet = document.getElementById("notificationsSheet");
-  if (notifSheet && notifSheet.classList.contains("open")) {
-    closeNotificationsSheet();
-    return;
-  }
-  if (mapDrawerPinned) {
-    unpinAndCloseMapDrawer();
-  }
-});
-
-let toastTimer = null;
-function showToast(message) {
-  const toast = document.getElementById("appToast");
-  const msgSpan = document.getElementById("appToastMsg");
-  if (!toast || !msgSpan) return;
-  msgSpan.textContent = message;
-  toast.style.display = "flex";
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 3200);
-}
-
-/* ==========================================================================
-15. INICIALIZAÇÃO DO APLICATIVO
-   ========================================================================== */
-window.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = getStorage("cuidacao_theme", "light");
-  applyAppTheme(savedTheme);
-
-  const savedFont = getStorage("cuidacao_font_idx", "1");
-  applyFontScaleByIndex(savedFont);
-  restoreAccessibilityOptions();
-  applyProfilePhoto(getStorage("cuidacao_profile_photo", ""));
-
-  initMapPanel();
-  initHorizontalMapFilterScroll();
-  syncUserInterfaceWithSession();
-  updateNotificationBadge();
-  renderNotificationsList();
-  renderMedicamentosList();
-  renderNewsCards();
-  selectDenunciaType("ambiental");
-  showDenunciaStep(1);
-  showComunidadeStep(1);
-  closeDenunciaWizard({ scroll: false });
-  closeComunidadeWizard({ scroll: false });
-  renderDenunciasHistory();
-  renderCommunityFeed();
-  setupCharacterCounters();
-  loadMapLocations();
-  initializeUserSession();
-});
-
-
-/* === ATUALIZAÇÕES UNIFICADAS DO APP (SEM ALTERAR O MAPA) === */
 const ADMIN_EMAILS = ["admin@cuidacao.org.br"];
 const ADMIN_MEDS_STATE_KEY = "cuidacao_admin_meds_state_v1";
 const ADMIN_FARMACIAS_KEY = "cuidacao_admin_farmacias_v1";
-const CUIDACAO_API_BASE = "https://cuidacao-api.onrender.com";
+// Same-origin inteligente: quando acessado diretamente no Render (ou servidor Python local com porta),
+// usa caminho relativo "" (sem preflight CORS); no Netlify ou APK Capacitor, aponta para o Render.
+const CUIDACAO_API_BASE = (() => {
+  try {
+    if (typeof window !== "undefined" && window.location) {
+      const host = String(window.location.hostname || "").toLowerCase();
+      const port = String(window.location.port || "");
+      if (
+        host === "cuidacao-api.onrender.com" ||
+        host.endsWith(".onrender.com") ||
+        ((host === "127.0.0.1" || host === "localhost") && port !== "")
+      ) {
+        return "";
+      }
+    }
+  } catch (_) {}
+  return "https://cuidacao-api.onrender.com";
+})();
 
 function isCurrentUserAdmin() {
   if (!currentUser) return false;
   const mail = String(currentUser.email || currentUser.documento || "").trim().toLowerCase();
   return currentUser.role === "admin" || ADMIN_EMAILS.includes(mail);
+}
+
+function getCurrentUserId() {
+  if (!currentUser) return "";
+  if (currentUser.id) return String(currentUser.id);
+  const mail = String(currentUser.email || currentUser.documento || "").trim().toLowerCase();
+  return mail ? `local:${mail}` : "";
+}
+
+function canManageItem(item) {
+  if (!currentUser || !item) return false;
+  if (isCurrentUserAdmin()) return true;
+  const myId = getCurrentUserId();
+  if (item.autor_id && myId && String(item.autor_id) === myId) return true;
+  const myEmail = String(currentUser.email || currentUser.documento || "").trim().toLowerCase();
+  const itemEmail = String(item.autorEmail || item.author_email || "").trim().toLowerCase();
+  if (myEmail && itemEmail && myEmail === itemEmail) return true;
+  return false;
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+  if (currentUser && currentUser.token) {
+    headers["Authorization"] = `Bearer ${currentUser.token}`;
+  }
+  if (currentUser && currentUser.csrfToken) {
+    headers["X-CSRF-Token"] = currentUser.csrfToken;
+  }
+  const resp = await fetch(`${CUIDACAO_API_BASE}${path}`, Object.assign({}, options, { headers }));
+  let data = null;
+  try {
+    data = await resp.json();
+  } catch (_) {}
+  return { ok: resp.ok, status: resp.status, data };
+}
+
+function mapBackendReportToLocal(item) {
+  const catMap = { ambiental: "Ambiental", animal: "Proteção Animal", outros: "Outros" };
+  const statusMap = {
+    recebida: "Protocolo Registrado",
+    em_analise: "Em análise técnica",
+    encaminhada: "Equipe técnica acionada",
+    em_atendimento: "Em atendimento",
+    concluida: "Concluído"
+  };
+  return {
+    id: item.id || Date.now(),
+    backendId: item.id,
+    protocolo: item.protocol,
+    categoria: catMap[item.category] || item.category || "Outros",
+    tipo: item.incident_type || "Ocorrência",
+    local: item.location || "",
+    bairro: item.neighborhood || "",
+    coords: (Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)))
+      ? [Number(item.latitude), Number(item.longitude)]
+      : null,
+    descricao: item.description || "",
+    imagem: "",
+    status: item.status_label || statusMap[item.status] || item.status || "Protocolo Registrado",
+    autor_id: item.autor_id || item.user_id || "",
+    autorEmail: item.author_email || "",
+    autorNome: item.author_name || ""
+  };
+}
+
+async function syncBackendDenuncias() {
+  if (!currentUser || !currentUser.token) return;
+  try {
+    const { ok, data } = await apiRequest("/api/v1/reports", { method: "GET" });
+    if (!ok || !data || !Array.isArray(data.data)) return;
+    const remoteItems = data.data.map(mapBackendReportToLocal);
+    const byProto = new Map();
+    remoteItems.forEach(r => byProto.set(r.protocolo, r));
+    denunciasHistory.forEach(local => {
+      if (!byProto.has(local.protocolo)) {
+        byProto.set(local.protocolo, local);
+      } else {
+        const merged = byProto.get(local.protocolo);
+        if (!merged.imagem && local.imagem) merged.imagem = local.imagem;
+      }
+    });
+    denunciasHistory = Array.from(byProto.values());
+    setJsonStorage("cuidacao_denuncias", denunciasHistory);
+    renderDenunciasHistory();
+  } catch (_) {}
+}
+
+async function syncBackendMural() {
+  try {
+    const { ok, data } = await apiRequest("/api/v1/mural", { method: "GET" });
+    if (!ok || !data || !Array.isArray(data.data) || data.data.length === 0) return;
+    const byKey = new Map();
+    data.data.forEach(p => {
+      const normalized = {
+        id: p.id,
+        backendId: p.id,
+        autor_id: p.autor_id || p.user_id || "",
+        autor: p.autor || "Morador",
+        autorEmail: p.autorEmail || "",
+        tema: p.tema || "Ação Comunitária",
+        bairro: p.bairro || "",
+        texto: p.texto || "",
+        imagem: p.imagem || "",
+        curtidas: Number(p.curtidas) || 0,
+        apoiadores: Array.isArray(p.apoiadores) ? p.apoiadores : [],
+        feedbacks: Array.isArray(p.feedbacks) ? p.feedbacks : []
+      };
+      byKey.set(`b:${p.id}`, normalized);
+    });
+    communityData.forEach(local => {
+      const k = local.backendId ? `b:${local.backendId}` : `l:${local.id}`;
+      if (!byKey.has(k)) byKey.set(k, local);
+    });
+    communityData = Array.from(byKey.values());
+    saveCommunityState();
+    renderCommunityFeed();
+  } catch (_) {}
 }
 
 function getAdminMedsState() {
@@ -4022,12 +792,13 @@ function adminAddFarmacia() {
     cep: cep.trim(),
     telefone: telefone.trim(),
     horario: horario.trim(),
-    coords: [-23.9932, -46.2568],
+    coords: resolveBairroFallbackCoords(bairro.trim(), cep.trim()) || [-23.9932, -46.2568],
     beneficios: beneficios.trim()
   };
   farmaciaPopularData.unshift(nova);
   saveAdminFarmaciasState();
   renderFarmaciaPopularResults();
+  if (leafletMapInstance) renderMapPoints(currentMapFilter);
   showToast(`Farmácia "${nova.nome}" adicionada!`);
 }
 
@@ -4052,17 +823,21 @@ function adminEditFarmacia(fpId) {
   const beneficios = prompt("Editar benefícios:", cur.beneficios);
   if (beneficios === null) return;
 
+  const newBairro = bairro.trim() || cur.bairro;
+  const newCep = cep.trim() || cur.cep;
   farmaciaPopularData[idx] = Object.assign({}, cur, {
     nome: nome.trim() || cur.nome,
     endereco: endereco.trim() || cur.endereco,
-    bairro: bairro.trim() || cur.bairro,
-    cep: cep.trim() || cur.cep,
+    bairro: newBairro,
+    cep: newCep,
     telefone: telefone.trim() || cur.telefone,
     horario: horario.trim() || cur.horario,
+    coords: cur.coords || resolveBairroFallbackCoords(newBairro, newCep) || [-23.9932, -46.2568],
     beneficios: beneficios.trim() || cur.beneficios
   });
   saveAdminFarmaciasState();
   renderFarmaciaPopularResults();
+  if (leafletMapInstance) renderMapPoints(currentMapFilter);
   showToast(`Farmácia "${farmaciaPopularData[idx].nome}" atualizada!`);
 }
 
@@ -4075,101 +850,965 @@ function adminDeleteFarmacia(fpId) {
   farmaciaPopularData.splice(idx, 1);
   saveAdminFarmaciasState();
   renderFarmaciaPopularResults();
+  if (leafletMapInstance) renderMapPoints(currentMapFilter);
   showToast(`Farmácia "${fp.nome}" removida.`);
 }
 
-
-function normalizeSearchText(str) {
-  return String(str || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+async function adminChangeDenunciaStatus(id) {
+  if (!isCurrentUserAdmin()) return;
+  const d = denunciasHistory.find(item => item.id === id);
+  if (!d) return;
+  const novoStatus = prompt(
+    "Novo status da denúncia (ex: Protocolo registrado, Em análise, Equipe técnica acionada, Concluída):",
+    d.status
+  );
+  if (!novoStatus || !novoStatus.trim()) return;
+  d.status = novoStatus.trim();
+  if (d.protocolo && currentUser && currentUser.token) {
+    const norm = normalizeSearchText(d.status);
+    const code = norm.includes("conclu") ? "concluida"
+      : norm.includes("atendimento") ? "em_atendimento"
+      : norm.includes("encaminh") || norm.includes("equipe") ? "encaminhada"
+      : norm.includes("analise") ? "em_analise"
+      : "recebida";
+    try {
+      await apiRequest(`/api/v1/reports/${encodeURIComponent(d.protocolo)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: code })
+      });
+    } catch (_) {}
+  }
+  setJsonStorage("cuidacao_denuncias", denunciasHistory);
+  renderDenunciasHistory();
+  showToast(`Status atualizado para "${d.status}".`);
 }
 
-function formatCepDigits(digits) {
-  const clean = String(digits || "").replace(/\D/g, "").slice(0, 8);
-  return clean.length === 8 ? `${clean.slice(0, 5)}-${clean.slice(5)}` : clean;
+const DEMO_ACCOUNT_DEFAULT = {
+  nome: "Morador CuidAção",
+  documento: "morador@cuidacao.org.br",
+  email: "morador@cuidacao.org.br",
+  bairro: "Vicente de Carvalho",
+  password: "cuidacao2026"
+};
+
+function ensureDemoAccountSaved() {
+  const profiles = getAllAccountProfiles();
+  if (!profiles[DEMO_ACCOUNT_DEFAULT.email]) {
+    saveAccountProfileRecord(DEMO_ACCOUNT_DEFAULT, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
+  }
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+async function fetchAuthWithTimeout(url, bodyObj, timeoutMs = 25000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resp = await fetch(url, { signal: controller.signal });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    return await resp.json();
+    const isSameOrigin = CUIDACAO_API_BASE === "";
+    return await fetch(url, {
+      method: "POST",
+      mode: isSameOrigin ? "same-origin" : "cors",
+      credentials: isSameOrigin ? "same-origin" : "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bodyObj),
+      signal: controller.signal
+    });
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function fetchCepDetails(cepDigits) {
-  // 1) ViaCEP (principal)
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+
+  const identifier = document.getElementById("loginIdentifier").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!identifier || !password) {
+    showToast("Preencha suas credenciais para acessar.");
+    return;
+  }
+
+  const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+  const origBtnText = submitBtn ? submitBtn.textContent : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Conectando...";
+  }
+
+  // Autentica SEMPRE primeiro na API oficial no Render (CUIDACAO_API_BASE), sem depender do localStorage
   try {
-    const data = await fetchJsonWithTimeout(`https://viacep.com.br/ws/${cepDigits}/json/`, 5500);
-    if (data && data.erro) {
-      return { notFound: true };
-    }
-    if (data && (data.localidade || data.uf)) {
-      return {
-        cep: data.cep || formatCepDigits(cepDigits),
-        logradouro: data.logradouro || "",
-        bairro: data.bairro || "",
-        cidade: data.localidade || "",
-        uf: data.uf || "",
-        coords: null
-      };
+    const resp = await fetchAuthWithTimeout(
+      `${CUIDACAO_API_BASE}/api/v1/auth/login`,
+      { email: identifier, password },
+      25000
+    );
+    const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const data = await resp.json();
+      if (resp.ok && data && data.user) {
+        const userEmail = data.user.email || identifier;
+        const isAdminRole = data.user.role === "admin" || ADMIN_EMAILS.includes(String(userEmail).trim().toLowerCase());
+        currentUser = {
+          id: data.user.id || `local:${String(userEmail).toLowerCase()}`,
+          nome: data.user.name || identifier,
+          documento: userEmail,
+          bairro: data.user.neighborhood || "Guarujá",
+          email: userEmail,
+          role: isAdminRole ? "admin" : (data.user.role || "citizen"),
+          token: data.token || "",
+          csrfToken: data.csrfToken || "",
+          password
+        };
+        saveAccountProfileRecord(currentUser);
+        setJsonStorage("cuidacao_user_session", currentUser);
+        completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
+        return;
+      }
+      if (resp.status === 404 || resp.status === 401 || resp.status === 400 || resp.status === 429) {
+        showToast(data.message || data.error || 'Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"');
+        return;
+      }
     }
   } catch (_) {
-    // Fallback para BrasilAPI v2
-  }
-
-  // 2) BrasilAPI v2 (fallback com coordenadas)
-  try {
-    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v2/${cepDigits}`, 6000);
-    if (data && (data.city || data.state)) {
-      const lat = Number(data?.location?.coordinates?.latitude);
-      const lng = Number(data?.location?.coordinates?.longitude);
-      const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
-      return {
-        cep: formatCepDigits(data.cep || cepDigits),
-        logradouro: data.street || "",
-        bairro: data.neighborhood || "",
-        cidade: data.city || "",
-        uf: data.state || "",
-        coords: hasCoords ? [lat, lng] : null
-      };
-    }
-  } catch (err) {
-    if (String(err && err.message).includes("404")) {
-      return { notFound: true };
+    // Fallback offline apenas se a API no Render estiver inacessível (sem internet)
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origBtnText || "Acessar Plataforma";
     }
   }
 
-  // 3) BrasilAPI v1 (último fallback)
-  try {
-    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v1/${cepDigits}`, 6000);
-    if (data && (data.city || data.state)) {
-      return {
-        cep: formatCepDigits(data.cep || cepDigits),
-        logradouro: data.street || "",
-        bairro: data.neighborhood || "",
-        cidade: data.city || "",
-        uf: data.state || "",
-        coords: null
-      };
-    }
-  } catch (err) {
-    if (String(err && err.message).includes("404")) {
-      return { notFound: true };
-    }
+  ensureDemoAccountSaved();
+  const profiles = getAllAccountProfiles();
+  const key = identifier.toLowerCase();
+  const existingProfile = profiles[key];
+
+  if (!existingProfile || !existingProfile.password) {
+    showToast("Sem conexão com o servidor no momento. Verifique sua internet e tente novamente.");
+    return;
   }
 
-  return null;
+  if (existingProfile.password !== password) {
+    showToast("Senha incorreta para esta conta.");
+    return;
+  }
+
+  const localIsAdmin = existingProfile.role === "admin" || ADMIN_EMAILS.includes(String(existingProfile.email || "").trim().toLowerCase());
+  currentUser = {
+    id: existingProfile.id || `local:${String(existingProfile.email || key).toLowerCase()}`,
+    nome: existingProfile.nome,
+    documento: existingProfile.documento,
+    bairro: existingProfile.bairro,
+    email: existingProfile.email,
+    role: localIsAdmin ? "admin" : "citizen",
+    token: existingProfile.token || "",
+    csrfToken: existingProfile.csrfToken || "",
+    password: existingProfile.password
+  };
+
+  saveAccountProfileRecord(currentUser);
+  setJsonStorage("cuidacao_user_session", currentUser);
+  completeAuthentication(`Bem-vindo(a), ${currentUser.nome} (modo offline).`);
 }
 
+async function handleRegisterSubmit(e) {
+  e.preventDefault();
+  const nome = document.getElementById("regName").value.trim();
+  const doc = document.getElementById("regDoc").value.trim();
+  const bairro = getBairroSelectValue("regBairro", "regBairroOutro");
+  const regPass = (document.getElementById("regPassword")?.value || "").trim();
 
+  if (!nome || !doc || !bairro || regPass.length < 6) {
+    showToast("Preencha todos os campos (incluindo bairro) e use uma senha de pelo menos 6 caracteres.");
+    return;
+  }
+  if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(doc) || contemLinguagemInadequada(bairro)) {
+    showToast("Ops! Linguagem inadequada detectada no cadastro. Use dados respeitosos.");
+    return;
+  }
+
+  const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+  const origBtnText = submitBtn ? submitBtn.textContent : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Criando conta...";
+  }
+
+  let backendUser = null;
+  let backendToken = "";
+  let backendCsrf = "";
+  let reachedBackend = false;
+
+  // Cadastra SEMPRE primeiro na API oficial no Render (CUIDACAO_API_BASE)
+  try {
+    const resp = await fetchAuthWithTimeout(
+      `${CUIDACAO_API_BASE}/api/v1/auth/register`,
+      { name: nome, email: doc, neighborhood: bairro, password: regPass },
+      25000
+    );
+    const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      reachedBackend = true;
+      const data = await resp.json();
+      if (!resp.ok) {
+        showToast(data.message || data.error || "Não foi possível concluir o cadastro.");
+        if (resp.status === 409) switchAuthTab("login");
+        return;
+      }
+      if (data) {
+        backendUser = data.user || null;
+        backendToken = data.token || "";
+        backendCsrf = data.csrfToken || "";
+      }
+    }
+  } catch (_) {
+    // Fallback offline apenas se sem internet
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origBtnText || "Concluir Cadastro e Entrar";
+    }
+  }
+
+  if (!reachedBackend) {
+    const profiles = getAllAccountProfiles();
+    if (profiles[doc.toLowerCase()] && profiles[doc.toLowerCase()].password) {
+      showToast("Já existe uma conta cadastrada com este e-mail. Faça login.");
+      switchAuthTab("login");
+      return;
+    }
+  }
+
+  const isAdminEmail = ADMIN_EMAILS.includes(doc.toLowerCase());
+  currentUser = {
+    id: (backendUser && backendUser.id) || `local:${doc.toLowerCase()}`,
+    nome: (backendUser && backendUser.name) || nome,
+    documento: doc,
+    bairro: (backendUser && backendUser.neighborhood) || bairro,
+    email: doc,
+    role: (backendUser && backendUser.role) || (isAdminEmail ? "admin" : "citizen"),
+    token: backendToken,
+    csrfToken: backendCsrf,
+    password: regPass
+  };
+
+  saveAccountProfileRecord(currentUser, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
+  setJsonStorage("cuidacao_user_session", currentUser);
+  completeAuthentication(`Cadastro concluído. Bem-vindo(a), ${currentUser.nome}.`);
+}
+
+function completeAuthentication(toastMsg) {
+  const overlay = document.getElementById("loginScreenOverlay");
+  if (overlay) overlay.classList.add("hidden");
+  syncUserInterfaceWithSession();
+  applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
+  if (typeof renderCommunityFeed === "function") renderCommunityFeed();
+  if (typeof renderMedicamentosList === "function") renderMedicamentosList();
+  if (typeof renderFarmaciaPopularResults === "function") renderFarmaciaPopularResults();
+  if (typeof syncBackendDenuncias === "function") syncBackendDenuncias();
+  if (typeof syncBackendMural === "function") syncBackendMural();
+  openAppScreen("inicio");
+  if (toastMsg) showToast(toastMsg);
+}
+
+function handleLogout() {
+  currentUser = null;
+  setStorage("cuidacao_user_session", "");
+  toggleEditProfileForm(false);
+  applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
+  if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
+  if (typeof renderCommunityFeed === "function") renderCommunityFeed();
+  const overlay = document.getElementById("loginScreenOverlay");
+  if (overlay) overlay.classList.remove("hidden");
+  switchAuthTab("login");
+  showToast("Sessão encerrada. Preferências padrão restauradas.");
+}
+
+function syncUserInterfaceWithSession() {
+  const overlay = document.getElementById("loginScreenOverlay");
+  if (!currentUser) {
+    if (overlay) overlay.classList.remove("hidden");
+    return;
+  }
+
+  if (overlay) overlay.classList.add("hidden");
+
+  const firstName = currentUser.nome.split(" ")[0];
+  const welcomeEl = document.getElementById("welcomeHeaderTitle");
+  if (welcomeEl) {
+    welcomeEl.innerHTML = `Olá, ${firstName}! Como podemos<br>cuidar de você hoje?`;
+  }
+
+  const initials = currentUser.nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(p => p[0].toUpperCase())
+    .join("");
+
+  const avatarEl = document.getElementById("settingsUserAvatar");
+  const nameEl = document.getElementById("settingsUserName");
+  const metaEl = document.getElementById("settingsUserMeta");
+
+  if (avatarEl) avatarEl.textContent = initials || "MC";
+  if (nameEl) nameEl.textContent = currentUser.nome;
+  if (metaEl) metaEl.textContent = `${currentUser.bairro} • Doc: ${currentUser.documento}`;
+
+  const postAutorInput = document.getElementById("postAutor");
+  if (postAutorInput) {
+    postAutorInput.value = currentUser.nome;
+  }
+}
+
+function toggleQuickThemeFromLogin() {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyAppTheme(next);
+}
+
+/* ==========================================================================
+3. SISTEMA DE NOTIFICAÇÕES DE CHEGADA DE MEDICAMENTOS
+   ========================================================================== */
+const defaultNotifications = [
+  {
+    id: 501,
+    tipo: "medicamento",
+    medicamento: "Losartana Potássica 50 mg",
+    farmacia: "Farmácia Polo Vicente de Carvalho",
+    mensagem: "O medicamento solicitado chegou ao estoque e encontra-se disponível para retirada gratuita mediante apresentação de receita e Cartão SUS.",
+    data: "Hoje, 09:40",
+    lida: false,
+    targetScreen: "saude"
+  },
+  {
+    id: 502,
+    tipo: "medicamento",
+    medicamento: "Cloridrato de Metformina 850 mg",
+    farmacia: "Farmácia Básica Vila Maia",
+    mensagem: "Reposição confirmada na unidade. Compareça com documento oficial com foto e receita atualizada.",
+    data: "Ontem, 16:15",
+    lida: false,
+    targetScreen: "saude"
+  },
+  {
+    id: 503,
+    tipo: "fiscalizacao",
+    medicamento: "",
+    farmacia: "Fiscalização Ambiental",
+    mensagem: "Protocolo #DEN-482103 atualizado: Equipe técnica acionada para vistoria e remoção de resíduos no Paecara.",
+    data: "27 Out",
+    lida: true,
+    targetScreen: "denuncias"
+  }
+];
+
+let notificationsList = getJsonStorage("cuidacao_notifications", defaultNotifications);
+let subscribedMedAlerts = getJsonStorage("cuidacao_med_alerts", [1]);
+let currentNotifFilter = "todas";
+
+function saveNotificationsState() {
+  setJsonStorage("cuidacao_notifications", notificationsList);
+  setJsonStorage("cuidacao_med_alerts", subscribedMedAlerts);
+  updateNotificationBadge();
+}
+
+function updateNotificationBadge() {
+  const badge = document.getElementById("notifBadge");
+  if (!badge) return;
+  const unreadCount = notificationsList.filter(n => !n.lida).length;
+  badge.style.display = unreadCount > 0 ? "block" : "none";
+}
+
+function renderNotificationsList() {
+  const container = document.getElementById("notificationsListContainer");
+  const summary = document.getElementById("notifSheetSummary");
+  if (!container) return;
+
+  const unreadCount = notificationsList.filter(n => !n.lida).length;
+  if (summary) {
+    summary.textContent = unreadCount > 0
+      ? `${unreadCount} notificação(ões) pendente(s) de leitura`
+      : "Todas as notificações foram lidas";
+  }
+
+  const filtered = currentNotifFilter === "naolidas"
+    ? notificationsList.filter(n => !n.lida)
+    : notificationsList;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 12px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); font-weight:600; color:var(--text-secondary);">
+          Nenhuma notificação ${currentNotifFilter === "naolidas" ? "não lida" : ""} registrada.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(notif => {
+    const isMed = notif.tipo === "medicamento";
+    return `
+      <div class="app-card notif-card ${notif.lida ? 'read' : 'unread'}">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+          <span class="badge-pill" style="margin:0;">${notif.farmacia}</span>
+          <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:600; color:${notif.lida ? 'var(--text-muted)' : 'var(--brand-primary)'};">
+            ${notif.lida ? 'Lida' : 'Nova'} • ${notif.data}
+          </span>
+        </div>
+
+        ${isMed ? `
+          <h4 style="font-size:calc(0.84rem * var(--font-scale)); font-weight:700; color:var(--text-primary); margin-top:4px;">
+            Medicamento: ${notif.medicamento}
+          </h4>
+          <p style="font-size:calc(0.74rem * var(--font-scale)); font-weight:600; color:var(--brand-primary); margin-top:2px;">
+            Unidade: ${notif.farmacia}
+          </p>
+        ` : ''}
+
+        <p style="font-size:calc(0.75rem * var(--font-scale)); color:var(--text-secondary); margin-top:4px; line-height:1.4;">
+          ${notif.mensagem}
+        </p>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+          <button
+            type="button"
+            class="pill-btn"
+            style="padding:4px 10px; font-size:calc(0.7rem * var(--font-scale));"
+            onclick="closeNotificationsSheet(); openAppScreen('${notif.targetScreen || 'saude'}');"
+          >
+            Acessar seção
+          </button>
+
+          ${!notif.lida ? `
+            <button
+              type="button"
+              class="pill-btn active"
+              style="padding:4px 10px; font-size:calc(0.7rem * var(--font-scale));"
+              onclick="markNotificationAsRead(${notif.id})"
+            >
+              ${ICONS.check}
+              <span>Marcar como lida</span>
+            </button>
+          ` : `
+            <span style="font-size:calc(0.69rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Visualizada</span>
+          `}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setNotifFilter(filter) {
+  currentNotifFilter = filter;
+  const btnAll = document.getElementById("notifFilterAll");
+  const btnUnread = document.getElementById("notifFilterUnread");
+  if (btnAll) btnAll.classList.toggle("active", filter === "todas");
+  if (btnUnread) btnUnread.classList.toggle("active", filter === "naolidas");
+  renderNotificationsList();
+}
+
+function markNotificationAsRead(id) {
+  const item = notificationsList.find(n => n.id === id);
+  if (item && !item.lida) {
+    item.lida = true;
+    saveNotificationsState();
+    renderNotificationsList();
+    showToast("Notificação marcada como lida.");
+  }
+}
+
+function markAllNotificationsRead() {
+  let changed = false;
+  notificationsList.forEach(n => {
+    if (!n.lida) {
+      n.lida = true;
+      changed = true;
+    }
+  });
+  saveNotificationsState();
+  renderNotificationsList();
+  showToast(changed ? "Todas as notificações foram marcadas como lidas." : "Não há notificações pendentes.");
+}
+
+function toggleMedArrivalAlert(medId) {
+  const med = medicamentosData.find(m => m.id === medId);
+  if (!med) return;
+
+  const idx = subscribedMedAlerts.indexOf(medId);
+  if (idx === -1) {
+    subscribedMedAlerts.push(medId);
+    const farmaciaUnidade = med.locais.split(" e ")[0] || "Farmácia Polo Municipal";
+
+    notificationsList.unshift({
+      id: Date.now(),
+      tipo: "medicamento",
+      medicamento: `${med.nome} (${med.dosagem})`,
+      farmacia: farmaciaUnidade,
+      mensagem: `Chegada confirmada: O medicamento ${med.nome} solicitado está disponível para retirada na unidade ${farmaciaUnidade}.`,
+      data: "Agora mesmo",
+      lida: false,
+      targetScreen: "saude"
+    });
+
+    saveNotificationsState();
+    renderMedicamentosList();
+    renderNotificationsList();
+    showToast(`Alerta ativado e notificação enviada para ${med.nome}.`);
+  } else {
+    subscribedMedAlerts.splice(idx, 1);
+    saveNotificationsState();
+    renderMedicamentosList();
+    showToast(`Alerta desativado para ${med.nome}.`);
+  }
+}
+
+function requestCustomMedNotification(medName) {
+  const cleanName = (medName || "").trim();
+  if (!cleanName) return;
+  if (contemLinguagemInadequada(cleanName)) {
+    showToast("Ops! Linguagem inadequada detectada. Informe o nome correto do medicamento.");
+    return;
+  }
+
+  notificationsList.unshift({
+    id: Date.now(),
+    tipo: "medicamento",
+    medicamento: cleanName,
+    farmacia: "Farmácia Polo Vicente de Carvalho",
+    mensagem: `O medicamento monitorado (${cleanName}) foi recebido na Farmácia Polo Vicente de Carvalho. Apresente documento com foto, Cartão SUS e receita médica.`,
+    data: "Agora mesmo",
+    lida: false,
+    targetScreen: "saude"
+  });
+
+  saveNotificationsState();
+  renderNotificationsList();
+  showToast(`Monitoramento registrado para "${cleanName}". Verifique as notificações.`);
+}
+
+/* ==========================================================================
+4. CATÁLOGO OFICIAL: GUIA DE MEDICAMENTOS (RENAME / REMUME)
+   ========================================================================== */
+const medicamentosData = [
+  {
+    id: 1,
+    nome: "Losartana Potássica",
+    dosagem: "50 mg (Comprimido)",
+    categoria: "pressao",
+    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
+    docs: "Documento oficial com foto e Cartão Nacional de Saúde (SUS)",
+    locais: "Farmácia Polo Vicente de Carvalho e UBS do município"
+  },
+  {
+    id: 2,
+    nome: "Cloridrato de Metformina",
+    dosagem: "850 mg (Comprimido)",
+    categoria: "diabetes",
+    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
+    docs: "Documento original com foto e Cartão SUS",
+    locais: "Farmácia Polo Vicente de Carvalho e todas as UBS"
+  },
+  {
+    id: 3,
+    nome: "Amoxicilina",
+    dosagem: "500 mg (Cápsula)",
+    categoria: "antibiotico",
+    receita: "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias",
+    docs: "RG/CNH do paciente e do responsável, e receita em 2 vias dentro do prazo",
+    locais: "Farmácia Básica Vila Maia e Farmácia Polo Vicente de Carvalho"
+  },
+  {
+    id: 4,
+    nome: "Dipirona Monoidratada",
+    dosagem: "500 mg (Comprimido ou Solução Oral)",
+    categoria: "dor",
+    receita: "Receita Comum (1 via) — Validade: 30 dias",
+    docs: "Documento oficial com foto e Cartão SUS",
+    locais: "Todas as UBSs e Unidades de Pronto Atendimento"
+  },
+  {
+    id: 5,
+    nome: "Omeprazol",
+    dosagem: "20 mg (Cápsula)",
+    categoria: "dor",
+    receita: "Receita Comum (1 via) — Validade: 60 dias",
+    docs: "Documento oficial com foto e Cartão SUS",
+    locais: "Farmácia Básica Vila Maia e Farmácias das UBSs"
+  },
+  {
+    id: 6,
+    nome: "Glibenclamida",
+    dosagem: "5 mg (Comprimido)",
+    categoria: "diabetes",
+    receita: "Receita Comum (1 via) — Validade: 180 dias para uso contínuo",
+    docs: "Documento com foto, Cartão SUS e Receita Médica",
+    locais: "UBS Vila Baiana e todas as UBS do município"
+  },
+  {
+    id: 7,
+    nome: "Cefalexina",
+    dosagem: "500 mg (Cápsula)",
+    categoria: "antibiotico",
+    receita: "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias",
+    docs: "Documento do paciente e comprador, receita em 2 vias legível",
+    locais: "Farmácia Polo Vicente de Carvalho e UBS Vila Maia"
+  },
+  {
+    id: 8,
+    nome: "Hidroclorotiazida",
+    dosagem: "25 mg (Comprimido)",
+    categoria: "pressao",
+    receita: "Receita Comum (1 via) — Validade: 180 dias",
+    docs: "Documento com foto e Cartão Nacional de Saúde (SUS)",
+    locais: "Farmácia Central e Farmácias das UBSs"
+  }
+];
+
+let currentMedCat = "todos";
+let currentMedQuery = "";
+let currentMedLimit = 30;
+const expandedMedIds = new Set();
+let anvisaCatalogLoaded = false;
+let anvisaCatalogLoading = false;
+let anvisaCatalogTotal = 0;
+
+function inferAnvisaPrescription(reg, classe, appCat) {
+  const txt = `${reg} ${classe}`.toUpperCase();
+  if (appCat === "antibiotico" || txt.includes("ANTIBIOT") || txt.includes("ANTIMICROB")) {
+    return "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias (RDC 471/2021)";
+  }
+  if (txt.includes("ANSIOLIT") || txt.includes("ANTIDEPRESS") || txt.includes("ANTIPSICOT") || txt.includes("ANTICONVULSIV") || txt.includes("PSICO") || txt.includes("ENTORPECENT")) {
+    return "Receita de Controle Especial / Notificação de Receita (Portaria SVS/MS nº 344/98)";
+  }
+  if (txt.includes("BAIXO RISCO") || txt.includes("FITOTER") || txt.includes("DINAMIZADO")) {
+    return "Medicamento Isento de Prescrição (MIP) ou conforme orientação farmacêutica na embalagem";
+  }
+  return "Venda sob prescrição médica (tarja vermelha) ou MIP conforme bula oficial ANVISA";
+}
+
+async function loadAnvisaCatalog() {
+  if (anvisaCatalogLoaded || anvisaCatalogLoading) return;
+  anvisaCatalogLoading = true;
+  try {
+    const resp = await fetch("./medicamentos-anvisa.json");
+    if (!resp.ok) return;
+    const payload = await resp.json();
+    const list = Array.isArray(payload && payload.itens) ? payload.itens : [];
+    if (list.length === 0) return;
+
+    anvisaCatalogLoaded = true;
+    anvisaCatalogTotal = list.length;
+
+    let nextId = 10001;
+    for (let i = 0; i < list.length; i++) {
+      const [nome, pa, reg, classe, appCat] = list[i];
+      const doseParts = [];
+      if (pa) doseParts.push(`Princípio ativo: ${pa}`);
+      if (classe) doseParts.push(classe);
+      medicamentosData.push({
+        id: nextId++,
+        nome: nome,
+        dosagem: doseParts.join(" • ") || `Categoria regulatória: ${reg || "ANVISA"}`,
+        principioAtivo: pa || "",
+        classe: classe || "",
+        badge: `ANVISA • ${reg || "Registrado"}`,
+        categoria: appCat || "outros",
+        receita: inferAnvisaPrescription(reg, classe, appCat),
+        docs: "Documento oficial com foto (e CPF/Receita quando exigido na farmácia ou Farmácia Popular)",
+        locais: "Farmácias e drogarias comerciais em todo o Brasil (e SUS/Farmácia Popular quando contemplado)"
+      });
+    }
+    applyAdminMedsState();
+    renderMedicamentosList();
+  } catch (_) {
+    // Mantém catálogo base SUS/RENAME caso o arquivo JSON ainda não esteja presente
+  } finally {
+    anvisaCatalogLoading = false;
+  }
+}
+
+function loadMoreMedicamentos() {
+  currentMedLimit += 30;
+  renderMedicamentosList();
+}
+
+function renderMedicamentosList() {
+  const container = document.getElementById("medicamentosListContainer");
+  if (!container) return;
+
+  const favMeds = Array.isArray(getCurrentAccountPrefs().favoriteMeds)
+    ? getCurrentAccountPrefs().favoriteMeds
+    : [];
+
+  const qNorm = typeof normalizeSearchText === "function"
+    ? normalizeSearchText(currentMedQuery)
+    : currentMedQuery.toLowerCase().trim();
+
+  const filtered = medicamentosData.filter(m => {
+    const catMatch = currentMedCat === "todos"
+      ? true
+      : currentMedCat === "favoritos"
+        ? favMeds.includes(m.id)
+        : m.categoria === currentMedCat;
+
+    if (!catMatch) return false;
+    if (!qNorm) return true;
+
+    const hay = typeof normalizeSearchText === "function"
+      ? normalizeSearchText(`${m.nome} ${m.dosagem} ${m.principioAtivo || ""} ${m.classe || ""} ${m.badge || ""}`)
+      : `${m.nome} ${m.dosagem} ${m.principioAtivo || ""} ${m.classe || ""}`.toLowerCase();
+    return hay.includes(qNorm);
+  });
+
+  if (qNorm) {
+    const norm = typeof normalizeSearchText === "function"
+      ? normalizeSearchText
+      : s => String(s || "").toLowerCase().trim();
+    const scoreMed = m => {
+      const nome = norm(m.nome);
+      const pa = norm(m.principioAtivo || "");
+      if (nome === qNorm) return 0;
+      if (nome.startsWith(qNorm + " ") || nome.startsWith(qNorm + "+") || nome.startsWith(qNorm)) return 1;
+      if (nome.includes(" " + qNorm)) return 2;
+      if (pa === qNorm || pa.startsWith(qNorm + " ") || pa.startsWith(qNorm + "+")) return 3;
+      if (nome.includes(qNorm)) return 4;
+      if (pa.includes(" " + qNorm)) return 5;
+      return 6;
+    };
+    filtered.sort((a, b) => {
+      const diff = scoreMed(a) - scoreMed(b);
+      if (diff !== 0) return diff;
+      return a.nome.localeCompare(b.nome, "pt-BR");
+    });
+  }
+
+  if (filtered.length === 0 && currentMedCat === "favoritos" && !currentMedQuery.trim()) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:20px 14px;">
+        <p style="font-size:calc(0.83rem * var(--font-scale)); font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
+          Nenhum medicamento salvo nos seus favoritos ainda.
+        </p>
+        <span style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-muted); display:block;">
+          Toque na estrela "Salvar" em qualquer remédio de uso contínuo para encontrá-lo rapidamente aqui.
+        </span>
+      </div>
+    `;
+    return;
+  }
+
+  if (filtered.length === 0) {
+    const safeQuery = currentMedQuery.replace(/"/g, "&quot;");
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:20px 14px;">
+        <p style="font-size:calc(0.83rem * var(--font-scale)); font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
+          Nenhum item localizado para "${safeQuery}".
+        </p>
+        <span style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-muted); display:block; margin-bottom:12px;">
+          Solicite o monitoramento abaixo para receber um aviso assim que o medicamento chegar à rede municipal.
+        </span>
+        <button type="button" class="btn-main" onclick="requestCustomMedNotification('${safeQuery.replace(/'/g, "\\'")}')">
+          Notificar chegada de "${safeQuery}"
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const visibleItems = filtered.slice(0, currentMedLimit);
+  const adminMedBar = isCurrentUserAdmin() ? `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(21,153,71,0.12); border:1px solid var(--brand-primary);">
+      <span style="font-size:calc(0.73rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Medicamentos</span>
+      <button type="button" class="pill-btn active" onclick="adminAddMedicamento()">+ Novo Medicamento</button>
+    </div>
+  ` : "";
+  const summaryBanner = adminMedBar + `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; padding:0 2px;">
+      <span style="font-size:calc(0.72rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">
+        Exibindo ${visibleItems.length.toLocaleString("pt-BR")} de ${filtered.length.toLocaleString("pt-BR")} medicamento(s)
+      </span>
+      <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">
+        ${anvisaCatalogLoaded ? "Base Oficial ANVISA + SUS" : "Catálogo SUS / RENAME"}
+      </span>
+    </div>
+  `;
+
+  const cardsHtml = visibleItems.map(med => {
+    const isSubscribed = subscribedMedAlerts.includes(med.id);
+    const isFav = favMeds.includes(med.id);
+    const isOpen = expandedMedIds.has(med.id);
+    const badgeLabel = med.badge || "SUS / RENAME";
+    return `
+      <article class="med-card" data-med-id="${med.id}">
+        <div
+          class="med-header"
+          onclick="toggleMedCardExpand(${med.id})"
+          role="button"
+          tabindex="0"
+          aria-expanded="${isOpen ? 'true' : 'false'}"
+          style="cursor:pointer; user-select:none;"
+        >
+          <div style="flex:1; min-width:0;">
+            <h3 class="med-name">${med.nome}</h3>
+            <span class="med-dose">${med.dosagem}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+            <span class="badge-pill">${badgeLabel}</span>
+            <span style="font-size:calc(0.66rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);">
+              ${isOpen ? 'Ocultar ▲' : 'Detalhes ▼'}
+            </span>
+          </div>
+        </div>
+
+        <div class="med-details-collapse" style="display:${isOpen ? 'block' : 'none'}; margin-top:8px;">
+          <div class="med-meta-box">
+            <div class="med-row">
+              <strong>Receituário:</strong>
+              <span>${med.receita}</span>
+            </div>
+            <div class="med-row">
+              <strong>Documentos:</strong>
+              <span>${med.docs}</span>
+            </div>
+            <div class="med-row">
+              <strong>Unidades:</strong>
+              <span>${med.locais}</span>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <span class="status-indicator" aria-label="Status: ${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
+              <span>${med.badge ? 'Registro ativo ANVISA' : 'Disponível na rede'}</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="med-actions-bar" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; width:100%;">
+            <button
+              type="button"
+              class="pill-btn ${isFav ? 'active' : ''}"
+              onclick="event.stopPropagation(); toggleFavoriteMed(${med.id})"
+              aria-label="${isFav ? 'Remover dos meus remédios' : 'Salvar em meus remédios'}"
+            >
+              ${isFav ? ICONS.starFilled : ICONS.starOutline}
+              <span>${isFav ? 'Salvo' : 'Salvar'}</span>
+            </button>
+            <button
+              type="button"
+              class="pill-btn tts-btn"
+              onclick="event.stopPropagation(); speakMedicamento(${med.id}, this)"
+              aria-label="Ouvir informações de ${med.nome}"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span>Ouvir</span>
+            </button>
+            <button
+              type="button"
+              class="pill-btn ${isSubscribed ? 'active' : ''}"
+              onclick="event.stopPropagation(); toggleMedArrivalAlert(${med.id})"
+            >
+              ${isSubscribed ? ICONS.check : ICONS.bell}
+              <span>${isSubscribed ? 'Alerta ativo' : 'Alerta'}</span>
+            </button>
+            ${isCurrentUserAdmin() ? `
+              <button type="button" class="pill-btn" onclick="event.stopPropagation(); adminEditMedicamento(${med.id})">Editar</button>
+              <button type="button" class="pill-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="event.stopPropagation(); adminDeleteMedicamento(${med.id})">Excluir</button>
+            ` : ""}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  const remaining = filtered.length - visibleItems.length;
+  const loadMoreBtn = remaining > 0 ? `
+    <button
+      type="button"
+      class="btn-main"
+      style="margin-top:10px;"
+      onclick="loadMoreMedicamentos()"
+    >
+      Carregar mais medicamentos (+${Math.min(30, remaining)} de ${remaining.toLocaleString("pt-BR")} restantes)
+    </button>
+  ` : "";
+
+  container.innerHTML = summaryBanner + cardsHtml + loadMoreBtn;
+}
+
+function searchMedicamentos(query) {
+  currentMedQuery = query;
+  currentMedLimit = 30;
+  renderMedicamentosList();
+}
+
+function toggleMedCardExpand(medId) {
+  if (expandedMedIds.has(medId)) {
+    expandedMedIds.delete(medId);
+  } else {
+    expandedMedIds.add(medId);
+  }
+  renderMedicamentosList();
+}
+
+function toggleMedTypeMenu(forceState) {
+  const menu = document.getElementById("medTypeDropdownMenu");
+  const btn = document.getElementById("medTypeDropdownBtn");
+  if (!menu) return;
+  const isOpen = menu.style.display !== "none";
+  const nextOpen = typeof forceState === "boolean" ? forceState : !isOpen;
+  menu.style.display = nextOpen ? "block" : "none";
+  if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+}
+
+function filterMedByCategory(cat, btnEl) {
+  currentMedCat = cat;
+  currentMedLimit = 30;
+  document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+
+  const typeBtn = document.getElementById("medTypeDropdownBtn");
+  const typeLabel = btnEl ? btnEl.getAttribute("data-medtype") : null;
+  if (typeBtn) {
+    if (typeLabel) {
+      typeBtn.textContent = `Tipo: ${typeLabel} ▾`;
+      typeBtn.classList.add("active");
+    } else {
+      typeBtn.textContent = "Tipo de remédio ▾";
+      typeBtn.classList.remove("active");
+    }
+  }
+  toggleMedTypeMenu(false);
+  renderMedicamentosList();
+}
+
+function switchSaudeSubTab(tab) {
+  const catView = document.getElementById("saudeCatalogoView");
+  const popView = document.getElementById("saudeFarmaciaPopularView");
+  const btnCat = document.getElementById("subTabMedCatalogo");
+  const btnPop = document.getElementById("subTabFarmaciaPop");
+
+  if (tab === "popular") {
+    if (catView) catView.style.display = "none";
+    if (popView) popView.style.display = "block";
+    if (btnCat) btnCat.classList.remove("active");
+    if (btnPop) btnPop.classList.add("active");
+    renderFarmaciaPopularResults();
+  } else {
+    if (catView) catView.style.display = "block";
+    if (popView) popView.style.display = "none";
+    if (btnCat) btnCat.classList.add("active");
+    if (btnPop) btnPop.classList.remove("active");
+  }
+}
+
+/* ==========================================================================
+5. BUSCA POR FARMÁCIA POPULAR (API VIACEP + REDE CREDENCIADA)
+   ========================================================================== */
 const farmaciaPopularData = [
   {
     "id": 201,
@@ -5005,246 +2644,263 @@ const farmaciaPopularData = [
   }
 ];
 
+let currentFpQuery = "";
+let dynamicCepUnit = null;
+let activeCepResolved = null;
+let latestCepRequestId = 0;
+let activeProximitySearch = null;
+let fpAddressDebounceTimer = null;
 
+// Coordenadas de referência por bairro/distrito de Guarujá (fallback seguro caso Nominatim falhe)
+const GUARUJA_BAIRRO_COORDS = {
+  "centro": [-23.9935, -46.2564],
+  "pitangueiras": [-23.9942, -46.2572],
+  "centro / pitangueiras": [-23.9936, -46.2564],
+  "enseada": [-23.9825, -46.2280],
+  "asturias": [-24.0020, -46.2695],
+  "tombo": [-24.0110, -46.2718],
+  "guaiuba": [-24.0165, -46.2865],
+  "vicente de carvalho": [-23.9410, -46.2880],
+  "paecara": [-23.9402, -46.2845],
+  "parque estuario": [-23.9372, -46.2778],
+  "vila auralia": [-23.9445, -46.2870],
+  "vila aurea": [-23.9445, -46.2870],
+  "monteiro da cruz": [-23.9360, -46.2795],
+  "jardim boa esperanca": [-23.9495, -46.2740],
+  "jardim conceicaozinha": [-23.9522, -46.2845],
+  "santa rosa": [-23.9798, -46.2692],
+  "santo antonio": [-23.9875, -46.2512],
+  "vila maia": [-23.9896, -46.2630],
+  "vila ligia": [-23.9830, -46.2640],
+  "vila julia": [-23.9760, -46.2585],
+  "morrinhos": [-23.9660, -46.2685],
+  "pernambuco": [-23.9635, -46.1980],
+  "balneario praia do pernambuco": [-23.9648, -46.1972],
+  "mar casado": [-23.9672, -46.2015],
+  "pereque": [-23.9362, -46.1835],
+  "balneario praia do pereque": [-23.9366, -46.1838],
+  "praia do pereque": [-23.9362, -46.1835],
+  "jardim virginia": [-23.9788, -46.2195],
+  "jardim dos passaros": [-23.9742, -46.2638],
+  "vila baiana": [-23.9720, -46.2455],
+  "enseada / santa rosa": [-23.9810, -46.2490],
+  "sao miguel": [-23.9690, -46.2280]
+};
 
-let webFavMeds = getJsonStorage("cuidacao_web_fav_meds_v1", []);
-let webAlertMeds = getJsonStorage("cuidacao_web_alert_meds_v1", []);
-let webMedLimit = 30;
-const webExpandedMedIds = new Set();
-let webAnvisaLoaded = false;
-let webAnvisaLoading = false;
-let webDynamicCepUnit = null;
-let webActiveCepResolved = null;
-let webLatestCepRequestId = 0;
+const GUARUJA_CEP_PREFIX_COORDS = {
+  "11410": [-23.9936, -46.2564],
+  "11420": [-24.0020, -46.2695],
+  "11421": [-24.0110, -46.2718],
+  "11425": [-23.9985, -46.2630],
+  "11430": [-23.9895, -46.2635],
+  "11431": [-23.9825, -46.2655],
+  "11432": [-23.9790, -46.2690],
+  "11435": [-23.9742, -46.2638],
+  "11440": [-23.9828, -46.2294],
+  "11441": [-23.9800, -46.2355],
+  "11442": [-23.9768, -46.2430],
+  "11443": [-23.9755, -46.2245],
+  "11444": [-23.9665, -46.2030],
+  "11445": [-23.9635, -46.1980],
+  "11446": [-23.9366, -46.1838],
+  "11450": [-23.9408, -46.2882],
+  "11451": [-23.9435, -46.2860],
+  "11452": [-23.9455, -46.2820],
+  "11453": [-23.9475, -46.2790],
+  "11454": [-23.9495, -46.2755],
+  "11460": [-23.9385, -46.2825],
+  "11461": [-23.9372, -46.2785],
+  "11462": [-23.9418, -46.2795],
+  "11463": [-23.9440, -46.2770],
+  "11464": [-23.9465, -46.2740],
+  "11470": [-23.9502, -46.2740],
+  "11471": [-23.9518, -46.2815],
+  "11472": [-23.9535, -46.2850],
+  "11495": [-23.9660, -46.2685]
+};
 
-function toggleWebFavoriteMed(medId) {
-  if (webFavMeds.includes(medId)) {
-    webFavMeds = webFavMeds.filter(id => id !== medId);
-    showToast("Removido dos favoritos.");
-  } else {
-    webFavMeds.push(medId);
-    showToast("Salvo nos seus favoritos.");
-  }
-  setJsonStorage("cuidacao_web_fav_meds_v1", webFavMeds);
-  renderMedicamentosList();
+function haversineDistanceMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371008.8;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function toggleWebMedAlert(medId) {
-  if (webAlertMeds.includes(medId)) {
-    webAlertMeds = webAlertMeds.filter(id => id !== medId);
-    showToast("Alerta desativado.");
-  } else {
-    webAlertMeds.push(medId);
-    showToast("Alerta de chegada ativado!");
+function formatEstimatedDistance(meters) {
+  if (!Number.isFinite(meters) || meters < 0) return "";
+  if (meters < 1000) {
+    const rounded = Math.max(50, Math.round(meters / 10) * 10);
+    return `~${rounded} m`;
   }
-  setJsonStorage("cuidacao_web_alert_meds_v1", webAlertMeds);
-  renderMedicamentosList();
+  return `~${(meters / 1000).toFixed(1).replace(".", ",")} km`;
 }
 
-function speakWebMedicamento(medId) {
-  const med = medicamentosData.find(m => m.id === medId);
-  if (!med || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(`${med.nome}, ${med.dosagem}. ${med.receita}.`);
-  u.lang = "pt-BR";
-  window.speechSynthesis.speak(u);
-  showToast("Lendo informações do medicamento...");
+function resolveBairroFallbackCoords(bairroText, cepDigits = "") {
+  const norm = normalizeSearchText(bairroText);
+  if (norm) {
+    if (GUARUJA_BAIRRO_COORDS[norm]) return GUARUJA_BAIRRO_COORDS[norm];
+    for (const [key, coords] of Object.entries(GUARUJA_BAIRRO_COORDS)) {
+      if (norm.includes(key) || key.includes(norm)) {
+        return coords;
+      }
+    }
+  }
+  const cleanCep = String(cepDigits || "").replace(/\D/g, "");
+  if (cleanCep.length >= 5) {
+    const p5 = cleanCep.slice(0, 5);
+    if (GUARUJA_CEP_PREFIX_COORDS[p5]) return GUARUJA_CEP_PREFIX_COORDS[p5];
+  }
+  return null;
 }
 
-function inferAnvisaPrescription(reg, classe, appCat) {
-  const txt = `${reg} ${classe}`.toUpperCase();
-  if (appCat === "antibiotico" || txt.includes("ANTIBIOT") || txt.includes("ANTIMICROB")) {
-    return "Receita de Controle Especial em 2 vias (1 via retida) — Validade: 10 dias (RDC 471/2021)";
+function getPharmacyCoords(fp) {
+  if (fp && Array.isArray(fp.coords) && fp.coords.length === 2 && Number.isFinite(Number(fp.coords[0])) && Number.isFinite(Number(fp.coords[1]))) {
+    return [Number(fp.coords[0]), Number(fp.coords[1])];
   }
-  if (txt.includes("ANSIOLIT") || txt.includes("ANTIDEPRESS") || txt.includes("ANTIPSICOT") || txt.includes("PSICO")) {
-    return "Receita de Controle Especial (Portaria SVS/MS nº 344/98)";
-  }
-  if (txt.includes("BAIXO RISCO") || txt.includes("FITOTER") || txt.includes("DINAMIZADO")) {
-    return "Medicamento Isento de Prescrição (MIP) ou conforme orientação farmacêutica";
-  }
-  return "Venda sob prescrição médica (tarja vermelha) ou MIP conforme bula oficial ANVISA";
+  return resolveBairroFallbackCoords(fp?.bairro || "", fp?.cep || "") || [-23.9936, -46.2564];
 }
 
-async function loadAnvisaCatalog() {
-  if (webAnvisaLoaded || webAnvisaLoading) return;
-  webAnvisaLoading = true;
+function isSameNeighborhoodOrDistrict(itemBairro, targetBairro) {
+  const a = normalizeSearchText(itemBairro);
+  const b = normalizeSearchText(targetBairro);
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  const vicenteGroup = ["vicente de carvalho", "paecara", "parque estuario", "vila aurea", "monteiro da cruz", "jardim boa esperanca"];
+  if (vicenteGroup.some(v => b.includes(v)) && vicenteGroup.some(v => a.includes(v))) {
+    return true;
+  }
+  return false;
+}
+
+async function geocodeAddressViaNominatim(queryText, bairroHint = "", cepDigits = "") {
+  const cleanedQuery = String(queryText || "").trim();
+  const candidates = [];
+  if (cleanedQuery) {
+    candidates.push(cleanedQuery);
+    if (!normalizeSearchText(cleanedQuery).includes("guaruja")) {
+      candidates.push(`${cleanedQuery}, Guarujá, SP, Brasil`);
+    }
+  }
+  if (bairroHint) {
+    candidates.push(`${bairroHint}, Guarujá, SP, Brasil`);
+  }
+
+  for (const q of candidates) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(q)}`;
+      const results = await fetchJsonWithTimeout(url, 5500);
+      if (Array.isArray(results) && results.length > 0) {
+        const lat = Number(results[0].lat);
+        const lng = Number(results[0].lon);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+          return { coords: [lat, lng], source: "nominatim", displayName: results[0].display_name || q };
+        }
+      }
+    } catch (_) {
+      // Tenta próximo candidato ou fallback
+    }
+  }
+
+  const fallbackCoords = resolveBairroFallbackCoords(bairroHint || cleanedQuery, cepDigits);
+  if (fallbackCoords) {
+    return { coords: fallbackCoords, source: "fallback", displayName: bairroHint || cleanedQuery };
+  }
+  return null;
+}
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function formatCepDigits(digits) {
+  const clean = String(digits || "").replace(/\D/g, "").slice(0, 8);
+  return clean.length === 8 ? `${clean.slice(0, 5)}-${clean.slice(5)}` : clean;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resp = await fetch("/medicamentos-anvisa.json");
-    if (!resp.ok) return;
-    const payload = await resp.json();
-    const list = Array.isArray(payload && payload.itens) ? payload.itens : [];
-    if (list.length === 0) return;
-    webAnvisaLoaded = true;
-    let nextId = 10001;
-    for (let i = 0; i < list.length; i++) {
-      const [nome, pa, reg, classe, appCat] = list[i];
-      const doseParts = [];
-      if (pa) doseParts.push(`Princípio ativo: ${pa}`);
-      if (classe) doseParts.push(classe);
-      medicamentosData.push({
-        id: nextId++,
-        nome,
-        dosagem: doseParts.join(" • ") || `Categoria: ${reg || "ANVISA"}`,
-        principioAtivo: pa || "",
-        classe: classe || "",
-        badge: `ANVISA • ${reg || "Registrado"}`,
-        categoria: appCat || "outros",
-        receita: inferAnvisaPrescription(reg, classe, appCat),
-        docs: "Documento oficial com foto (e CPF/Receita quando exigido)",
-        locais: "Farmácias e drogarias comerciais no Brasil (e SUS/Farmácia Popular quando contemplado)"
-      });
-    }
-    applyAdminMedsState();
-    renderMedicamentosList();
-  } catch (_) {
+    const resp = await fetch(url, { signal: controller.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
   } finally {
-    webAnvisaLoading = false;
+    clearTimeout(timer);
   }
 }
 
-function toggleMedCardExpand(medId) {
-  if (webExpandedMedIds.has(medId)) webExpandedMedIds.delete(medId);
-  else webExpandedMedIds.add(medId);
-  renderMedicamentosList();
-}
+async function fetchCepDetails(cepDigits) {
+  // 1) ViaCEP (principal)
+  try {
+    const data = await fetchJsonWithTimeout(`https://viacep.com.br/ws/${cepDigits}/json/`, 5500);
+    if (data && data.erro) {
+      return { notFound: true };
+    }
+    if (data && (data.localidade || data.uf)) {
+      return {
+        cep: data.cep || formatCepDigits(cepDigits),
+        logradouro: data.logradouro || "",
+        bairro: data.bairro || "",
+        cidade: data.localidade || "",
+        uf: data.uf || "",
+        coords: null
+      };
+    }
+  } catch (_) {
+    // Fallback para BrasilAPI v2
+  }
 
-function toggleMedTypeMenu(forceState) {
-  const menu = document.getElementById("medTypeDropdownMenu");
-  const btn = document.getElementById("medTypeDropdownBtn");
-  if (!menu) return;
-  const isOpen = menu.style.display !== "none";
-  const nextOpen = typeof forceState === "boolean" ? forceState : !isOpen;
-  menu.style.display = nextOpen ? "block" : "none";
-  if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-}
-
-function loadMoreMedicamentos() {
-  webMedLimit += 30;
-  renderMedicamentosList();
-}
-
-function searchMedicamentos(query) {
-  currentMedQuery = query;
-  webMedLimit = 30;
-  renderMedicamentosList();
-}
-
-function filterMedByCategory(cat, btnEl) {
-  currentMedCat = cat;
-  webMedLimit = 30;
-  document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
-  const typeBtn = document.getElementById("medTypeDropdownBtn");
-  const typeLabel = btnEl ? btnEl.getAttribute("data-medtype") : null;
-  if (typeBtn) {
-    if (typeLabel) {
-      typeBtn.textContent = `Tipo: ${typeLabel} ▾`;
-      typeBtn.classList.add("active");
-    } else {
-      typeBtn.textContent = "Tipo de remédio ▾";
-      typeBtn.classList.remove("active");
+  // 2) BrasilAPI v2 (fallback com coordenadas)
+  try {
+    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v2/${cepDigits}`, 6000);
+    if (data && (data.city || data.state)) {
+      const lat = Number(data?.location?.coordinates?.latitude);
+      const lng = Number(data?.location?.coordinates?.longitude);
+      const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+      return {
+        cep: formatCepDigits(data.cep || cepDigits),
+        logradouro: data.street || "",
+        bairro: data.neighborhood || "",
+        cidade: data.city || "",
+        uf: data.state || "",
+        coords: hasCoords ? [lat, lng] : null
+      };
+    }
+  } catch (err) {
+    if (String(err && err.message).includes("404")) {
+      return { notFound: true };
     }
   }
-  toggleMedTypeMenu(false);
-  renderMedicamentosList();
-}
 
-function renderMedicamentosList() {
-  const container = document.getElementById("medicamentosListContainer");
-  if (!container) return;
-
-  const qNorm = normalizeSearchText(currentMedQuery);
-  const filtered = medicamentosData.filter(m => {
-    const catMatch = currentMedCat === "todos"
-      ? true
-      : currentMedCat === "favoritos"
-        ? webFavMeds.includes(m.id)
-        : m.categoria === currentMedCat;
-    if (!catMatch) return false;
-    if (!qNorm) return true;
-    const hay = normalizeSearchText(`${m.nome} ${m.dosagem} ${m.principioAtivo || ""} ${m.classe || ""} ${m.badge || ""}`);
-    return hay.includes(qNorm);
-  });
-
-  if (qNorm) {
-    const scoreMed = m => {
-      const nome = normalizeSearchText(m.nome);
-      const pa = normalizeSearchText(m.principioAtivo || "");
-      if (nome === qNorm) return 0;
-      if (nome.startsWith(qNorm)) return 1;
-      if (nome.includes(" " + qNorm)) return 2;
-      if (pa === qNorm || pa.startsWith(qNorm)) return 3;
-      if (nome.includes(qNorm)) return 4;
-      return 5;
-    };
-    filtered.sort((a, b) => (scoreMed(a) - scoreMed(b)) || a.nome.localeCompare(b.nome, "pt-BR"));
+  // 3) BrasilAPI v1 (último fallback)
+  try {
+    const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v1/${cepDigits}`, 6000);
+    if (data && (data.city || data.state)) {
+      return {
+        cep: formatCepDigits(data.cep || cepDigits),
+        logradouro: data.street || "",
+        bairro: data.neighborhood || "",
+        cidade: data.city || "",
+        uf: data.state || "",
+        coords: null
+      };
+    }
+  } catch (err) {
+    if (String(err && err.message).includes("404")) {
+      return { notFound: true };
+    }
   }
 
-  const adminBar = isCurrentUserAdmin() ? `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(21,153,71,0.12); border:1px solid var(--brand-primary);">
-      <span style="font-size:calc(0.75rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Medicamentos</span>
-      <button type="button" class="pill-btn active" onclick="adminAddMedicamento()">+ Novo Medicamento</button>
-    </div>
-  ` : "";
-
-  if (filtered.length === 0) {
-    container.innerHTML = adminBar + `<div class="app-card" style="text-align:center; padding:18px;">Nenhum medicamento encontrado.</div>`;
-    return;
-  }
-
-  const visible = filtered.slice(0, webMedLimit);
-  const summary = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">
-        Exibindo ${visible.length.toLocaleString("pt-BR")} de ${filtered.length.toLocaleString("pt-BR")} medicamento(s)
-      </span>
-      <span style="font-size:calc(0.7rem * var(--font-scale)); color:var(--brand-primary); font-weight:700;">
-        ${webAnvisaLoaded ? "Base Oficial ANVISA + SUS" : "Catálogo SUS / RENAME"}
-      </span>
-    </div>
-  `;
-
-  const cards = visible.map(med => {
-    const isFav = webFavMeds.includes(med.id);
-    const isAlert = webAlertMeds.includes(med.id);
-    const isOpen = webExpandedMedIds.has(med.id);
-    return `
-      <article class="med-card">
-        <div class="med-header" onclick="toggleMedCardExpand(${med.id})" style="cursor:pointer; user-select:none;">
-          <div style="flex:1; min-width:0;">
-            <h3 class="med-name">${med.nome}</h3>
-            <span class="med-dose">${med.dosagem}</span>
-          </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
-            <span class="badge-pill">${med.badge || "SUS / RENAME"}</span>
-            <span style="font-size:calc(0.66rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);">${isOpen ? "Ocultar ▲" : "Detalhes ▼"}</span>
-          </div>
-        </div>
-        <div style="display:${isOpen ? "block" : "none"}; margin-top:8px;">
-          <div class="med-meta-box">
-            <div class="med-row"><strong>Receituário:</strong><span>${med.receita}</span></div>
-            <div class="med-row"><strong>Documentos:</strong><span>${med.docs}</span></div>
-            <div class="med-row"><strong>Unidades:</strong><span>${med.locais}</span></div>
-          </div>
-        </div>
-        <div class="med-actions-bar" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-color);">
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <button type="button" class="pill-btn ${isFav ? "active" : ""}" onclick="event.stopPropagation(); toggleWebFavoriteMed(${med.id})">${isFav ? "★ Salvo" : "☆ Salvar"}</button>
-            <button type="button" class="pill-btn" onclick="event.stopPropagation(); speakWebMedicamento(${med.id})">Ouvir</button>
-            <button type="button" class="pill-btn ${isAlert ? "active" : ""}" onclick="event.stopPropagation(); toggleWebMedAlert(${med.id})">${isAlert ? "✓ Alerta ativo" : "Alerta"}</button>
-            ${isCurrentUserAdmin() ? `
-              <button type="button" class="pill-btn" onclick="event.stopPropagation(); adminEditMedicamento(${med.id})">Editar</button>
-              <button type="button" class="pill-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="event.stopPropagation(); adminDeleteMedicamento(${med.id})">Excluir</button>
-            ` : ""}
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  const rem = filtered.length - visible.length;
-  const moreBtn = rem > 0 ? `<button type="button" class="btn-main" style="margin-top:10px;" onclick="loadMoreMedicamentos()">Carregar mais medicamentos (+${Math.min(30, rem)} de ${rem.toLocaleString("pt-BR")} restantes)</button>` : "";
-  container.innerHTML = adminBar + summary + cards + moreBtn;
+  return null;
 }
 
 function renderFarmaciaPopularResults() {
@@ -5254,126 +2910,3042 @@ function renderFarmaciaPopularResults() {
 
   const qNorm = normalizeSearchText(currentFpQuery);
   const cleanDigits = String(currentFpQuery || "").replace(/\D/g, "");
-  let sourceList = webDynamicCepUnit ? [webDynamicCepUnit, ...farmaciaPopularData] : [...farmaciaPopularData];
 
-  const filtered = sourceList.filter(item => {
-    if (webDynamicCepUnit && item.id === webDynamicCepUnit.id) return true;
-    if (!qNorm) return true;
-    const itemCepDigits = item.cep.replace(/\D/g, "");
-    const hay = normalizeSearchText(`${item.nome} ${item.endereco} ${item.bairro} ${item.cidade} ${item.cep} ${itemCepDigits}`);
-    if (hay.includes(qNorm)) return true;
-    if (cleanDigits.length >= 4 && itemCepDigits.startsWith(cleanDigits.slice(0, 5))) return true;
-    if (webActiveCepResolved && cleanDigits.length === 8) {
-      const resBairro = normalizeSearchText(webActiveCepResolved.bairro);
-      const resCidade = normalizeSearchText(webActiveCepResolved.cidade);
-      if (resBairro && normalizeSearchText(item.bairro).includes(resBairro)) return true;
-      if (resCidade && normalizeSearchText(item.cidade) === resCidade) return true;
+  let sourceList = [...farmaciaPopularData];
+  if (dynamicCepUnit) {
+    sourceList = [dynamicCepUnit, ...sourceList];
+  }
+
+  let results = [];
+  let isProximityMode = false;
+
+  if (activeProximitySearch && Array.isArray(activeProximitySearch.coords)) {
+    isProximityMode = true;
+    const [refLat, refLng] = activeProximitySearch.coords;
+    const targetBairro = activeProximitySearch.bairro || "";
+
+    const withDist = sourceList.map(item => {
+      const [lat, lng] = getPharmacyCoords(item);
+      const dist = haversineDistanceMeters(refLat, refLng, lat, lng);
+      const exactBairro = Boolean(targetBairro) && (
+        normalizeSearchText(item.bairro) === normalizeSearchText(targetBairro) ||
+        normalizeSearchText(item.bairro).includes(normalizeSearchText(targetBairro)) ||
+        normalizeSearchText(targetBairro).includes(normalizeSearchText(item.bairro))
+      );
+      const sameDistrict = isSameNeighborhoodOrDistrict(item.bairro, targetBairro);
+      return { item, dist, exactBairro, sameDistrict };
+    });
+
+    withDist.sort((a, b) => {
+      // Prioriza farmácias no mesmo bairro dentro do raio próximo, depois menor distância Haversine
+      const aCloseBairro = a.exactBairro && a.dist <= 3000 ? 0 : (a.sameDistrict && a.dist <= 3000 ? 1 : 2);
+      const bCloseBairro = b.exactBairro && b.dist <= 3000 ? 0 : (b.sameDistrict && b.dist <= 3000 ? 1 : 2);
+      if (aCloseBairro !== bCloseBairro) return aCloseBairro - bCloseBairro;
+      return a.dist - b.dist;
+    });
+
+    const within3Km = withDist.filter(entry => entry.dist <= 3000);
+    if (within3Km.length >= 3) {
+      results = within3Km.slice(0, 8);
+    } else {
+      results = withDist.slice(0, 8);
     }
-    return false;
-  });
+  } else {
+    const filtered = sourceList.filter(item => {
+      if (dynamicCepUnit && item.id === dynamicCepUnit.id) return true;
+      if (!qNorm) return true;
 
-  if (countLabel) countLabel.textContent = `${filtered.length} unidade(s) em Guarujá`;
-  const adminBar = isCurrentUserAdmin() ? `
+      const itemCepDigits = item.cep.replace(/\D/g, "");
+      const haystack = normalizeSearchText(
+        `${item.nome} ${item.endereco} ${item.bairro} ${item.cidade} ${item.uf} ${item.cep} ${itemCepDigits}`
+      );
+      const textMatch = haystack.includes(qNorm);
+      const cepPrefixMatch = cleanDigits.length >= 4 && itemCepDigits.startsWith(cleanDigits.slice(0, 5));
+      return textMatch || cepPrefixMatch;
+    });
+    results = filtered.map(item => ({ item, dist: null, exactBairro: false, sameDistrict: false }));
+  }
+
+  if (countLabel) {
+    countLabel.textContent = isProximityMode
+      ? `${results.length} unidade(s) próxima(s)`
+      : `${results.length} unidade(s)`;
+  }
+
+  if (results.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 12px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); font-weight:600; color:var(--text-secondary);">
+          Nenhuma unidade localizada para "${currentFpQuery}".
+        </p>
+        <span style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-muted);">
+          Clique em "Buscar" para localizar as farmácias mais próximas desse endereço ou informe um CEP de 8 dígitos.
+        </span>
+      </div>
+    `;
+    return;
+  }
+
+  const adminFpBar = isCurrentUserAdmin() ? `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:rgba(21,153,71,0.12); border:1px solid var(--brand-primary);">
-      <span style="font-size:calc(0.75rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Farmácias</span>
+      <span style="font-size:calc(0.73rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);">Modo Administrador • Farmácias</span>
       <button type="button" class="pill-btn active" onclick="adminAddFarmacia()">+ Nova Farmácia</button>
     </div>
   ` : "";
 
-  if (filtered.length === 0) {
-    container.innerHTML = adminBar + `<div class="app-card" style="text-align:center; padding:18px;">Nenhuma farmácia em Guarujá encontrada para "${currentFpQuery}".</div>`;
-    return;
-  }
-
-  container.innerHTML = adminBar + filtered.map(fp => `
-    <div class="app-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
-        <span class="badge-pill" style="margin:0;">Farmácia em Guarujá</span>
-        <span style="font-size:calc(0.69rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">CEP ${fp.cep}</span>
-      </div>
-      <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; margin-top:4px;">${fp.nome}</h3>
-      <div class="ong-meta-list">
-        <div class="ong-meta-row">${ICONS.pin}<span>${fp.endereco} — ${fp.cidade}/${fp.uf}</span></div>
-        <div class="ong-meta-row">${ICONS.clock}<span>${fp.horario}</span></div>
-        <div class="ong-meta-row">${ICONS.phone}<span>${fp.telefone}</span></div>
-      </div>
-      <p style="font-size:calc(0.72rem * var(--font-scale)); color:var(--brand-primary); font-weight:600; margin-top:8px;">${fp.beneficios}</p>
-      ${isCurrentUserAdmin() ? `
-        <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
-          <button type="button" class="pill-btn" onclick="adminEditFarmacia(${fp.id})">Editar</button>
-          <button type="button" class="pill-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="adminDeleteFarmacia(${fp.id})">Excluir</button>
+  container.innerHTML = adminFpBar + results.map(({ item: fp, dist }) => {
+    const distLabel = Number.isFinite(dist) ? formatEstimatedDistance(dist) : "";
+    return `
+      <div class="app-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+          <span class="badge-pill" style="margin:0;">Farmácia Popular Credenciada</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${distLabel ? `<span class="fp-distance-badge" title="Distância estimada até o endereço pesquisado">${distLabel}</span>` : ""}
+            <span style="font-size:calc(0.69rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">CEP ${fp.cep}</span>
+          </div>
         </div>
-      ` : ""}
-    </div>
-  `).join("");
+        <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; color:var(--text-primary); margin-top:4px;">
+          ${fp.nome}
+        </h3>
+        <div class="ong-meta-list">
+          <div class="ong-meta-row">
+            ${ICONS.pin}
+            <span>${fp.endereco} — ${fp.bairro}, ${fp.cidade}/${fp.uf}</span>
+          </div>
+          <div class="ong-meta-row">
+            ${ICONS.clock}
+            <span>${fp.horario}</span>
+          </div>
+          <div class="ong-meta-row">
+            ${ICONS.phone}
+            <span>${fp.telefone}</span>
+          </div>
+        </div>
+        <p style="font-size:calc(0.72rem * var(--font-scale)); color:var(--brand-primary); font-weight:600; margin-top:8px;">
+          ${fp.beneficios}
+        </p>
+        <div style="display:flex; justify-content:flex-end; margin-top:10px; flex-wrap:wrap; gap:6px;">
+          <button
+            type="button"
+            class="pill-btn active"
+            onclick="focusFarmaciaPopularOnMap(${fp.id})"
+          >
+            ${ICONS.pin}
+            <span>Visualizar no Mapa</span>
+          </button>
+          ${isCurrentUserAdmin() ? `
+            <button type="button" class="pill-btn" onclick="adminEditFarmacia(${fp.id})">Editar</button>
+            <button type="button" class="pill-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="adminDeleteFarmacia(${fp.id})">Excluir</button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 async function lookupCepViaApi(cepDigits) {
   const statusBox = document.getElementById("fpCepApiStatus");
-  const reqId = ++webLatestCepRequestId;
+  const requestId = ++latestCepRequestId;
+
   if (statusBox) {
     statusBox.style.display = "block";
-    statusBox.textContent = `Consultando CEP ${formatCepDigits(cepDigits)}...`;
+    statusBox.textContent = `Consultando CEP ${formatCepDigits(cepDigits)} e calculando farmácias mais próximas...`;
   }
+
   const resolved = await fetchCepDetails(cepDigits);
-  if (reqId !== webLatestCepRequestId) return;
+  if (requestId !== latestCepRequestId) return;
+
   if (resolved && resolved.notFound) {
-    webActiveCepResolved = null;
-    webDynamicCepUnit = null;
-    if (statusBox) statusBox.textContent = `CEP ${formatCepDigits(cepDigits)} não localizado na base nacional.`;
+    activeCepResolved = null;
+    dynamicCepUnit = null;
+    activeProximitySearch = null;
+    if (statusBox) {
+      statusBox.textContent = `CEP ${formatCepDigits(cepDigits)} não localizado na base nacional. Verifique os 8 números informados.`;
+    }
     renderFarmaciaPopularResults();
     return;
   }
+
   if (resolved) {
-    webActiveCepResolved = resolved;
-    const log = resolved.logradouro || "CEP geral";
-    if (statusBox) {
-      statusBox.innerHTML = `<strong>Endereço identificado (${resolved.cep}):</strong><br>${log} — ${resolved.bairro || "Centro"}, ${resolved.cidade}/${resolved.uf}`;
+    activeCepResolved = resolved;
+    const bairro = resolved.bairro || "";
+    const cidade = resolved.cidade || "Guarujá";
+    const uf = resolved.uf || "SP";
+    const logradouro = resolved.logradouro || "CEP geral do município";
+
+    const nominatimQuery = [resolved.logradouro, resolved.bairro, `${cidade}, ${uf}, Brasil`]
+      .filter(Boolean)
+      .join(", ");
+
+    let geoCoords = resolved.coords || null;
+    let geoSource = geoCoords ? "brasilapi" : "";
+    if (!geoCoords) {
+      const geo = await geocodeAddressViaNominatim(nominatimQuery, bairro, cepDigits);
+      if (requestId !== latestCepRequestId) return;
+      if (geo && geo.coords) {
+        geoCoords = geo.coords;
+        geoSource = geo.source;
+      }
     }
-    webDynamicCepUnit = null;
+
+    if (geoCoords) {
+      activeProximitySearch = {
+        coords: geoCoords,
+        bairro,
+        label: `${logradouro}${bairro ? ` — ${bairro}` : ""}, ${cidade}/${uf}`,
+        source: geoSource
+      };
+    } else {
+      activeProximitySearch = null;
+    }
+
+    if (statusBox) {
+      const geoNote = geoSource === "fallback"
+        ? " (proximidade estimada pela região/bairro)"
+        : " (ordenadas por distância real)";
+      statusBox.innerHTML = `
+        <strong>Endereço identificado (${resolved.cep}):</strong><br>
+        ${logradouro}${bairro ? ` — ${bairro}` : ""}, ${cidade}/${uf}<br>
+        <span style="font-size:calc(0.7rem * var(--font-scale)); color:var(--brand-primary);">Exibindo apenas as farmácias mais próximas${geoNote}.</span>
+      `;
+    }
+
+    const hasCityMatch = farmaciaPopularData.some(
+      f => normalizeSearchText(f.cidade) === normalizeSearchText(cidade)
+    );
+
+    if (!hasCityMatch) {
+      dynamicCepUnit = {
+        id: 999,
+        nome: `Rede Credenciada Farmácia Popular — ${bairro || cidade}`,
+        endereco: `Região de ${logradouro}${bairro ? ` — ${bairro}` : ""}`,
+        bairro: bairro || cidade,
+        cidade: cidade,
+        uf: uf,
+        cep: resolved.cep,
+        telefone: "136 (Ouvidoria SUS)",
+        horario: "Seg a Sáb, 08h às 20h",
+        coords: geoCoords || [-23.9750, -46.2550],
+        beneficios: "Atendimento pelo Programa Farmácia Popular mediante CPF, documento com foto e receita médica"
+      };
+    } else {
+      dynamicCepUnit = null;
+    }
+
+    renderFarmaciaPopularResults();
+  } else {
+    activeCepResolved = null;
+    dynamicCepUnit = null;
+    const fallbackCoords = resolveBairroFallbackCoords("", cepDigits);
+    if (fallbackCoords) {
+      activeProximitySearch = {
+        coords: fallbackCoords,
+        bairro: "",
+        label: `CEP ${formatCepDigits(cepDigits)}`,
+        source: "fallback"
+      };
+      if (statusBox) {
+        statusBox.textContent = `Sem resposta do ViaCEP agora — exibindo farmácias mais próximas da faixa de CEP ${formatCepDigits(cepDigits)}.`;
+      }
+    } else {
+      activeProximitySearch = null;
+      if (statusBox) {
+        statusBox.textContent = "Não foi possível consultar o servidor de CEP agora. Verifique sua conexão e tente novamente.";
+      }
+    }
     renderFarmaciaPopularResults();
   }
+}
+
+async function lookupAddressProximity(addressQuery) {
+  const trimmed = String(addressQuery || "").trim();
+  const statusBox = document.getElementById("fpCepApiStatus");
+  if (!trimmed) {
+    activeProximitySearch = null;
+    if (statusBox) statusBox.style.display = "none";
+    renderFarmaciaPopularResults();
+    return;
+  }
+
+  const requestId = ++latestCepRequestId;
+  if (statusBox) {
+    statusBox.style.display = "block";
+    statusBox.textContent = `Calculando farmácias mais próximas de "${trimmed}"...`;
+  }
+
+  const geo = await geocodeAddressViaNominatim(`${trimmed}, Guarujá, SP`, trimmed, "");
+  if (requestId !== latestCepRequestId) return;
+
+  if (geo && geo.coords) {
+    activeProximitySearch = {
+      coords: geo.coords,
+      bairro: trimmed,
+      label: trimmed,
+      source: geo.source
+    };
+    if (statusBox) {
+      statusBox.innerHTML = `
+        <strong>Localização de referência:</strong> ${trimmed} — Guarujá/SP<br>
+        <span style="font-size:calc(0.7rem * var(--font-scale)); color:var(--brand-primary);">Exibindo apenas as farmácias mais próximas (ordenadas por distância).</span>
+      `;
+    }
+  } else {
+    activeProximitySearch = null;
+    if (statusBox) {
+      statusBox.textContent = `Buscando correspondências por texto para "${trimmed}".`;
+    }
+  }
+  renderFarmaciaPopularResults();
 }
 
 function searchFarmaciaPopularLive(val) {
   currentFpQuery = val;
   const statusBox = document.getElementById("fpCepApiStatus");
   const digits = String(val || "").replace(/\D/g, "");
+  clearTimeout(fpAddressDebounceTimer);
+
+  if (!String(val || "").trim()) {
+    latestCepRequestId++;
+    activeCepResolved = null;
+    dynamicCepUnit = null;
+    activeProximitySearch = null;
+    if (statusBox) statusBox.style.display = "none";
+    renderFarmaciaPopularResults();
+    return;
+  }
+
   if (digits.length === 8) {
     lookupCepViaApi(digits);
-  } else {
-    webLatestCepRequestId++;
-    webActiveCepResolved = null;
-    webDynamicCepUnit = null;
-    if (statusBox) statusBox.style.display = "none";
+    return;
   }
+
+  latestCepRequestId++;
+  activeCepResolved = null;
+  dynamicCepUnit = null;
+
+  // Se o texto corresponde a um bairro conhecido, já aplica proximidade imediatamente
+  const knownCoords = resolveBairroFallbackCoords(val);
+  if (knownCoords) {
+    activeProximitySearch = {
+      coords: knownCoords,
+      bairro: val.trim(),
+      label: val.trim(),
+      source: "fallback"
+    };
+    if (statusBox) {
+      statusBox.style.display = "block";
+      statusBox.innerHTML = `<strong>Proximidade:</strong> ${val.trim()} — Guarujá/SP`;
+    }
+    renderFarmaciaPopularResults();
+    return;
+  }
+
+  activeProximitySearch = null;
+  if (statusBox) statusBox.style.display = "none";
   renderFarmaciaPopularResults();
+
+  // Para endereços digitados (ex.: "Av. Oswaldo Cruz"), geocodifica após pausa curta
+  if (String(val).trim().length >= 5) {
+    fpAddressDebounceTimer = setTimeout(() => {
+      lookupAddressProximity(val);
+    }, 650);
+  }
 }
 
 function handleFarmaciaPopularSearch(e) {
   e.preventDefault();
   const input = document.getElementById("fpSearchInput");
-  if (input) searchFarmaciaPopularLive(input.value);
+  if (!input) return;
+  const val = input.value.trim();
+  const digits = val.replace(/\D/g, "");
+  clearTimeout(fpAddressDebounceTimer);
+  currentFpQuery = val;
+
+  document.querySelectorAll("[data-fpquick]").forEach(b => b.classList.remove("active"));
+  if (!val) {
+    const allBtn = document.querySelector('[data-fpquick="todos"]');
+    quickFilterFarmaciaPopular("", allBtn);
+    return;
+  }
+  if (digits.length === 8) {
+    lookupCepViaApi(digits);
+  } else {
+    lookupAddressProximity(val);
+  }
 }
 
 function quickFilterFarmaciaPopular(term, btnEl) {
-  webLatestCepRequestId++;
-  webActiveCepResolved = null;
-  webDynamicCepUnit = null;
-  currentFpQuery = term;
+  latestCepRequestId++;
+  clearTimeout(fpAddressDebounceTimer);
+  activeCepResolved = null;
+  dynamicCepUnit = null;
+  const outroWrap = document.getElementById("fpBairroOutroWrap");
+  const outroInput = document.getElementById("fpBairroOutroInput");
   const input = document.getElementById("fpSearchInput");
-  if (input) input.value = term;
   const statusBox = document.getElementById("fpCepApiStatus");
-  if (statusBox) statusBox.style.display = "none";
+
   document.querySelectorAll("[data-fpquick]").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
+
+  if (term === "Outros") {
+    if (outroWrap) outroWrap.style.display = "block";
+    if (outroInput) outroInput.focus();
+    return;
+  }
+
+  if (outroWrap) outroWrap.style.display = "none";
+  if (outroInput) outroInput.value = "";
+  currentFpQuery = term;
+  if (input) input.value = term;
+
+  if (!term) {
+    activeProximitySearch = null;
+    if (statusBox) statusBox.style.display = "none";
+    renderFarmaciaPopularResults();
+    return;
+  }
+
+  const coords = resolveBairroFallbackCoords(term);
+  if (coords) {
+    activeProximitySearch = {
+      coords,
+      bairro: term,
+      label: term,
+      source: "fallback"
+    };
+    if (statusBox) {
+      statusBox.style.display = "block";
+      statusBox.innerHTML = `<strong>Bairro selecionado:</strong> ${term} — exibindo as farmácias mais próximas.`;
+    }
+  } else {
+    activeProximitySearch = null;
+    if (statusBox) statusBox.style.display = "none";
+  }
   renderFarmaciaPopularResults();
 }
 
+function handleFpBairroOutroInput(val) {
+  currentFpQuery = val;
+  const input = document.getElementById("fpSearchInput");
+  if (input) input.value = val;
+  searchFarmaciaPopularLive(val);
+}
+
+function searchFpBairroOutroProximity() {
+  const outroInput = document.getElementById("fpBairroOutroInput");
+  if (!outroInput) return;
+  const val = outroInput.value.trim();
+  if (!val) {
+    showToast("Digite o nome do seu bairro para buscar.");
+    outroInput.focus();
+    return;
+  }
+  currentFpQuery = val;
+  lookupAddressProximity(val);
+}
+
+function focusFarmaciaPopularOnMap(id) {
+  const allUnits = dynamicCepUnit ? [dynamicCepUnit, ...farmaciaPopularData] : farmaciaPopularData;
+  const unit = allUnits.find(u => u.id === id);
+  if (!unit) return;
+
+  openAppScreen("mapa");
+  mapShowPharmacies = true;
+  const phBtn = document.getElementById("btnMapTogglePharmacies");
+  if (phBtn) {
+    phBtn.classList.add("active");
+    phBtn.setAttribute("aria-pressed", "true");
+  }
+  const popFilterBtn = document.querySelector('[data-mapfilter="popular"]');
+  filterMapPoints("popular", popFilterBtn);
+
+  setTimeout(() => {
+    const coords = getPharmacyCoords(unit);
+    if (leafletMapInstance && coords) {
+      leafletMapInstance.invalidateSize();
+      leafletMapInstance.setView(coords, 16, { animate: true });
+    }
+    showToast(`Localização destacada: ${unit.nome}`);
+  }, 260);
+}
+
+/* ==========================================================================
+6. UPLOAD E PRÉVIA DE IMAGENS DA GALERIA
+   ========================================================================== */
+function handleImageFileSelect(inputEl, wrapId, imgId) {
+  const file = inputEl.files && inputEl.files[0];
+  const wrap = document.getElementById(wrapId);
+  const img = document.getElementById(imgId);
+
+  if (!file || !wrap || !img) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    img.src = evt.target.result;
+    img.setAttribute("data-attached", evt.target.result);
+    wrap.style.display = "block";
+    showToast("Imagem carregada com sucesso.");
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearSelectedImage(inputId, wrapId, imgId) {
+  const inputEl = document.getElementById(inputId);
+  const wrap = document.getElementById(wrapId);
+  const img = document.getElementById(imgId);
+
+  if (inputEl) inputEl.value = "";
+  if (img) {
+    img.src = "";
+    img.removeAttribute("data-attached");
+  }
+  if (wrap) wrap.style.display = "none";
+}
+
+/* ==========================================================================
+7. NOTÍCIAS, COMUNIDADE, SISTEMA DE APOIO E FEEDBACKS
+   ========================================================================== */
+let newsData = [
+  {
+    "id": 5000,
+    "tag": "SAÚDE",
+    "title": "Canetas podem ajudar a controlar ganho de peso causado por antipsicótico",
+    "date": "01 Dez 2026 • 05:00",
+    "desc": "Canetas emagrecedoras podem controlar ganho de peso por antipsicóticos, mas o tema ainda divide opiniões de especialistas",
+    "img": "https://images.metroimg.com/2026/10/canetas-emagrecedoras-retratutide-ozempic-glp1.jpg",
+    "fullText": "Os antipsicóticos são uma classe de medicamentos que atuam no sistema nervoso central para diminuir ou controlar sintomas de psicose, incluindo delírios, alucinações e pensamentos desorganizados. Entre os efeitos colaterais que os pacientes podem apresentar está o aumento de peso. É justamente contra esse efeito que as canetas emagrecedoras podem atuar como tratamento complementar à terapia psiquiátrica e evitar o abandono da abordagem terapêutica. Porém, o tema ainda divide as opiniões de especialistas, pois há poucos estudos sobre o tema. “Alguns antidepressivos, antipsicóticos e estabilizadores do humor podem provocar alterações metabólicas, aumento do apetite e ganho de peso. Medicamentos como a semaglutida e a tirzepatida podem atuar sobre os mecanismos cerebrais de fome e saciedade, além de favorecerem o controle glicêmico, melhorando a saúde metabólica e contribuindo para a adesão ao tratamento psiquiátrico ”, explica o psiquiatra Oswaldo Petermann Neto, que atua na plataforma digital Doctoralia. Por outro lado, apesar de cumprirem um papel importante na adesão ao tratamento, o psiquiatra Ervin Cotrik, da Associação Brasileira de Psiquiatria (ABP), avalia que ainda é necessário ter cautela na inclusão das canetas emagrecedoras como tratamento complementar. “Ainda precisamos de mais estudos que comprovem sua segurança e eficácia especificamente em pessoas com transtornos psiquiátricos”, considera o médico. Quando as canetas não são recomendadas ou exigem cautela Mesmo que antipsicóticos provoquem aumento de peso, não é todo paciente que tem recomendação para utilizar as canetas emagrecedoras. Os medicamentos agonistas de GLP-1 não são recomendados na gestação e na amamentação, nem para indivíduos com histórico pessoal ou familiar de carcinoma medular de tireoide ou de neoplasia endócrina múltipla tipo 2, ou para pessoas com histórico de pancreatite, esvaziamento lento do estômago, doença na vesícula ou doença grave nos rins ou fígado. Quanto à relação direta entre as canetas e algum medicamento psiquiátrico, destaca-se o uso conjunto com a clozapina, um antipsicótico indicado para casos de esquizofrenia que não responderam a outros tratamentos. Um estudo recente, publicado em novembro, na revista The Lancet Psychiatry , conduzido por Cotrik e pelo psiquiatra Antônio Geraldo da Silva, presidente da ABP, apontou que o uso em conjunto de clozapina e canetas emagrecedoras pode aumentar o risco gastrointestinal ligado à associação dos dois medicamentos. “A clozapina, por si só, pode deixar o intestino muito mais lento. Como os agonistas do receptor de GLP-1 também retardam o esvaziamento do estômago e podem alterar o trânsito intestinal, a combinação exige cautela e acompanhamento ativo do funcionamento do intestino, pelo risco potencial de prisão de ventre grave, paralisia do intestino e até obstrução”, explica Cotrik. O especialista ainda afirma que o efeito precisa ser medido por outros estudos, mas que os resultados apontam que deve haver prudência no uso associado da clozapina com as canetas emagrecedoras. As canetas podem trazer um benefício extra ao tratamento psiquiátrico? Os membros da ABP reforçam que a relação entre as canetas emagrecedoras e o uso de medicamentos psiquiátricos ainda é uma área de pesquisa recente , porém que tem crescido rapidamente. Por conta disso, as evidências ainda são consideradas insuficientes para tornar os medicamentos agonistas de GLP-1 uma solução complementar capaz de potencializar o tratamento psiquiátrico. Entre as preocupações dos especialistas está a de que a utilização desses medicamentos possa desencadear e agravar transtornos alimentares restritivos, como a anorexia nervosa. “Por isso, o histórico alimentar deve ser avaliado antes da prescrição. Ainda precisamos de mais estudos em pessoas com transtornos psiquiátricos”, avalia o presidente da ABP.",
+    "link": "https://www.metropoles.com/saude/canetas-podem-ajudar-a-controlar-ganho-de-peso-causado-por-antipsicotico"
+  },
+  {
+    "id": 5001,
+    "tag": "SAÚDE",
+    "title": "Informações no rótulo ajudam a identificar produtos sem registro na Anvisa",
+    "date": "01 Dez 2026 • 05:00",
+    "desc": "Consumidores devem observar as informações obrigatórias nas embalagens e consultar a regularidade dos itens antes da compra",
+    "img": "https://images.metroimg.com/2026/12/olhar-rotulos-produtos-metropoles.jpg",
+    "fullText": "Comprar um cosmético ou produto de limpeza exige atenção a informações que vão além da marca e do preço. Itens sem controle sanitário podem ter substâncias em concentrações diferentes das declaradas, conter contaminantes e causar problemas de saúde. Para evitar riscos, o consumidor deve conferir se o produto está regularizado na Agência Nacional de Vigilância Sanitária ( Anvisa ). Uma das formas de conferir a situação do produto é olhar o rótulo . Cosméticos, detergentes, desinfetantes e alvejantes devem trazer um número de regularização, que pode corresponder ao registro ou à notificação na Anvisa. O que conferir no rótulo antes de comprar O rótulo é uma das principais ferramentas para verificar a regularidade do produto e identificar quem responde por sua fabricação ou importação. Segundo Bruno Rios, gerente de Cosméticos e Saneantes da Anvisa, as informações devem estar em português, ser legíveis e permanecer fixadas na embalagem. Entre os dados obrigatórios estão o nome e a finalidade do produto, o número de regularização na Anvisa, a razão social, o CNPJ, o endereço e o telefone do Serviço de Atendimento ao Consumidor (SAC) do fabricante ou importador. A embalagem também deve informar a composição, o lote, a data de fabricação, o prazo de validade, o modo de uso, os cuidados necessários, as advertências e as orientações de primeiros socorros. Nos produtos de limpeza, o rótulo deve indicar ainda o teor do princípio ativo. No caso dos itens importados, é obrigatória uma etiqueta complementar em português com os dados do importador legal e o número de regularização. Leia também Saúde Médicos alertam que uso de cosméticos falsos pode causar danos à saúde Brasil Anvisa apreende lotes de medicamentos contra câncer falsos; veja quais Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe dois tira-manchas à base de percarbonato. Veja marcas Rios orienta que o consumidor confira essas informações e consulte o número no portal da Anvisa . A compra deve ser feita em estabelecimentos regulares, com emissão de nota fiscal. Produtos sem rótulo ou lacre, vendidos a granel ou fracionados, como em galões sem identificação ou garrafas PET reaproveitadas, devem ser evitados . Esse tipo de comercialização não é permitido . Também é preciso desconfiar de embalagens com rótulos caseiros ou mal impressos, sem CNPJ ou com apenas um número de WhatsApp ou perfil em rede social como contato. Outros sinais de alerta são a ausência de etiqueta em português em produtos importados, promessas de cura ou efeitos milagrosos e preços muito abaixo dos praticados no mercado. Como consultar produtos irregulares e fazer denúncias Para verificar se um produto foi proibido, suspenso ou retirado do mercado, o consumidor pode acessar o Portal de Consultas da Anvisa, entrar na área de Empresas, Fiscalização e Monitoramento de Produtos e selecionar Produtos Irregulares. As decisões sobre produtos irregulares também podem ser consultadas na página de Fiscalização e Monitoramento da agência. Denúncias sobre a venda desses produtos em mercados, feiras, lojas ou por vendedores ambulantes devem ser encaminhadas à Vigilância Sanitária do município ou do estado. Também é possível registrar denúncias diretamente à Anvisa pelo telefone 0800 642 9782 , pelos canais de atendimento no site da agência ou pela plataforma Fala.BR , selecionando a opção “Denúncia”. Para ajudar na investigação, é importante informar o nome do produto, enviar fotos do rótulo e indicar o local onde ele está sendo vendido. Produtos irregulares podem causar intoxicações A falta de controle sanitário na fabricação pode fazer com que um produto tenha composição diferente da informada no rótulo , concentração inadequada de substâncias ou contaminantes. Isso compromete a segurança e, em alguns casos, a eficácia do item. Segundo Leslie Corrêa, especialista em toxicologia regulatória do GETox Regulatório da Sociedade Brasileira de Toxicologia (SBTox), produtos adulterados ou fabricados sem controle sanitário podem provocar irritações, dermatites de contato, queimaduras químicas, lesões oculares, problemas respiratórios e intoxicações. A gravidade depende das substâncias presentes, da quantidade e do tempo de exposição. “Os produtos de limpeza clandestinos ou sem procedência conhecida podem expor o consumidor a riscos por meio da inalação de vapores, do contato com a pele e os olhos ou da ingestão acidental. Além dos riscos à saúde, esses itens podem não ter a eficácia de limpeza ou desinfecção anunciada”, explica a pesquisadora. Cosméticos podem provocar alergias e queimaduras O dermatologista Rafael Parisi, do Hospital Brasília, destaca que entre as reações mais comuns provocadas por cosméticos está a dermatite de contato, uma inflamação da pele que pode ocorrer por irritação ou alergia. Os sintomas incluem ardor, coceira, vermelhidão, inchaço e descamação. As mãos, o rosto, as pálpebras e o couro cabeludo estão entre as regiões mais afetadas. A reação, porém, nem sempre aparece no local onde o produto foi aplicado. “Uma tintura de cabelo, por exemplo, pode provocar coceira nas orelhas e inchaço nas pálpebras”, diz o médico. O especialista orienta interromper o uso se houver ardor intenso durante a aplicação. Reações alérgicas também podem surgir horas ou dias depois, com coceira, inchaço e descamação. Se os sintomas persistirem ou piorarem mesmo após a suspensão do produto, é necessário procurar avaliação médica. Dor forte, bolhas, feridas extensas, dor nos olhos ou visão embaçada exigem atendimento de urgência. Dificuldade para respirar, sensação de garganta fechando ou inchaço da língua são sinais de emergência. Nesses casos, é preciso acionar o Serviço de Atendimento Móvel de Urgência (Samu), pelo telefone 192. O que fazer em caso de contato ou intoxicação Em caso de exposição acidental, interrompa o contato com o produto. Se houver inalação, leve a pessoa para um local aberto e ventilado. No contato com a pele ou os olhos, lave a região com água corrente em abundância. Se houver ingestão, não provoque vômito nem tente neutralizar a substância. O Disque-Intoxicação atende gratuitamente, 24 horas por dia, pelo telefone 0800 722 6001. Sempre que possível, preserve a embalagem ou o rótulo para ajudar na identificação do produto.",
+    "link": "https://www.metropoles.com/saude/informacoes-no-rotulo-ajudam-a-identificar-produtos-sem-registro-na-anvisa"
+  },
+  {
+    "id": 5002,
+    "tag": "SAÚDE",
+    "title": "Saúde do coração: segredo não é só cortar carboidratos e gorduras",
+    "date": "30 Nov 2026 • 18:59",
+    "desc": "Estudo com quase 200 mil pessoas acompanhadas por 30 anos associa dietas de melhor qualidade a menor risco de doença coronariana",
+    "img": "https://images.metroimg.com/2026/05/alimentacao-saudavel.jpg",
+    "fullText": "A saúde do coração depende mais da qualidade dos alimentos consumidos do que simplesmente da quantidade de carboidratos ou gorduras na dieta . É o que indica um estudo liderado por pesquisadores da Universidade Harvard, nos Estados Unidos, que acompanhou quase 200 mil pessoas por cerca de 30 anos. O trabalho, publicado em fevereiro no Journal of the American College of Cardiology , identificou que pessoas que seguiam dietas com baixo teor de carboidratos ou de gordura, mas priorizavam alimentos de boa qualidade, apresentavam menor risco de desenvolver doença arterial coronariana, uma das principais causas de infarto . A diferença estava nos alimentos escolhidos. Dietas com maior presença de vegetais, frutas, grãos integrais e gorduras saudáveis foram associadas a melhores indicadores cardiovasculares. Já dietas com mais produtos processados e proteínas ou gorduras de origem animal não apresentaram os mesmos benefícios. “Não se trata simplesmente de cortar carboidratos ou gorduras, mas sim da qualidade dos alimentos que as pessoas escolhem para compor essas dietas”, afirma Zhiyuan Wu, epidemiologista de Harvard e líder da pesquisa. Qualidade da alimentação faz diferença Os pesquisadores observaram que participantes que mantinham dietas de melhor qualidade apresentavam níveis mais altos de HDL, conhecido como colesterol bom, e níveis mais baixos de gorduras no sangue e de marcadores inflamatórios. Esses participantes também tiveram menor risco de desenvolver doença arterial coronariana em comparação com pessoas que seguiam dietas com menor qualidade nutricional. Leia também Saúde Alimentação saudável e menos açúcar podem reduzir o risco de demência Vida & Estilo Alimentação saudável: comer bem custa menos do que você pode imaginar Saúde Alimentação saudável ajuda no combate à calvície. Veja melhores opções Saúde Nutrólogo ensina como adotar uma alimentação saudável em 2026 Os resultados foram semelhantes tanto entre aqueles que adotavam uma alimentação com baixo teor de carboidratos quanto entre os que priorizavam a redução de gorduras. Isso indica que não é necessário excluir completamente um desses grupos de nutrientes para cuidar do coração. “Focar apenas na composição nutricional, e não na qualidade dos alimentos, pode não trazer benefícios para a saúde”, destaca Wu. Estudo acompanhou participantes por décadas A pesquisa reuniu dados de quase 200 mil homens e mulheres dos Estados Unidos, acompanhados por aproximadamente 30 anos. Ao todo, o período de observação correspondeu a mais de 5,2 milhões de pessoas-ano. Os resultados, porém, têm limitações. As informações sobre alimentação foram fornecidas pelos próprios participantes, que eram profissionais da área da saúde. Por isso, podem ter maior conhecimento sobre hábitos saudáveis e acesso a cuidados médicos do que a população em geral. A conclusão dos autores é que uma alimentação com vegetais, frutas, grãos integrais e gorduras saudáveis pode favorecer a saúde cardiovascular, independentemente de a pessoa optar por reduzir carboidratos ou gorduras.",
+    "link": "https://www.metropoles.com/saude/saude-do-coracao-segredo-nao-esta-em-cortar-carboidratos-e-gorduras"
+  },
+  {
+    "id": 5003,
+    "tag": "SAÚDE",
+    "title": "Combinação de exercício e melatonina pode prevenir perda óssea na menopausa",
+    "date": "30 Nov 2026 • 14:55",
+    "desc": "Estudo da UFSCar mostrou que a associação aumentou a concentração de cálcio e a resistência dos ossos em animais após 12 semanas",
+    "img": "https://images.metroimg.com/2026/11/mulher-fazendo-natacao.jpg",
+    "fullText": "A combinação de atividade física e melatonina pode ajudar a proteger os ossos contra a perda de massa óssea associada à menopausa . A conclusão é de um estudo da Universidade Federal de São Carlos (UFSCar), publicado em abril na revista Hormone and Metabolic Research. Nos experimentos, feitos com ratas, a associação das duas intervenções aumentou a concentração de minerais nos ossos e melhorou a resistência a fraturas. A perda de estrogênio durante a menopausa favorece a redução da massa óssea e aumenta o risco de osteoporose. Para investigar formas de reduzir esse processo, os pesquisadores avaliaram os efeitos da prática de exercícios e da administração de melatonina , hormônio conhecido por regular o ciclo do sono e que também pode participar da formação do tecido ósseo. “O exercício físico já é reconhecido por estimular o fortalecimento dos ossos por meio da contração muscular, enquanto cada vez mais estudos demonstram que a melatonina também pode favorecer a formação do tecido ósseo”, explica Wladimir Rafael Beck, pesquisador da UFSCar e coautor do estudo, à Fapesp. Como foi feito o experimento A equipe utilizou 40 ratas e simulou a menopausa por meio da retirada dos ovários, procedimento que interrompe a produção de estrogênio. Depois, os animais foram divididos em quatro grupos. Um não recebeu intervenção, outro recebeu melatonina, um terceiro praticou exercícios e o último combinou as duas estratégias. Os treinos consistiram em sessões de natação de 30 minutos, cinco vezes por semana, durante 12 semanas. Já a melatonina foi administrada diariamente, em uma dose de 10 miligramas por quilo de peso corporal. Ao fim do período, os pesquisadores analisaram o fêmur dos animais para medir a concentração de cálcio e fósforo e avaliar a resistência do tecido ósseo. Leia também Saúde Mulher descobre câncer após confundir menstruação intensa com perimenopausa Pouca vergonha Secura vaginal não é sintoma exclusivo da menopausa, destaca ginecologista Claudia Meireles Ginecologista revela se existem estratégias para retardar a menopausa Pouca vergonha Medo de fazer sexo durante a menopausa pode desencadear quadro de ansiedade Ossos ficaram mais resistentes As ratas que receberam melatonina e fizeram exercícios apresentaram concentração de cálcio no fêmur quase 60% maior do que as do grupo que não recebeu nenhuma intervenção . Nos testes de resistência, os ossos desse grupo suportaram uma carga de ruptura de aproximadamente 200 newtons, enquanto os do grupo de controle suportaram cerca de 150 newtons. “Os principais resultados indicam que os parâmetros que mais responderam à associação de ambas as intervenções foram o aumento da concentração de cálcio e fósforo no fêmur, bem como a capacidade de suportar carga máxima e a rigidez”, afirma Taciane Pejon, primeira autora do estudo e doutoranda na UFSCa. Mais estudos são necessários Apesar dos resultados, os pesquisadores ressaltam que os testes foram feitos em animais. Ainda são necessários estudos para avaliar se a combinação apresenta os mesmos benefícios em mulheres e se é segura para uso. Taciane também chama a atenção para a dose de melatonina utilizada. “Por se tratar de um hormônio, a transferência dessa dose para a clínica precisaria ser mais bem investigada, especialmente em contexto crônico, garantindo segurança em relação aos possíveis efeitos adversos”, afirma. Portanto, os resultados não significam que mulheres na menopausa devam começar a tomar melatonina para proteger os ossos. A pesquisa ainda está em uma etapa experimental.",
+    "link": "https://www.metropoles.com/saude/combinacao-de-exercicio-e-melatonina-pode-prevenir-perda-ossea-na-menopausa"
+  },
+  {
+    "id": 5004,
+    "tag": "SAÚDE",
+    "title": "Novo medicamento para tratamento de câncer de pulmão é aprovado pela Anvisa",
+    "date": "30 Nov 2026 • 12:56",
+    "desc": "Anvisa aprova registro de medicamento da Bayer para câncer de pulmão, mas indicação de uso no Brasil não foi detalhada",
+    "img": "https://images.metroimg.com/2026/06/pulmao.jpg",
+    "fullText": "A Agência Nacional de Vigilância Sanitária ( Anvisa ) aprovou o registro do Hyrnuo, medicamento da farmacêutica Bayer indicado para o tratamento de câncer de pulmão . O produto tem como princípio ativo o sevabertinibe e teve a autorização publicada no Diário Oficial da União (DOU) nesta segunda-feira (30/11). O registro, no entanto, não detalha quais pacientes poderão receber o medicamento no Brasil. Nos Estados Unidos, a agência reguladora (FDA) autorizou o uso do sevabertinibe para adultos com câncer de pulmão de não pequenas células não escamoso, localmente avançado ou metastático, com alterações específicas no gene HER2. Leia também Saúde Anvisa aprova novas canetas de semaglutida e liraglutida no Brasil Saúde Anvisa recolhe sete suplementos da Muwiz e proíbe fibra capilar Fortem Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe anabolizantes e suplementos e apreende 3 medicamentos A primeira autorização da FDA foi concedida em novembro de 2025 e contemplava pacientes que já haviam passado por tratamento sistêmico. Em setembro de 2026, a agência estendeu o uso para pessoas que ainda não tinham recebido esse tipo de terapia. A indicação considera alterações no domínio da tirosina quinase do gene HER2, identificadas por meio de teste autorizado pelo órgão norte-americano.",
+    "link": "https://www.metropoles.com/saude/novo-medicamento-para-tratamento-de-cancer-de-pulmao-e-aprovado-pela-anvisa"
+  },
+  {
+    "id": 5005,
+    "tag": "SAÚDE",
+    "title": "Anvisa aprova novas canetas de semaglutida e liraglutida no Brasil",
+    "date": "30 Nov 2026 • 12:33",
+    "desc": "Novas autorizações incluem substâncias usadas contra diabetes tipo 2 e obesidade, mas preços e datas de lançamento não foram divulgados",
+    "img": "https://images.metroimg.com/2026/08/canetas-emagrecedoras.jpg",
+    "fullText": "A Agência Nacional de Vigilância Sanitária ( Anvisa ) aprovou o registro de duas novas canetas injetáveis à base de semaglutida e liraglutida, substâncias utilizadas em medicamentos para o tratamento de diabetes tipo 2 e obesidade. Os produtos autorizados são o Moduclick, da farmacêutica Althaia, e o Conlira, da Farma Vision. As aprovações foram publicadas no Diário Oficial da União (DOU) nesta segunda-feira (30/11). Os dois medicamentos pertencem à classe dos agonistas do receptor de GLP-1 , que imitam a ação de um hormônio produzido pelo intestino e participam do controle da glicose e do apetite. Quais são as canetas aprovadas? O Moduclick tem semaglutida como princípio ativo e foi registrado pela Althaia S.A. Indústria Farmacêutica. Já o Conlira contém liraglutida e teve o registro concedido à Farma Vision Importação e Exportação de Medicamentos. As duas substâncias já são utilizadas em medicamentos comercializados no Brasil. A semaglutida está presente em produtos como Ozempic e Wegovy , enquanto a liraglutida é o princípio ativo de Saxenda e Victoza. Leia também Saúde Anvisa recolhe sete suplementos da Muwiz e proíbe fibra capilar Fortem Saúde Anvisa proíbe produtos com tirzepatida e retatrutida sem registro Saúde Anvisa proíbe anabolizantes e suplementos e apreende 3 medicamentos Saúde Anvisa aprova novo medicamento para tratar câncer de mama HER2-positivo Apesar de pertencerem à mesma classe, os medicamentos podem ter indicações e esquemas de tratamento diferentes. A aprovação de um produto para diabetes, por exemplo, não significa que ele também esteja autorizado para tratar obesidade. Como funcionam as substâncias? A semaglutida e a liraglutida imitam a ação do GLP-1, hormônio liberado pelo intestino após a alimentação. Ele participa da regulação da glicose no sangue e da sensação de saciedade. Os medicamentos dessa classe estimulam a liberação de insulina quando os níveis de açúcar estão elevados, retardam o esvaziamento do estômago e atuam em regiões do cérebro relacionadas ao apetite. Uma diferença entre as duas substâncias é a frequência de aplicação. A liraglutida costuma ser administrada diariamente, enquanto a semaglutida injetável é aplicada uma vez por semana. Quando chegam às farmácias? Apesar da aprovação da Anvisa, as datas de lançamento e os preços de comercialização do Moduclick e do Conlira ainda não foram informados.",
+    "link": "https://www.metropoles.com/saude/anvisa-aprova-novas-canetas-de-semaglutida-e-liraglutida-no-brasil"
+  },
+  {
+    "id": 5006,
+    "tag": "SAÚDE",
+    "title": "“Emocionado”: pesquisador ganha prêmio do Capes com tese sobre Alzheimer",
+    "date": "30 Nov 2026 • 05:00",
+    "desc": "O Grande Prêmio Capes de Tese 2026, é uma das principais distinções acadêmicas do Brasil e premia as melhores de doutorado no país",
+    "img": "https://images.metroimg.com/2026/11/pesquisador-premio-alzheimer.jpeg",
+    "fullText": "O médico e biomédico João Pedro Ferrari Souza foi o vencedor do Grande Prêmio Capes de Tese 2026, uma das principais distinções acadêmicas do Brasil. Doutor pela Universidade Federal do Rio Grande do Sul (UFRGS), Souza venceu na categoria de Ciências Biológicas, da Saúde e Agrárias com uma tese que investigou os impactos dos processos inflamatórios, fatores genéticos e riscos vasculares para a progressão do Alzheimer. Criado em 2005, o prêmio é a maior honraria concedida pela Coordenação de Aperfeiçoamento de Pessoal de Nível Superior (Capes) às teses de conclusão de doutorado do Brasil. A Capes é vinculada ao Ministério da Educação (MEC). Segundo a Capes, entre os critérios para levar a honraria estão originalidade do trabalho, relevância para o desenvolvimento científico, tecnológico, cultural, social e de inovação e o valor agregado pelo sistema educacional ao candidato. “Confesso que, quando recebi a notícia do prêmio, fiquei muito emocionado. Foi algo que mexeu bastante comigo, afinal, esse é o maior reconhecimento que temos no país para uma tese de doutorado. Acredito que esse prêmio é, acima de tudo, uma celebração da ciência brasileira”, diz o vencedor em entrevista ao Metrópoles . Segundo Souza, as descobertas do trabalho ajudarão, de forma significativa, a melhorar o entendimento sobre o Alzheimer para, quem sabe, um dia criar novas formas de prevenção à doença ou até cura. “Ainda falta muito nessa luta, mas acredito que o prêmio também demonstra uma validação de que estamos no caminho certo. Creio que é possível vencer o Alzheimer, e a ciência é o único caminho para que isso seja possível”, ressalta o pesquisador, que recebeu a honraria em 12 de novembro. Como é a tese sobre Alzheimer feita pelo cientista O objetivo do trabalho era analisar a contribuição de três fatores determinantes para a progressão da doença: a inflamação do cérebro – também chamada de neuroinflamação –, os fatores genéticos e as condições cardiovasculares. De acordo com o pesquisador, os resultados ajudariam a responder à pergunta central do estudo: “Por que duas pessoas com características semelhantes podem apresentar trajetórias tão diferentes na progressão do Alzheimer?” Inicialmente, o pesquisador focou em dois tipos de células: os astrócitos, que ajudam os neurônios e mantêm o funcionamento do cérebro, e as micróglias, que atuam na defesa imunológica do sistema nervoso central. Ao investigar biomarcadores em pacientes com Alzheimer, Souza descobriu que alterações associadas aos astrócitos favorecem o desenvolvimento da doença . O achado demonstra que a causa e a progressão da condição vão além do acúmulo da proteína beta-amiloide no cérebro , apontado por muito tempo como um dos principais fatores para o desenvolvimento do Alzheimer. Estudos anteriores feitos com animais já mostravam que os astrócitos e as micróglias se comunicam e a última poderia fazer o primeiro reagir, caso fosse necessário. No estudo de Souza, foi encontrado o mesmo mecanismo, mostrando o papel importante das células na progressão do quadro. Também foi descoberto no trabalho que o APOEε4, uma variante genética que eleva o risco do Alzheimer, está ligado à ativação das micróglias, além de potencializar os efeitos do acúmulo da proteína tau nas áreas afetadas pela doença . Segundo o estudo, isso ajuda a explicar parte do porquê as pessoas têm trajetórias diferentes em relação à progressão da doença. Fatores modificáveis para o Alzheimer Outro achado que chamou atenção na tese foi que a combinação de fatores de risco vascular e cardiovascular, como hipertensão e diabetes, pode gerar um avanço mais rápido da neurodegeneração e do declínio cognitivo em indivíduos com alterações biológicas associadas ao Alzheimer. “O que quero dizer com isso? Avaliamos a presença de uma série de fatores cardiovasculares, como pressão alta, diabetes e tabagismo. As pessoas que apresentavam um número elevado desses fatores, combinados a exames alterados que indicavam risco para a doença de Alzheimer, tinham uma progressão mais acelerada”, exemplifica o pesquisador. De acordo com Souza, a descoberta demonstra que há vários fatores de risco para a doença que são modificáveis – ou seja, controlados pelo indivíduo . “Atualmente, sabemos que até 45% a 50% dos casos de demência em geral, incluindo a doença de Alzheimer, podem ser prevenidos ou ter seu aparecimento retardado por meio do controle desses fatores de risco modificáveis. Eles incluem aspectos relacionados ao estilo de vida e condições como hipertensão, diabetes e colesterol alto”, afirma. Na avaliação do cientista, a pesquisa poderá tanto avançar no entendimento da doença quanto na criação de novos tratamentos, seja para prevenção ou cura. Atualmente, Souza está fazendo pós-doutorado na Universidade de Harvard, nos Estados Unidos, onde pretende seguir em uma linha de estudo semelhante à atual a fim de ampliar os conhecimentos sobre o Alzheimer.",
+    "link": "https://www.metropoles.com/saude/emocionado-pesquisador-ganha-premio-do-capes-com-tese-sobre-alzheimer"
+  },
+  {
+    "id": 5007,
+    "tag": "SAÚDE",
+    "title": "Homem descobre ter esclerose múltipla após tropeçar e perceber visão turva",
+    "date": "30 Nov 2026 • 05:00",
+    "desc": "Em transição para técnico, atleta de 26 anos diagnosticado com esclerose múltipla precisou mudar planos para tratar a doença",
+    "img": "https://images.metroimg.com/2026/11/atleta-esclerose-metropoles-1.jpg",
+    "fullText": "O jogador de vôlei Edson dos Santos Pereira, 26 anos, de São Paulo, estava em transição de carreira para ser técnico quando foi diagnosticado com esclerose múltipla (EM) no início de novembro. Ele faz parte da minoria dos pacientes homens com a doença , que é mais frequente em mulheres. Segundo dados epidemiológicos e protocolos oficiais do Ministério da Saúde , as proporções de incidência variam de cerca de duas a três mulheres para cada homem — a razão ainda não é completamente compreendida. “Tudo é novo para mim, estou conhecendo meus limites agora. Sigo com esperança e confiando em Deus”, afirma. A esclerose múltipla é uma doença autoimune crônica que atinge o sistema nervoso, o cérebro, o cerebelo, o tronco cerebral, a medula e os nervos óticos. Na doença, o próprio corpo ataca a bainha de mielina, uma região que protege parte do neurônio. “Quando ocorre a desmielinização, acontece uma dificuldade na condução do impulso nervoso e, consequentemente, na transmissão do comando do cérebro para o corpo “, explica a neurologista Bruna Mendonça Lima. O paciente percebe problemas relacionados aos nervos — no caso de Edson, os primeiros sinais foram visão turva, acompanhada de falta de equilíbrio e perda de força motora nas pernas, principalmente na esquerda, o que fazia com que ele andasse tropeçando. Bruna ensina que, em adultos jovens, o médico se atenta ao histórico clínico do paciente para chegar ao diagnóstico, pesquisando se há registros de perda de sensibilidade, força, dificuldade de visão e equilíbrio, de maneira única ou recorrente. Os sintomas variam de acordo com a região que é afetada pela doença. “A esclerose múltipla tem maior incidência na faixa etária entre 20 e 40 anos de idade, mas pode ocorrer em crianças, adolescentes e em adultos acima dos 50 anos”, relata a médica. Opções de tratamento da esclerose múltipla O tratamento de Edson é feito por meio de administração medicamentosa por infusão intravenosa. Ele vai ao hospital uma vez por semana, além de fazer acompanhamento com fisioterapia neurofuncional, psicóloga e nutricionista. Para o paulistano, o mais difícil, desde os sintomas até a descoberta da doença, é afastar-se do vôlei. Ele recebeu convites para jogar no Paraná em 2026, mas não conseguiu seguir por sentir desequilíbrio, falta de força na perna para saltar, dificuldade de deslocamento e visão turva. Edson conta que já que tinha fechado contrato como técnico com dois times de Ibiporã (Paraná), mas precisou retornar a São Paulo: “Tive que voltar para me internar, fechar o diagnóstico e iniciar a pulsoterapia e o tratamento”, completa. Edson tinha fechado contrato como técnico com dois times, mas precisou retornar a São Paulo para tratar a doença Bruna detalha que o tratamento da esclerose múltipla pode ser feito por três vias de ação que se baseiam em terapias modificadoras da doença, podendo ser orais ou injetáveis. “Em quadros agudos de esclerose múltipla, o tratamento inclui pulsoterapia intravenosa com corticoide e plasmaférese, ambos exigindo internação. Além disso, a reabilitação e a manutenção da qualidade de vida envolvem fisioterapia, fonoterapia, terapia ocupacional e medicamentos para sintomas frequentes, como o cansaço”, acrescenta. O neurologista e neuroimunologista Thiago Taya, do Hospital Brasília Águas Claras, enfatiza que a esclerose múltipla é bastante tratável hoje, sobretudo quando diagnosticada precocemente. “Há alguns anos, a doença causava muita perda de qualidade de vida e de capacidade funcional, podendo levar à cadeira de rodas, limitações de visão e sensibilidade, perda cognitiva e dificuldade para andar”, lembra. Atualmente, existem drogas modificadoras de alta eficácia que reduzem a progressão, os surtos de inflamação e a chance de evoluir para a fase progressiva , já que a doença tem surtos e remissões — inflama e desinflama. “Com drogas modernas de alta eficácia e técnicas de reabilitação multiprofissional, conseguimos estabilizar vários pacientes”, acrescenta Taya.",
+    "link": "https://www.metropoles.com/saude/homem-descobre-ter-esclerose-multipla-apos-tropecar-e-perceber-visao-turva"
+  },
+  {
+    "id": 5008,
+    "tag": "SAÚDE",
+    "title": "Escolha das palavras pode ajudar a detectar sinais precoces de Alzheimer",
+    "date": "29 Nov 2026 • 21:01",
+    "desc": "Estudo com mais de mil idosos associou a variedade e a especificidade das palavras à função cognitiva e ao risco de declínio",
+    "img": "https://images.metroimg.com/2026/11/idoso-gesticulando-enquanto-fala.jpg",
+    "fullText": "A maneira como uma pessoa fala pode oferecer pistas sobre a saúde do cérebro. Além de esquecer palavras ou demorar para encontrá-las, mudanças no vocabulário, como repetir termos genéricos e usar menos palavras diferentes, podem estar associadas ao declínio cognitivo e a doenças como o Alzheimer. O estudo, publicado em abril na Springer Nature , analisou gravações de fala espontânea de mais de mil adultos mais velhos e identificou uma relação entre as características da linguagem e o desempenho cognitivo . Entre os aspectos avaliados, a diversidade e a especificidade do vocabulário foram os que apresentaram a associação mais forte com a função cognitiva. Os pesquisadores também usaram algoritmos para analisar a fala de pessoas saudáveis e de pacientes com Alzheimer . A partir das gravações, os modelos conseguiram estimar o desempenho cognitivo dos participantes, indicando que a linguagem pode ser uma fonte de informações sobre o funcionamento cerebral. O que muda na fala? Segundo o neurocientista Adolfo García, diretor do Centro de Neurociência Cognitiva da Argentina, pessoas com Alzheimer podem cometer mais erros ao escolher palavras, produzir menos termos e recorrer com maior frequência a expressões comuns e genéricas. “As pausas para encontrar as palavras certas tornam-se mais longas e frequentes. As histórias tornam-se menos informativas e coerentes, dependendo mais de frases feitas”, explica García, em comunicado. O pesquisador ressalta que a pessoa pode manter a capacidade de articular palavras e construir frases corretamente, mesmo quando começa a apresentar dificuldades para organizar e transmitir ideias. “Mesmo quando a gramática está intacta, a mensagem começa a se desfazer”, esclarece. Leia também Saúde Mãe tenta arrecadar R$ 23 milhões para tratar filho com Alzheimer infantil Saúde Vacina da gripe em dose alta é associada a risco 22% menor de Alzheimer Saúde Terapia cardíaca dos anos 1970 pode melhorar memória em casos de Alzheimer Saúde Estudo encontra variante genética que pode triplicar risco de Alzheimer A velocidade da fala e a duração das pausas também foram consideradas na pesquisa. As características se relacionam ao desempenho cognitivo, mas a diversidade e a especificidade das palavras foram os aspectos que apresentaram a associação mais forte com os resultados dos testes. Fala pode ajudar na detecção precoce Outras pesquisas também investigam a relação entre linguagem e declínio cognitivo. Em 2024, um estudo treinou um modelo de inteligência artificial para analisar gravações de pessoas com comprometimento cognitivo leve. O sistema conseguiu prever quais participantes desenvolveriam Alzheimer nos seis anos seguintes, com precisão próxima de 80%. Ainda não existe, porém, um padrão definitivo para identificar o risco de demência apenas pela fala. Estudos diferentes encontraram relações distintas entre velocidade, pausas e escolha de palavras. Também é necessário avaliar se os resultados se repetem em grupos maiores e em populações diferentes. A expectativa dos pesquisadores é que ferramentas de análise da fala possam, no futuro, complementar as avaliações cognitivas feitas por profissionais de saúde. Uma gravação curta, por exemplo, poderia ajudar a identificar pessoas que precisam de uma investigação mais detalhada. Os cientistas ressaltam que mudanças na fala, isoladamente, não confirmam demência nem significam que uma pessoa desenvolverá Alzheimer. A proposta é estudar essas características como possíveis sinais que ajudem a reconhecer alterações cognitivas mais cedo.",
+    "link": "https://www.metropoles.com/saude/escolha-das-palavras-pode-ajudar-a-detectar-sinais-precoces-de-alzheimer"
+  },
+  {
+    "id": 5009,
+    "tag": "SAÚDE",
+    "title": "Estudo identifica circuito cerebral ligado à hipersensibilidade no autismo",
+    "date": "29 Nov 2026 • 18:34",
+    "desc": "Em testes com camundongos, pesquisadores conseguiram reduzir reações exageradas ao toque e ao calor ao inibir neurônios específicos",
+    "img": "https://images.metroimg.com/2026/10/cerebro-milad-fakurian-unsplash.jpg",
+    "fullText": "Pessoas com transtorno do espectro autista (TEA) podem apresentar sensibilidade aumentada a estímulos como toque, calor e dor . Um estudo publicado na revista Molecular Psychiatry em 25 de novembro identificou um circuito cerebral envolvido nessas reações e mostrou que a inibição de neurônios específicos conseguiu reduzir a hipersensibilidade em camundongos. A pesquisa foi conduzida por cientistas do Instituto de Ciências Básicas (IBS) e do Instituto Avançado de Ciência e Tecnologia da Coreia (KAIST), na Coreia do Sul. A equipe investigou a relação entre alterações no gene ADNP, responsável pela produção da proteína neuroprotetora dependente da atividade, e respostas sensoriais exageradas. Mutações nesse gene podem causar a síndrome de ADNP, uma condição rara do neurodesenvolvimento associada ao autismo. Região cerebral apresentou atividade excessiva Os pesquisadores estudaram camundongos com uma das duas cópias funcionais do gene Adnp alterada . Os animais reagiram com mais intensidade a estímulos mecânicos, ao calor e a choques elétricos do que os camundongos sem a alteração . Para entender a origem dessas respostas, a equipe analisou a atividade cerebral dos animais. Os exames identificaram atividade excessiva em diferentes regiões, principalmente no córtex cingulado anterior (ACC) — área envolvida no processamento dos aspectos emocionais da dor. Leia também Saúde Estudo encontra 19 substâncias químicas nos dentes de crianças com autismo Saúde Infecções congênitas raras na gravidez podem triplicar o risco de autismo Saúde Exposição a substância do plástico na gestação é associada a autismo e TDAH Saúde Análise genética revela relação entre TOC, síndrome de Tourette e autismo Os cientistas também observaram que determinados neurônios excitatórios dessa região eram ativados com mais facilidade e apresentavam alterações na comunicação com outras células. A hipótese é que essa atividade excessiva contribua para as respostas exageradas a estímulos sensoriais. Inibição seletiva reduziu reações exageradas Na etapa seguinte, os pesquisadores utilizaram uma técnica chamada quimiogenética, que permite controlar a atividade de neurônios por meio de substâncias químicas. Quando reduziram a atividade de todos os neurônios excitatórios do córtex cingulado anterior, os cientistas conseguiram diminuir a sensibilidade ao toque e ao calor. No entanto, os camundongos passaram a apresentar mais episódios de congelamento diante de choques elétricos. A equipe então adotou uma estratégia mais específica. Em vez de inibir todos os neurônios excitatórios da região, bloqueou apenas aqueles que haviam sido ativados anteriormente pelos choques. Dessa vez, os animais apresentaram respostas mais próximas do normal ao toque e ao calor, além de redução de algumas reações defensivas aos choques. A diferença entre os dois experimentos sugere que a escolha dos neurônios a serem controlados pode ser importante para evitar efeitos indesejados. Resultados ainda precisam ser testados em humanos Os pesquisadores também encontraram alterações em genes e proteínas relacionados às sinapses, estruturas que permitem a comunicação entre os neurônios, e aos canais iônicos, responsáveis pela transmissão de sinais elétricos nas células. Para Kim Eunjoon, diretor do centro de pesquisa do IBS e um dos líderes do trabalho, os resultados mostram a relação entre a atividade de grupos específicos de neurônios e a hipersensibilidade sensorial no modelo estudado. “Em vez de suprimir a atividade em toda uma região do cérebro, direcionar precisamente as populações neuronais responsáveis por essas anormalidades pode fornecer uma direção importante para o desenvolvimento de futuros tratamentos”, afirma. Os resultados, porém, foram obtidos em camundongos com uma alteração genética associada à síndrome de ADNP. Ainda são necessários mais estudos para verificar se o mesmo mecanismo ocorre em pessoas com autismo e se uma estratégia semelhante poderia ser usada em tratamentos.",
+    "link": "https://www.metropoles.com/saude/estudo-identifica-circuito-cerebral-ligado-a-hipersensibilidade-no-autismo"
+  }
+];
+
+const defaultCommunityData = [
+  {
+    id: 102,
+    autor_id: "sistema:rede-animal",
+    autor: "Rede Proteção Animal Litoral",
+    autorEmail: "rede@animal.org",
+    tema: "Proteção Animal",
+    bairro: "Perequê",
+    texto: "Mutirão de castração gratuita com inscrições abertas para tutores cadastrados. Confira a documentação necessária e apoie a divulgação no bairro.",
+    imagem: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80",
+    curtidas: 68,
+    apoiadores: ["morador@cuidacao.org.br"],
+    feedbacks: [
+      {
+        id: 9001,
+        autor: "Mariana Santos",
+        autorEmail: "mariana@teste.com",
+        nota: 5,
+        texto: "Realizei o procedimento na semana passada, equipe veterinária extremamente atenciosa e organizada.",
+        data: "Há 2h",
+        likes: 4,
+        liked: false
+      }
+    ]
+  },
+  {
+    id: 101,
+    autor_id: "sistema:vila-maia",
+    autor: "Associação de Moradores Vila Maia",
+    autorEmail: "vila@maia.org",
+    tema: "Preservação Ambiental",
+    bairro: "Vila Maia",
+    texto: "Neste sábado às 08h realizaremos o plantio coletivo de 40 mudas nativas da Mata Atlântica e limpeza da praça central.",
+    imagem: "",
+    curtidas: 42,
+    apoiadores: [],
+    feedbacks: [
+      {
+        id: 9002,
+        autor: "Carlos Eduardo",
+        autorEmail: "carlos@teste.com",
+        nota: 5,
+        texto: "Excelente iniciativa para o bairro. Levarei sacos de coleta seletiva e luvas extras.",
+        data: "Há 5h",
+        likes: 2,        
+        liked: false
+      }
+    ]
+  }
+];
+
+let communityData = getJsonStorage("cuidacao_community_posts", defaultCommunityData);
+let openFeedbackPanels = {};
+
+function saveCommunityState() {
+  setJsonStorage("cuidacao_community_posts", communityData);
+}
+
+const LIVE_HEALTH_FEEDS = [
+  { url: "https://www.metropoles.com/saude/feed", source: "Metrópoles Saúde" },
+  { url: "https://g1.globo.com/rss/g1/ciencia-e-saude/", source: "G1 Saúde" }
+];
+const METROPOLES_SAUDE_RSS = LIVE_HEALTH_FEEDS[0].url;
+const NEWS_CACHE_KEY = "cuidacao_live_health_news_v1";
+let liveNewsLoading = false;
+
+function stripHtmlTags(htmlStr) {
+  return String(htmlStr || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#8216;|&#8217;/g, "'")
+    .replace(/&#8211;|&#8212;/g, "—")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatPtBrNewsDate(rawDate) {
+  if (!rawDate) return "Agora";
+  const d = new Date(String(rawDate).replace(" ", "T"));
+  if (isNaN(d.getTime())) return String(rawDate).slice(0, 16);
+  const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const dia = String(d.getDate()).padStart(2, "0");
+  const mes = meses[d.getMonth()];
+  const ano = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${dia} ${mes} ${ano} • ${hh}:${mm}`;
+}
+
+function extractFirstImgFromHtml(htmlStr) {
+  const m = String(htmlStr || "").match(/<img[^>]+src=["']([^"']+)["']/i);
+  return m ? m[1] : "";
+}
+
+async function fetchMetropolesSaudeItems() {
+  for (const feed of LIVE_HEALTH_FEEDS) {
+    try {
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+      const data = await fetchJsonWithTimeout(apiUrl, 8000);
+      if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+        return data.items.slice(0, 10).map((it, idx) => {
+          const rawDesc = it.description || it.content || "";
+          const cleanDesc = stripHtmlTags(rawDesc);
+          const cleanFull = stripHtmlTags(it.content || it.description || "");
+          const thumb = it.thumbnail || (it.enclosure && it.enclosure.link) || extractFirstImgFromHtml(it.content || it.description) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80";
+          const cat = Array.isArray(it.categories) && it.categories.length > 0 ? it.categories[0] : feed.source;
+          return {
+            id: 5000 + idx,
+            tag: String(cat).toUpperCase().slice(0, 28),
+            title: stripHtmlTags(it.title || "Notícia de Saúde"),
+            date: formatPtBrNewsDate(it.pubDate),
+            desc: cleanDesc.slice(0, 160),
+            img: thumb,
+            fullText: cleanFull || cleanDesc || "Leia a reportagem completa no portal de saúde.",
+            link: it.link || "https://www.metropoles.com/saude"
+          };
+        });
+      }
+    } catch (_) {
+      // Tenta próximo feed
+    }
+  }
+  return null;
+}
+
+async function loadLiveHealthNews(showFeedback = false) {
+  if (liveNewsLoading) return;
+  liveNewsLoading = true;
+  if (showFeedback && typeof showToast === "function") {
+    showToast("Atualizando notícias de saúde em tempo real...");
+  }
+
+  // Mostra cache recente imediatamente na primeira abertura
+  if (!showFeedback) {
+    const cached = getJsonStorage(NEWS_CACHE_KEY, null);
+    if (Array.isArray(cached) && cached.length > 0) {
+      newsData = cached;
+      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
+    }
+  }
+
+  try {
+    const fresh = await fetchMetropolesSaudeItems();
+    if (Array.isArray(fresh) && fresh.length > 0) {
+      newsData = fresh;
+      setJsonStorage(NEWS_CACHE_KEY, fresh);
+      renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
+      if (showFeedback && typeof showToast === "function") {
+        showToast("Notícias de saúde atualizadas em tempo real!");
+      }
+    } else if (showFeedback && typeof showToast === "function") {
+      showToast("Não foi possível atualizar agora. Exibindo últimas notícias salvas.");
+    }
+  } finally {
+    liveNewsLoading = false;
+  }
+}
+
+function renderNewsCards(searchQuery = "") {
+  const container = document.getElementById("homeNewsList");
+  if (!container) return;
+
+  const qNorm = typeof normalizeSearchText === "function"
+    ? normalizeSearchText(searchQuery)
+    : String(searchQuery || "").toLowerCase().trim();
+
+  const filtered = newsData.filter(item => {
+    if (!qNorm) return true;
+    const hay = typeof normalizeSearchText === "function"
+      ? normalizeSearchText(`${item.title} ${item.tag} ${item.desc}`)
+      : `${item.title} ${item.tag} ${item.desc}`.toLowerCase();
+    return hay.includes(qNorm);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="app-card" style="text-align:center; color:var(--text-secondary); font-size:calc(0.76rem * var(--font-scale));">Nenhuma notícia correspondente encontrada.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(n => `
+    <article class="focus-card" onclick="openNewsDetail(${n.id})">
+      <img class="focus-img" src="${n.img}" alt="${n.title}" onerror="this.src='https://placehold.co/240x200/159947/ffffff?text=cuidACAO'" />
+      <div class="focus-body">
+        <span class="focus-tag">${n.tag}</span>
+        <h3 class="focus-title">${n.title}</h3>
+        <span class="focus-date">${n.date}</span>
+      </div>
+    </article>
+  `).join("");
+}
+
+function openNewsDetail(id) {
+  const n = newsData.find(item => item.id === id);
+  if (!n) return;
+  document.getElementById("detailNewsCat").textContent = n.tag;
+  document.getElementById("detailNewsImg").src = n.img;
+  document.getElementById("detailNewsTitle").textContent = n.title;
+  document.getElementById("detailNewsDate").textContent = n.date;
+  document.getElementById("detailNewsText").textContent = n.fullText;
+  const linkEl = document.getElementById("detailNewsSourceLink");
+  if (linkEl) {
+    if (n.link) {
+      linkEl.href = n.link;
+      linkEl.style.display = "flex";
+    } else {
+      linkEl.style.display = "none";
+    }
+  }
+  document.getElementById("newsDetailSheet").classList.add("open");
+}
+
+function closeNewsDetailSheet() {
+  if (typeof stopSpeaking === "function") stopSpeaking();
+  document.getElementById("newsDetailSheet").classList.remove("open");
+}
+
+function handleMuralBairroFilterChange() {
+  handleBairroSelectChange("muralBairroFilter", "muralBairroFilterOutroWrap", "muralBairroFilterOutro");
+  renderCommunityFeed();
+}
+
+function renderCommunityFeed() {
+  const homePreview = document.getElementById("homeCommunityPreview");
+  const fullList = document.getElementById("communityFeedList");
+
+  // Ordenação automática decrescente por quantidade de apoios
+  communityData.sort((a, b) => b.curtidas - a.curtidas);
+
+  const defaultAuthorName = currentUser ? currentUser.nome : "";
+  const userEmail = currentUser ? currentUser.email : "";
+  const bairroFilterVal = getBairroSelectValue("muralBairroFilter", "muralBairroFilterOutro");
+  const bairroFilterNorm = normalizeSearchText(bairroFilterVal);
+
+  const buildPostCard = (post, isPreview = false) => {
+    // Garante que apoiadores seja um array
+    if (!post.apoiadores) post.apoiadores = [];
+    
+    const isSupported = post.apoiadores.includes(userEmail);
+    const feedbacks = Array.isArray(post.feedbacks) ? post.feedbacks : [];
+    const isPanelOpen = !!openFeedbackPanels[post.id];
+    const canEditOrDelete = canManageItem(post);
+
+    const avgRating = feedbacks.length > 0
+      ? (feedbacks.reduce((acc, f) => acc + (Number(f.nota) || 5), 0) / feedbacks.length).toFixed(1)
+      : null;
+
+    return `
+      <div class="app-card" id="post-${post.id}">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge-pill" style="margin:0;">${post.tema}</span>
+            ${post.bairro ? `<span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">• ${post.bairro}</span>` : ""}
+          </div>
+          <div style="display:flex; gap: 6px; align-items: center;">
+              ${avgRating ? `
+                <span class="rating-badge">
+                  <span style="color:var(--brand-primary); display:inline-flex;">${ICONS.starFilled}</span>
+                  <span>${avgRating} (${feedbacks.length})</span>
+                </span>
+              ` : ""}
+              ${canEditOrDelete && !isPreview ? `
+                <button type="button" class="card-action-edit-btn" onclick="editPost(${post.id})" title="Editar publicação">
+                  Editar
+                </button>
+                <button type="button" class="btn-outline" style="padding: 2px 6px; width: auto; color: #dc2626; border-color: #fca5a5;" onclick="deletePost(${post.id})" title="Excluir publicação">
+                    ${ICONS.trash}
+                </button>
+              ` : ""}
+          </div>
+        </div>
+
+        <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; margin:6px 0 4px;">${post.autor}</h3>
+        <p style="font-size:calc(0.77rem * var(--font-scale)); color:var(--text-secondary); line-height:1.42;">${post.texto}</p>
+
+        ${post.imagem ? `
+          <img src="${post.imagem}" alt="Imagem anexada à publicação de ${post.autor}" class="attached-media-img" />
+        ` : ""}
+
+        <div class="post-actions-row">
+          <button
+            type="button"
+            onclick="${isPreview ? "openAppScreen('comunidade')" : `toggleFeedbackSection(${post.id})`}"
+            class="pill-btn ${isPanelOpen && !isPreview ? 'active' : ''}"
+            style="padding:5px 11px;"
+          >
+            ${ICONS.comment}
+            <span>Feedbacks (${feedbacks.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleLikePost(${post.id})"
+            class="pill-btn ${isSupported ? 'active' : ''}"
+            style="padding:5px 11px;"
+            title="${isSupported ? 'Remover apoio' : 'Apoiar publicação'}"
+          >
+            ${isSupported ? ICONS.starFilled : ICONS.starOutline}
+            <span>${isSupported ? 'Apoiado' : 'Apoiar'} (${post.curtidas})</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="speakCommunityPost(${post.id}, this)"
+            class="pill-btn tts-btn"
+            style="padding:5px 11px;"
+            aria-label="Ouvir comunicado de ${post.autor}"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <span>Ouvir</span>
+          </button>
+        </div>
+
+        ${!isPreview && isPanelOpen ? `
+          <div class="feedback-section">
+            <h4 style="font-size:calc(0.76rem * var(--font-scale)); font-weight:700; margin-bottom:8px;">
+              Avaliações e Comentários
+            </h4>
+
+            ${feedbacks.length === 0 ? `
+              <p style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted); margin-bottom:8px;">
+                Nenhum comentário registrado. Envie o primeiro feedback abaixo.
+              </p>
+            ` : feedbacks.map(fb => `
+              <div class="feedback-item">
+                <div class="feedback-item-header">
+                  <span class="feedback-author">${fb.autor}</span>
+                  <div style="display:flex; gap: 8px; align-items:center;">
+                      <span class="feedback-stars" aria-label="Nota ${fb.nota} de 5">${renderStarIcons(fb.nota)}</span>
+                      ${(fb.autorEmail === userEmail || isCurrentUserAdmin()) ? `
+                        <button type="button" style="background: none; border: none; color: #dc2626; cursor: pointer;" onclick="deleteFeedback(${post.id}, ${fb.id})" title="Excluir comentário">
+                            ${ICONS.trash}
+                        </button>
+                      ` : ''}
+                  </div>
+                </div>
+                <p class="feedback-text">${fb.texto}</p>
+                <div class="feedback-meta-actions">
+                  <span style="font-size:calc(0.66rem * var(--font-scale)); color:var(--text-muted);">${fb.data || 'Hoje'}</span>
+                  <button type="button" class="feedback-mini-btn" onclick="likeFeedbackComment(${post.id}, ${fb.id})">
+                    ${ICONS.thumbUp}
+                    <span>Útil (${fb.likes || 0})</span>
+                  </button>
+                  <button type="button" class="feedback-mini-btn" onclick="replyToFeedback(${post.id}, '${fb.autor.replace(/'/g, "\\'")}')">
+                    ${ICONS.reply}
+                    <span>Responder</span>
+                  </button>
+                </div>
+              </div>
+            `).join("")}
+
+            <form class="feedback-form" onsubmit="handleFeedbackSubmit(event, ${post.id})">
+              <div style="display:flex; gap:6px;">
+                <input
+                  type="text"
+                  id="fbAutor-${post.id}"
+                  class="form-input"
+                  style="padding:7px 10px; font-size:calc(0.75rem * var(--font-scale));"
+                  placeholder="Seu nome"
+                  value="${defaultAuthorName.replace(/"/g, '&quot;')}"
+                  required
+                  disabled
+                />
+                <select
+                  id="fbNota-${post.id}"
+                  class="form-input"
+                  style="width:125px; padding:7px 8px; font-size:calc(0.74rem * var(--font-scale));"
+                  aria-label="Avaliação"
+                >
+                  <option value="5">Nota 5 — Excelente</option>
+                  <option value="4">Nota 4 — Muito bom</option>
+                  <option value="3">Nota 3 — Regular</option>
+                  <option value="2">Nota 2 — Baixa</option>
+                  <option value="1">Nota 1 — Crítica</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input
+                  type="text"
+                  id="fbTexto-${post.id}"
+                  class="form-input"
+                  style="padding:7px 10px; font-size:calc(0.75rem * var(--font-scale));"
+                  placeholder="Escreva seu comentário ou avaliação..."
+                  required
+                  maxlength="200"
+                />
+                <button type="submit" class="btn-main" style="width:auto; padding:0 12px; font-size:calc(0.75rem * var(--font-scale));">
+                  Enviar
+                </button>
+              </div>
+            </form>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  };
+
+  if (homePreview && communityData.length > 0) {
+    homePreview.innerHTML = buildPostCard(communityData[0], true);
+  }
+  if (fullList) {
+    const visiblePosts = bairroFilterNorm
+      ? communityData.filter(p => {
+          const hay = normalizeSearchText(`${p.bairro || ""} ${p.autor || ""} ${p.texto || ""}`);
+          return hay.includes(bairroFilterNorm);
+        })
+      : communityData;
+
+    if (visiblePosts.length === 0) {
+      fullList.innerHTML = `
+        <div class="app-card" style="text-align:center; padding:18px 14px;">
+          <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+            Nenhuma publicação encontrada para o bairro "${bairroFilterVal}".
+          </p>
+        </div>
+      `;
+    } else {
+      fullList.innerHTML = visiblePosts.map(p => buildPostCard(p, false)).join("");
+    }
+  }
+}
+
+function toggleLikePost(id) {
+  if (!currentUser) {
+      showToast("Faça login para apoiar.");
+      return;
+  }
+  const p = communityData.find(item => item.id === id);
+  if (!p) return;
+
+  if (!p.apoiadores) p.apoiadores = [];
+
+  const userEmail = currentUser.email;
+  const index = p.apoiadores.indexOf(userEmail);
+
+  if (index > -1) {
+    // Remover apoio
+    p.apoiadores.splice(index, 1);
+    p.curtidas -= 1;
+    showToast("Apoio removido.");
+  } else {
+    // Adicionar apoio
+    p.apoiadores.push(userEmail);
+    p.curtidas += 1;
+    showToast("Apoio contabilizado.");
+  }
+
+  saveCommunityState();
+  renderCommunityFeed();
+}
+
+function toggleFeedbackSection(postId) {
+  openFeedbackPanels[postId] = !openFeedbackPanels[postId];
+  renderCommunityFeed();
+}
+
+async function deletePost(postId) {
+    if (!currentUser) return;
+    const postIndex = communityData.findIndex(item => item.id === postId);
+    if (postIndex === -1) return;
+    const target = communityData[postIndex];
+
+    if (!canManageItem(target)) {
+        showToast("Você não tem permissão para excluir esta publicação.");
+        return;
+    }
+
+    if (confirm("Tem certeza que deseja excluir esta publicação? Essa ação não pode ser desfeita.")) {
+        if (target.backendId && currentUser.token) {
+          try {
+            const { ok, status, data } = await apiRequest(`/api/v1/mural/${target.backendId}`, { method: "DELETE" });
+            if (!ok && status === 403) {
+              showToast((data && data.message) || "Sem permissão no servidor para excluir esta publicação.");
+              return;
+            }
+          } catch (_) {}
+        }
+        communityData.splice(postIndex, 1);
+        saveCommunityState();
+        renderCommunityFeed();
+        showToast("Publicação excluída com sucesso.");
+    }
+}
+
+function editPost(postId) {
+  if (!currentUser) return;
+  const post = communityData.find(item => item.id === postId);
+  if (!post) return;
+  if (!canManageItem(post)) {
+    showToast("Você não tem permissão para editar esta publicação.");
+    return;
+  }
+
+  openMuralForm(true);
+  const idField = document.getElementById("muralEditingId");
+  const titleEl = document.getElementById("muralFormTitle");
+  const submitBtn = document.getElementById("muralSubmitBtn");
+  const autorEl = document.getElementById("postAutor");
+  const temaEl = document.getElementById("postTema");
+  const textoEl = document.getElementById("postTexto");
+  const imgPreview = document.getElementById("postImgPreview");
+  const imgWrap = document.getElementById("postImgPreviewWrap");
+  const counterEl = document.getElementById("contadorCaracteresMural");
+
+  if (idField) idField.value = String(post.id);
+  if (titleEl) titleEl.textContent = "Editar Publicação";
+  if (submitBtn) submitBtn.textContent = "Salvar Alterações";
+  if (autorEl) autorEl.value = post.autor || currentUser.nome;
+  if (temaEl) temaEl.value = post.tema || "Ação Comunitária";
+  setBairroSelectValue("postBairro", "postBairroOutroWrap", "postBairroOutro", post.bairro || currentUser.bairro || "Perequê");
+  if (textoEl) {
+    textoEl.value = post.texto || "";
+    if (counterEl) counterEl.textContent = `${textoEl.value.length} / 400`;
+  }
+  if (post.imagem && imgPreview && imgWrap) {
+    imgPreview.src = post.imagem;
+    imgPreview.setAttribute("data-attached", post.imagem);
+    imgWrap.style.display = "block";
+  } else {
+    clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
+  }
+}
+
+function deleteFeedback(postId, fbId) {
+    if (!currentUser) return;
+    const post = communityData.find(item => item.id === postId);
+    if (!post || !Array.isArray(post.feedbacks)) return;
+
+    const fbIndex = post.feedbacks.findIndex(f => f.id === fbId);
+    if (fbIndex === -1) return;
+
+    if (post.feedbacks[fbIndex].autorEmail !== currentUser.email && !isCurrentUserAdmin()) {
+        showToast("Você não tem permissão para excluir este comentário.");
+        return;
+    }
+
+    if (confirm("Tem certeza que deseja excluir seu comentário?")) {
+        post.feedbacks.splice(fbIndex, 1);
+        saveCommunityState();
+        renderCommunityFeed();
+        showToast("Comentário excluído.");
+    }
+}
+
+
+function handleFeedbackSubmit(e, postId) {
+  e.preventDefault();
+  if(!currentUser) {
+      showToast("Faça login para comentar.");
+      return;
+  }
+
+  const post = communityData.find(item => item.id === postId);
+  if (!post) return;
+
+  const notaInput = document.getElementById(`fbNota-${postId}`);
+  const textoInput = document.getElementById(`fbTexto-${postId}`);
+
+  const nota = notaInput ? parseInt(notaInput.value, 10) : 5;
+  const texto = textoInput ? textoInput.value.trim() : "";
+
+  if (!texto) return;
+
+  if (contemLinguagemInadequada(texto)) {
+      showToast("Ops! Linguagem inadequada detectada. Por favor, mantenha o respeito.");
+      return;
+  }
+
+  if (!Array.isArray(post.feedbacks)) {
+    post.feedbacks = [];
+  }
+
+  post.feedbacks.push({
+    id: Date.now(),
+    autor: currentUser.nome,
+    autorEmail: currentUser.email,
+    nota,
+    texto,
+    data: "Agora mesmo",
+    likes: 0,
+    liked: false
+  });
+
+  openFeedbackPanels[postId] = true;
+  saveCommunityState();
+  renderCommunityFeed();
+  showToast("Feedback registrado na publicação.");
+}
+
+function likeFeedbackComment(postId, fbId) {
+  const post = communityData.find(item => item.id === postId);
+  if (!post || !Array.isArray(post.feedbacks)) return;
+
+  const fb = post.feedbacks.find(f => f.id === fbId);
+  if (!fb) return;
+
+  if (fb.liked) {
+    showToast("Avaliação de comentário já registrada.");
+    return;
+  }
+
+  fb.liked = true;
+  fb.likes = (fb.likes || 0) + 1;
+  saveCommunityState();
+  renderCommunityFeed();
+}
+
+function replyToFeedback(postId, authorName) {
+  openFeedbackPanels[postId] = true;
+  renderCommunityFeed();
+  setTimeout(() => {
+    const input = document.getElementById(`fbTexto-${postId}`);
+    if (input) {
+      input.value = `@${authorName} `;
+      input.focus();
+    }
+  }, 50);
+}
+
+async function handlePostSubmit(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const editingIdRaw = (document.getElementById("muralEditingId")?.value || "").trim();
+  const tema = document.getElementById("postTema").value;
+  const bairro = getBairroSelectValue("postBairro", "postBairroOutro");
+  const texto = document.getElementById("postTexto").value.trim();
+  const imgPreview = document.getElementById("postImgPreview");
+  const imagem = imgPreview ? (imgPreview.getAttribute("data-attached") || "") : "";
+
+  if (!texto) return;
+  if (!bairro) {
+    showToast("Informe o bairro da publicação.");
+    document.getElementById("postBairroOutro")?.focus();
+    return;
+  }
+
+  if (contemLinguagemInadequada(texto) || contemLinguagemInadequada(bairro)) {
+      showToast("Ops! Linguagem inadequada detectada. Por favor, mantenha o respeito.");
+      return;
+  }
+
+  if (editingIdRaw) {
+    const existing = communityData.find(item => String(item.id) === editingIdRaw);
+    if (!existing || !canManageItem(existing)) {
+      showToast("Você não tem permissão para editar esta publicação.");
+      return;
+    }
+    if (existing.backendId && currentUser.token) {
+      try {
+        const { ok, status, data } = await apiRequest(`/api/v1/mural/${existing.backendId}`, {
+          method: "PUT",
+          body: JSON.stringify({ tema, bairro, texto, imagem })
+        });
+        if (!ok && status === 403) {
+          showToast((data && data.message) || "Sem permissão no servidor para editar esta publicação.");
+          return;
+        }
+      } catch (_) {}
+    }
+    existing.tema = tema;
+    existing.bairro = bairro;
+    existing.texto = texto;
+    existing.imagem = imagem;
+    saveCommunityState();
+    renderCommunityFeed();
+    e.target.reset();
+    clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
+    updateMuralCounter();
+    closeMuralForm();
+    showToast("Publicação atualizada com sucesso!");
+    return;
+  }
+
+  let backendId = null;
+  if (currentUser.token) {
+    try {
+      const { ok, data } = await apiRequest("/api/v1/mural", {
+        method: "POST",
+        body: JSON.stringify({ tema, bairro, texto, imagem })
+      });
+      if (ok && data && data.data && data.data.id) {
+        backendId = data.data.id;
+      }
+    } catch (_) {}
+  }
+
+  const newPostId = backendId || Date.now();
+  communityData.unshift({
+    id: newPostId,
+    backendId,
+    autor_id: getCurrentUserId(),
+    autor: currentUser.nome,
+    autorEmail: currentUser.email,
+    tema,
+    bairro,
+    texto,
+    imagem,
+    curtidas: 0,
+    apoiadores: [],
+    feedbacks: []
+  });
+
+  saveCommunityState();
+  renderCommunityFeed();
+  e.target.reset();
+  if (currentUser) {
+    document.getElementById("postAutor").value = currentUser.nome;
+  }
+  clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
+  updateMuralCounter(); // Reset do contador
+  closeMuralForm();
+  showToast("Comunicado publicado no mural comunitário.");
+}
+
+function openMuralForm(isEditMode = false) {
+  const listView = document.getElementById("comunidadeListView");
+  const formView = document.getElementById("muralFormView");
+  if (!isEditMode) {
+    const idField = document.getElementById("muralEditingId");
+    const titleEl = document.getElementById("muralFormTitle");
+    const submitBtn = document.getElementById("muralSubmitBtn");
+    const formEl = document.getElementById("muralForm");
+    if (formEl) formEl.reset();
+    if (idField) idField.value = "";
+    if (titleEl) titleEl.textContent = "Publicar no Mural";
+    if (submitBtn) submitBtn.textContent = "Publicar no Mural";
+    clearSelectedImage("postImagemInput", "postImgPreviewWrap", "postImgPreview");
+    updateMuralCounter();
+    setBairroSelectValue("postBairro", "postBairroOutroWrap", "postBairroOutro", (currentUser && currentUser.bairro) || "Perequê");
+  }
+  if (listView) listView.style.display = "none";
+  if (formView) formView.style.display = "block";
+  if (currentUser) {
+    const autorEl = document.getElementById("postAutor");
+    if (autorEl && !isEditMode) autorEl.value = currentUser.nome;
+  }
+  const scrollArea = document.getElementById("mainScrollArea") || document.querySelector(".app-main");
+  if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+function closeMuralForm() {
+  const listView = document.getElementById("comunidadeListView");
+  const formView = document.getElementById("muralFormView");
+  const idField = document.getElementById("muralEditingId");
+  if (idField) idField.value = "";
+  if (formView) formView.style.display = "none";
+  if (listView) listView.style.display = "block";
+}
+
+/* ==========================================================================
+8. DENÚNCIAS AMBIENTAIS E DE PROTEÇÃO ANIMAL (COM ANEXO DE IMAGEM)
+   ========================================================================== */
+const denunciaTypes = {
+  ambiental: [
+    "Descarte irregular de resíduos sólidos ou entulho",
+    "Queimada urbana ou foco de incêndio em vegetação",
+    "Lançamento de efluentes em rios, canais ou praias",
+    "Supressão ou poda predatória de vegetação nativa"
+  ],
+  animal: [
+    "Abandono de animal em via pública ou imóvel desocupado",
+    "Maus-tratos físicos ou privação de água e alimento",
+    "Animal ferido em via pública necessitando de resgate",
+    "Confinamento inadequado ou insalubridade severa"
+  ]
+};
+
+const defaultDenunciasHistory = [
+  {
+    id: 1,
+    protocolo: "DEN-482103",
+    categoria: "Ambiental",
+    tipo: "Descarte irregular de resíduos sólidos ou entulho",
+    local: "R. Brg. Eduardo Gomes, próx. nº 480 — Paecara",
+    bairro: "Paecara",
+    descricao: "Acúmulo de resíduos de construção civil obstruindo a drenagem pluvial e o passeio público.",
+    imagem: "",
+    coords: [-23.9438, -46.2865],
+    status: "Equipe técnica acionada",
+    autor_id: "sistema",
+    autorEmail: "sistema"
+  },
+  {
+    id: 2,
+    protocolo: "DEN-319502",
+    categoria: "Proteção Animal",
+    tipo: "Abandono de animal em via pública ou imóvel desocupado",
+    local: "Praça central — Vila Maia",
+    bairro: "Vila Maia",
+    descricao: "Animal de porte médio sem tutor identificado necessitando de acolhimento e triagem veterinária.",
+    imagem: "",
+    coords: [-23.9895, -46.2610],
+    status: "Em análise técnica",
+    autor_id: "sistema",
+    autorEmail: "sistema"
+  }
+];
+
+let denunciasHistory = getJsonStorage("cuidacao_denuncias", defaultDenunciasHistory);
+
+function populateDenunciaOptions(preferredGroup) {
+  const select = document.getElementById("denunciaSelectTipo");
+  if (!select) return;
+
+  const ambOpts = denunciaTypes.ambiental
+    .map(opt => `<option value="${opt}" data-cat="Ambiental">${opt}</option>`)
+    .join("");
+  const aniOpts = denunciaTypes.animal
+    .map(opt => `<option value="${opt}" data-cat="Proteção Animal">${opt}</option>`)
+    .join("");
+
+  select.innerHTML = `
+    <optgroup label="Ocorrência Ambiental">${ambOpts}</optgroup>
+    <optgroup label="Proteção e Bem-Estar Animal">${aniOpts}</optgroup>
+    <optgroup label="Outra Ocorrência"><option value="Outros" data-cat="Outros">Outros</option></optgroup>
+  `;
+
+  if (preferredGroup === "animal" && denunciaTypes.animal.length > 0) {
+    select.value = denunciaTypes.animal[0];
+  } else if (denunciaTypes.ambiental.length > 0) {
+    select.value = denunciaTypes.ambiental[0];
+  }
+  handleDenunciaTipoChange();
+}
+
+function handleDenunciaTipoChange() {
+  const select = document.getElementById("denunciaSelectTipo");
+  const outroWrap = document.getElementById("denunciaOutroWrap");
+  const outroInput = document.getElementById("denunciaOutroInput");
+  if (!select || !outroWrap || !outroInput) return;
+
+  const isOutros = select.value === "Outros";
+  outroWrap.style.display = isOutros ? "flex" : "none";
+  outroInput.required = isOutros;
+  if (isOutros) {
+    outroInput.focus();
+  } else {
+    outroInput.value = "";
+  }
+}
+
+let denunciaCepDebounceTimer = null;
+let denunciaCepReqSeq = 0;
+let currentDenunciaCepSuggestion = null;
+
+function formatGoogleMapsCepAddress(resolved) {
+  if (!resolved) return "";
+  const cep = resolved.cep || "";
+  const rua = (resolved.logradouro || "").trim();
+  const bairro = (resolved.bairro || "").trim();
+  const cidadeUf = [resolved.cidade, resolved.uf].filter(Boolean).join("/");
+  const mainPart = [cep, rua].filter(Boolean).join(" ");
+  const regionPart = [bairro, cidadeUf].filter(Boolean).join(", ");
+  if (mainPart && regionPart) return `${mainPart} - ${regionPart}`;
+  return mainPart || regionPart || cep;
+}
+
+function hideDenunciaCepDropdown() {
+  const dropdown = document.getElementById("denunciaCepDropdown");
+  if (dropdown) {
+    dropdown.style.display = "none";
+    dropdown.innerHTML = "";
+  }
+}
+
+function handleDenunciaLocalCepInput(rawValue) {
+  const value = String(rawValue || "").trim();
+  const digitsOnly = value.replace(/\D/g, "");
+  clearTimeout(denunciaCepDebounceTimer);
+
+  // Só ativa autocomplete de CEP quando o usuário digitou 8 dígitos de CEP (sem endereço já expandido)
+  const looksLikeCep = /^\d{5}-?\d{3}$/.test(value) || (digitsOnly.length === 8 && value.length <= 10);
+  if (!looksLikeCep) {
+    denunciaCepReqSeq++;
+    currentDenunciaCepSuggestion = null;
+    hideDenunciaCepDropdown();
+    return;
+  }
+
+  const dropdown = document.getElementById("denunciaCepDropdown");
+  if (dropdown) {
+    dropdown.style.display = "block";
+    dropdown.innerHTML = `
+      <div class="cep-suggestion-item" style="cursor:default; opacity:0.85;">
+        <span class="cep-suggestion-pin">${ICONS.pin}</span>
+        <div>
+          <span class="cep-suggestion-title">Consultando CEP ${formatCepDigits(digitsOnly)}...</span>
+          <span class="cep-suggestion-sub">Buscando endereço completo no ViaCEP</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const seq = ++denunciaCepReqSeq;
+  denunciaCepDebounceTimer = setTimeout(async () => {
+    const resolved = await fetchCepDetails(digitsOnly);
+    if (seq !== denunciaCepReqSeq) return;
+    if (!resolved || resolved.notFound) {
+      currentDenunciaCepSuggestion = null;
+      if (dropdown) {
+        dropdown.style.display = "block";
+        dropdown.innerHTML = `
+          <div class="cep-suggestion-item" style="cursor:default; color:var(--text-muted);">
+            <span class="cep-suggestion-pin">${ICONS.pin}</span>
+            <div>
+              <span class="cep-suggestion-title">CEP ${formatCepDigits(digitsOnly)} não encontrado</span>
+              <span class="cep-suggestion-sub">Verifique os 8 dígitos ou digite o endereço completo manualmente</span>
+            </div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    const formattedAddress = formatGoogleMapsCepAddress(resolved);
+    currentDenunciaCepSuggestion = Object.assign({}, resolved, { formattedAddress });
+    if (dropdown) {
+      dropdown.style.display = "block";
+      dropdown.innerHTML = `
+        <button type="button" class="cep-suggestion-item" role="option" onclick="selectDenunciaCepSuggestion()">
+          <span class="cep-suggestion-pin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+          </span>
+          <div>
+            <span class="cep-suggestion-title">${formattedAddress}</span>
+            <span class="cep-suggestion-sub">Toque para preencher o endereço e selecionar o bairro automaticamente</span>
+          </div>
+        </button>
+      `;
+    }
+  }, 350);
+}
+
+async function selectDenunciaCepSuggestion() {
+  if (!currentDenunciaCepSuggestion) return;
+  const suggestion = currentDenunciaCepSuggestion;
+  const locInput = document.getElementById("denunciaLocalInput");
+  if (locInput) {
+    locInput.value = suggestion.formattedAddress;
+  }
+  if (suggestion.bairro) {
+    setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", suggestion.bairro);
+  }
+  hideDenunciaCepDropdown();
+  showToast(`Endereço preenchido: ${suggestion.bairro || suggestion.cidade || "CEP validado"}.`);
+
+  // Geocodifica em segundo plano para plotar a ocorrência no mapa
+  const queryText = [suggestion.logradouro, suggestion.bairro, `${suggestion.cidade || "Guarujá"}, ${suggestion.uf || "SP"}`]
+    .filter(Boolean)
+    .join(", ");
+  const geo = suggestion.coords
+    ? { coords: suggestion.coords }
+    : await geocodeAddressViaNominatim(queryText, suggestion.bairro, suggestion.cep);
+  if (geo && geo.coords) {
+    lastCapturedDenunciaCoords = geo.coords;
+  }
+}
+
+document.addEventListener("click", (evt) => {
+  const wrap = evt.target && evt.target.closest ? evt.target.closest(".cep-autocomplete-wrap") : null;
+  if (!wrap) hideDenunciaCepDropdown();
+});
+
+function openDenunciaForm(preferredGroup, isEditMode = false) {
+  const listView = document.getElementById("denunciasListView");
+  const formView = document.getElementById("denunciaFormView");
+  populateDenunciaOptions(preferredGroup);
+  hideDenunciaCepDropdown();
+  if (!isEditMode) {
+    const idEl = document.getElementById("denunciaEditingId");
+    const titleEl = document.getElementById("denunciaFormTitle");
+    const submitBtn = document.getElementById("denunciaSubmitBtn");
+    const locEl = document.getElementById("denunciaLocalInput");
+    const descEl = document.getElementById("denunciaDescInput");
+    const outroEl = document.getElementById("denunciaOutroInput");
+    if (idEl) idEl.value = "";
+    if (titleEl) titleEl.textContent = "Nova Denúncia";
+    if (submitBtn) submitBtn.textContent = "Registrar Ocorrência e Gerar Protocolo";
+    if (locEl) locEl.value = "";
+    if (descEl) descEl.value = "";
+    if (outroEl) outroEl.value = "";
+    clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
+    updateDenunciaCounter();
+    setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", (currentUser && currentUser.bairro) || "Perequê");
+  }
+  if (listView) listView.style.display = "none";
+  if (formView) formView.style.display = "block";
+  const scrollArea = document.getElementById("mainScrollArea") || document.querySelector(".app-main");
+  if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+function closeDenunciaForm() {
+  const listView = document.getElementById("denunciasListView");
+  const formView = document.getElementById("denunciaFormView");
+  const idEl = document.getElementById("denunciaEditingId");
+  if (idEl) idEl.value = "";
+  hideDenunciaCepDropdown();
+  if (formView) formView.style.display = "none";
+  if (listView) listView.style.display = "block";
+}
+
+function editDenuncia(id) {
+  if (!currentUser) return;
+  const d = denunciasHistory.find(item => item.id === id);
+  if (!d) return;
+  if (!canManageItem(d)) {
+    showToast("Você não tem permissão para editar esta denúncia.");
+    return;
+  }
+
+  const groupHint = d.categoria === "Proteção Animal" ? "animal" : "ambiental";
+  openDenunciaForm(groupHint, true);
+
+  const idEl = document.getElementById("denunciaEditingId");
+  const titleEl = document.getElementById("denunciaFormTitle");
+  const submitBtn = document.getElementById("denunciaSubmitBtn");
+  const select = document.getElementById("denunciaSelectTipo");
+  const outroInput = document.getElementById("denunciaOutroInput");
+  const locInput = document.getElementById("denunciaLocalInput");
+  const descInput = document.getElementById("denunciaDescInput");
+  const counterEl = document.getElementById("contadorCaracteresDenuncia");
+  const imgPreview = document.getElementById("denunciaImgPreview");
+  const imgWrap = document.getElementById("denunciaImgPreviewWrap");
+
+  if (idEl) idEl.value = String(d.id);
+  if (titleEl) titleEl.textContent = `Editar Denúncia #${d.protocolo}`;
+  if (submitBtn) submitBtn.textContent = "Salvar Alterações";
+
+  if (select) {
+    const hasExactOpt = Array.from(select.options).some(o => o.value === d.tipo);
+    if (hasExactOpt) {
+      select.value = d.tipo;
+      handleDenunciaTipoChange();
+    } else {
+      select.value = "Outros";
+      handleDenunciaTipoChange();
+      if (outroInput) outroInput.value = d.tipo || "";
+    }
+  }
+  if (locInput) locInput.value = d.local || "";
+  setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", d.bairro || "");
+  if (descInput) {
+    descInput.value = d.descricao || "";
+    if (counterEl) counterEl.textContent = `${descInput.value.length} / 300`;
+  }
+  lastCapturedDenunciaCoords = Array.isArray(d.coords) ? d.coords : null;
+
+  if (d.imagem && imgPreview && imgWrap) {
+    imgPreview.src = d.imagem;
+    imgPreview.setAttribute("data-attached", d.imagem);
+    imgWrap.style.display = "block";
+  } else {
+    clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
+  }
+}
+
+function selectDenunciaType(type) {
+  openAppScreen("denuncias");
+  populateDenunciaOptions(type);
+}
+
+let lastCapturedDenunciaCoords = null;
+
+async function reverseGeocodeCoords(lat, lng) {
+  // 1) Nominatim (OpenStreetMap) — retorna rua, número, bairro e cidade
+  try {
+    const data = await fetchJsonWithTimeout(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=pt-BR`,
+      6000
+    );
+    const addr = data && data.address;
+    if (addr) {
+      const road = addr.road || addr.pedestrian || addr.footway || addr.path || addr.suburb || "";
+      const number = addr.house_number ? `, ${addr.house_number}` : "";
+      const bairro = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || "";
+      const cidade = addr.city || addr.town || addr.municipality || addr.village || "";
+      const uf = (addr["ISO3166-2-lvl4"] || "").replace("BR-", "") || addr.state || "";
+
+      const primeiraParte = road ? `${road}${number}` : "";
+      const segundaParte = [bairro && bairro !== road ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
+        .filter(Boolean)
+        .join(", ");
+
+      const completo = [primeiraParte, segundaParte].filter(Boolean).join(" — ");
+      if (completo) return completo;
+      if (data.display_name) return data.display_name.split(",").slice(0, 3).join(",").trim();
+    }
+  } catch (_) {
+    // Fallback para BigDataCloud
+  }
+
+  // 2) BigDataCloud (fallback gratuito sem chave)
+  try {
+    const data = await fetchJsonWithTimeout(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=pt`,
+      6000
+    );
+    if (data) {
+      const bairro = data.locality || "";
+      const cidade = data.city || "";
+      const uf = (data.principalSubdivisionCode || "").replace("BR-", "") || data.principalSubdivision || "";
+      const montado = [bairro && bairro !== cidade ? bairro : "", cidade ? (uf ? `${cidade}/${uf}` : cidade) : ""]
+        .filter(Boolean)
+        .join(" — ");
+      if (montado) return montado;
+    }
+  } catch (_) {}
+
+  return null;
+}
+
+function useGpsLocation() {
+  const locInput = document.getElementById("denunciaLocalInput");
+  if (!locInput) return;
+
+  if (!navigator.geolocation) {
+    locInput.value = "Localização via navegador não suportada";
+    return;
+  }
+
+  showToast("Obtendo endereço via GPS...");
+  locInput.value = "Buscando endereço pela sua localização...";
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude.toFixed(5);
+      const lng = position.coords.longitude.toFixed(5);
+      lastCapturedDenunciaCoords = [parseFloat(lat), parseFloat(lng)];
+
+      const endereco = await reverseGeocodeCoords(lat, lng);
+      if (endereco) {
+        locInput.value = endereco;
+        showToast("Endereço capturado via GPS com sucesso.");
+      } else {
+        locInput.value = `Lat: ${lat}, Lng: ${lng} (GPS)`;
+        showToast("Coordenadas capturadas (não foi possível obter o nome da rua).");
+      }
+    },
+    () => {
+      locInput.value = "";
+      showToast("Não foi possível acessar o GPS. Digite o endereço manualmente.");
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+let currentDenunciaFilter = "todos";
+
+function handleDenunciaBairroFilterChange() {
+  handleBairroSelectChange("denunciaBairroFilter", "denunciaBairroFilterOutroWrap", "denunciaBairroFilterOutro");
+  renderDenunciasHistory();
+}
+
+function filterDenunciasHistory(cat, btnEl) {
+  currentDenunciaFilter = cat;
+  document.querySelectorAll("[data-denfilter]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderDenunciasHistory();
+}
+
+function copyProtocolo(protocolo) {
+  const text = `#${protocolo}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(`Protocolo ${text} copiado!`))
+      .catch(() => showToast(`Protocolo: ${text}`));
+  } else {
+    showToast(`Protocolo: ${text}`);
+  }
+}
+
+function renderDenunciasHistory() {
+  const container = document.getElementById("denunciasHistoryList");
+  if (!container) return;
+
+  const bairroFilterVal = getBairroSelectValue("denunciaBairroFilter", "denunciaBairroFilterOutro");
+  const bairroFilterNorm = normalizeSearchText(bairroFilterVal);
+
+  const list = denunciasHistory.filter(d => {
+    const catOk = currentDenunciaFilter === "todos" || d.categoria === currentDenunciaFilter;
+    if (!catOk) return false;
+    if (!bairroFilterNorm) return true;
+    const hay = normalizeSearchText(`${d.bairro || ""} ${d.local || ""}`);
+    return hay.includes(bairroFilterNorm);
+  });
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 14px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+          Nenhum protocolo encontrado para os filtros selecionados.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = list.map(d => {
+    const canEditOrDelete = canManageItem(d);
+    return `
+      <div class="app-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+          <span class="badge-pill" style="margin:0;">Protocolo #${d.protocolo}</span>
+          <div style="display:flex; gap: 6px; align-items: center; flex-wrap:wrap;">
+              <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:600; color:var(--text-muted);">${d.categoria}</span>
+              ${isCurrentUserAdmin() ? `
+                <button type="button" class="pill-btn" style="padding: 2px 8px; font-size:0.68rem;" onclick="adminChangeDenunciaStatus(${d.id})" title="Alterar status (Admin)">
+                    Status
+                </button>
+              ` : ""}
+              ${canEditOrDelete ? `
+                <button type="button" class="card-action-edit-btn" onclick="editDenuncia(${d.id})" title="Editar denúncia">
+                  Editar
+                </button>
+                <button type="button" class="btn-outline" style="padding: 2px 6px; width: auto; color: #dc2626; border-color: #fca5a5;" onclick="deleteDenuncia(${d.id})" title="Excluir denúncia">
+                    ${ICONS.trash}
+                </button>
+              ` : ""}
+          </div>
+        </div>
+        <h3 style="font-size:calc(0.84rem * var(--font-scale)); font-weight:700;">${d.tipo}</h3>
+        <div class="ong-meta-row" style="margin-top:4px; font-size:calc(0.75rem * var(--font-scale)); color:var(--text-secondary);">
+          ${ICONS.pin}
+          <span>${d.local}${d.bairro && !normalizeSearchText(d.local).includes(normalizeSearchText(d.bairro)) ? ` — ${d.bairro}` : ""}</span>
+        </div>
+        ${d.descricao ? `<p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); margin-top:5px; line-height:1.38;">${d.descricao}</p>` : ""}
+        ${d.imagem ? `<img src="${d.imagem}" alt="Evidência fotográfica do protocolo ${d.protocolo}" class="attached-media-img" />` : ""}
+        <div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between;">
+          <span class="status-indicator" aria-label="Status do protocolo: ${d.status}">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-symbol" aria-hidden="true">${ICONS.check}</span>
+            <span>Status: ${d.status}</span>
+          </span>
+          <button type="button" class="pill-btn" style="padding:4px 10px; font-size:calc(0.68rem * var(--font-scale));" onclick="copyProtocolo('${d.protocolo}')">
+            <span>Copiar nº</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function deleteDenuncia(id) {
+    if (!currentUser) return;
+    const index = denunciasHistory.findIndex(d => d.id === id);
+    if (index === -1) return;
+    const target = denunciasHistory[index];
+
+    if (!canManageItem(target)) {
+        showToast("Você não tem permissão para excluir esta denúncia.");
+        return;
+    }
+
+    if (confirm("Tem certeza que deseja excluir esta denúncia? O protocolo será cancelado.")) {
+        if (target.protocolo && currentUser.token) {
+          try {
+            const { ok, status, data } = await apiRequest(`/api/v1/reports/${encodeURIComponent(target.protocolo)}`, { method: "DELETE" });
+            if (!ok && status === 403) {
+              showToast((data && data.message) || "Sem permissão no servidor para excluir esta denúncia.");
+              return;
+            }
+          } catch (_) {}
+        }
+        denunciasHistory.splice(index, 1);
+        setJsonStorage("cuidacao_denuncias", denunciasHistory);
+        renderDenunciasHistory();
+        if (leafletMapInstance) renderMapPoints(currentMapFilter);
+        showToast("Denúncia excluída com sucesso.");
+    }
+}
+
+async function handleDenunciaSubmit(e) {
+  e.preventDefault();
+  if (!currentUser) {
+      showToast("Faça login para registrar uma ocorrência.");
+      return;
+  }
+  const editingIdRaw = (document.getElementById("denunciaEditingId")?.value || "").trim();
+  const select = document.getElementById("denunciaSelectTipo");
+  const selectedOpt = select.options[select.selectedIndex];
+  const cat = (selectedOpt && selectedOpt.getAttribute("data-cat")) || "Outros";
+  let tipo = select.value;
+
+  if (tipo === "Outros") {
+      const outroTexto = (document.getElementById("denunciaOutroInput")?.value || "").trim();
+      if (!outroTexto) {
+          showToast("Por favor, especifique a natureza da ocorrência.");
+          document.getElementById("denunciaOutroInput")?.focus();
+          return;
+      }
+      if (contemLinguagemInadequada(outroTexto)) {
+          showToast("Ops! Linguagem inadequada detectada. Por favor, seja objetivo e respeitoso no relato.");
+          return;
+      }
+      tipo = outroTexto;
+  }
+
+  let local = document.getElementById("denunciaLocalInput").value.trim();
+  let bairro = getBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutro");
+  const descricao = document.getElementById("denunciaDescInput").value.trim();
+  const imgPreview = document.getElementById("denunciaImgPreview");
+  const imagem = imgPreview ? (imgPreview.getAttribute("data-attached") || "") : "";
+
+  if (!descricao || !local) return;
+
+  // Nunca salvar apenas os 8 dígitos crus do CEP: resolve automaticamente via ViaCEP antes de gravar
+  if (/^\d{5}-?\d{3}$/.test(local)) {
+    const cepDigits = local.replace(/\D/g, "");
+    const resolved = await fetchCepDetails(cepDigits);
+    if (resolved && !resolved.notFound) {
+      local = formatGoogleMapsCepAddress(resolved);
+      if (resolved.bairro) {
+        bairro = resolved.bairro;
+        setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", resolved.bairro);
+      }
+    }
+  }
+
+  if (!bairro) {
+    showToast("Informe o bairro da ocorrência.");
+    document.getElementById("denunciaBairroOutro")?.focus();
+    return;
+  }
+
+  if (contemLinguagemInadequada(local) || contemLinguagemInadequada(descricao) || contemLinguagemInadequada(bairro)) {
+      showToast("Ops! Linguagem inadequada detectada. Por favor, seja objetivo e respeitoso no relato.");
+      return;
+  }
+
+  let parsedCoords = lastCapturedDenunciaCoords;
+  if (!parsedCoords) {
+    const m = local.match(/Lat:\s*(-?\d+\.\d+),\s*Lng:\s*(-?\d+\.\d+)/i);
+    if (m) parsedCoords = [parseFloat(m[1]), parseFloat(m[2])];
+  }
+  if (!parsedCoords) {
+    parsedCoords = resolveBairroFallbackCoords(bairro || local) || null;
+  }
+
+  const backendCategory = cat === "Proteção Animal" ? "animal" : (cat === "Ambiental" ? "ambiental" : "outros");
+
+  // Modo edição: atualiza o registro existente sem duplicar protocolo
+  if (editingIdRaw) {
+    const existing = denunciasHistory.find(item => String(item.id) === editingIdRaw);
+    if (!existing || !canManageItem(existing)) {
+      showToast("Você não tem permissão para editar esta denúncia.");
+      return;
+    }
+    if (existing.protocolo && currentUser.token) {
+      try {
+        const { ok, status, data } = await apiRequest(`/api/v1/reports/${encodeURIComponent(existing.protocolo)}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            category: backendCategory,
+            incident_type: tipo,
+            location: local,
+            neighborhood: bairro,
+            description: descricao,
+            latitude: parsedCoords ? parsedCoords[0] : null,
+            longitude: parsedCoords ? parsedCoords[1] : null
+          })
+        });
+        if (!ok && status === 403) {
+          showToast((data && data.message) || "Sem permissão no servidor para editar esta denúncia.");
+          return;
+        }
+      } catch (_) {}
+    }
+    existing.categoria = cat;
+    existing.tipo = tipo;
+    existing.local = local;
+    existing.bairro = bairro;
+    existing.descricao = descricao;
+    existing.imagem = imagem;
+    if (parsedCoords) existing.coords = parsedCoords;
+    lastCapturedDenunciaCoords = null;
+
+    setJsonStorage("cuidacao_denuncias", denunciasHistory);
+    renderDenunciasHistory();
+    if (leafletMapInstance) renderMapPoints(currentMapFilter);
+    closeDenunciaForm();
+    showToast(`Protocolo #${existing.protocolo} atualizado com sucesso!`);
+    return;
+  }
+
+  let protocolo = `DEN-${Math.floor(100000 + Math.random() * 900000)}`;
+  let backendId = null;
+
+  if (currentUser.token) {
+    try {
+      const { ok, data } = await apiRequest("/api/v1/reports", {
+        method: "POST",
+        body: JSON.stringify({
+          category: backendCategory,
+          incident_type: tipo,
+          location: local,
+          neighborhood: bairro,
+          description: descricao,
+          latitude: parsedCoords ? parsedCoords[0] : null,
+          longitude: parsedCoords ? parsedCoords[1] : null
+        })
+      });
+      if (ok && data && data.data) {
+        if (data.data.protocol) protocolo = data.data.protocol;
+        if (data.data.id) backendId = data.data.id;
+      }
+    } catch (_) {}
+  }
+
+  denunciasHistory.unshift({
+    id: backendId || Date.now(),
+    backendId,
+    protocolo,
+    categoria: cat,
+    tipo,
+    local,
+    bairro,
+    coords: parsedCoords || null,
+    descricao,
+    imagem,
+    status: "Protocolo Registrado",
+    autor_id: getCurrentUserId(),
+    autorEmail: currentUser.email
+  });
+  lastCapturedDenunciaCoords = null;
+
+  setJsonStorage("cuidacao_denuncias", denunciasHistory);
+  renderDenunciasHistory();
+  if (leafletMapInstance) renderMapPoints(currentMapFilter);
+  document.getElementById("denunciaLocalInput").value = "";
+  document.getElementById("denunciaDescInput").value = "";
+  const outroInput = document.getElementById("denunciaOutroInput");
+  if (outroInput) outroInput.value = "";
+  populateDenunciaOptions();
+  clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
+  updateDenunciaCounter();
+  closeDenunciaForm();
+  showToast(`Ocorrência registrada sob o protocolo #${protocolo}.`);
+}
+
+// Contadores de Caracteres
+function setupCharacterCounters() {
+    const textDenuncia = document.getElementById('denunciaDescInput');
+    const countDenuncia = document.getElementById('contadorCaracteresDenuncia');
+    
+    if (textDenuncia && countDenuncia) {
+        textDenuncia.addEventListener('input', () => {
+            countDenuncia.textContent = `${textDenuncia.value.length} / 300`;
+        });
+    }
+
+    const textMural = document.getElementById('postTexto');
+    const countMural = document.getElementById('contadorCaracteresMural');
+    
+    if (textMural && countMural) {
+        textMural.addEventListener('input', () => {
+            countMural.textContent = `${textMural.value.length} / 400`;
+        });
+    }
+}
+
+function updateDenunciaCounter() {
+    const count = document.getElementById('contadorCaracteresDenuncia');
+    if (count) count.textContent = `0 / 300`;
+}
+
+function updateMuralCounter() {
+    const count = document.getElementById('contadorCaracteresMural');
+    if (count) count.textContent = `0 / 400`;
+}
+
+
+/* ==========================================================================
+9. MAPA INTERATIVO DE ONGs (SAÚDE PÚBLICA, MEIO AMBIENTE E PROTEÇÃO ANIMAL)
+   ========================================================================== */
+const ongsLocations = [
+  {
+    id: 1,
+    name: "Instituto Vida & Saúde Comunitária do Litoral",
+    type: "saude",
+    badge: "ONG — Saúde Pública",
+    color: "#159947",
+    coords: [-23.9918, -46.2575],
+    atuacao: "Orientação farmacêutica, prevenção de hipertensão e diabetes, apoio a pacientes acamados e encaminhamento ao SUS.",
+    address: "R. Washington, 310 — Centro / Pitangueiras, Guarujá - SP",
+    contact: "(13) 3384-6210 • contato@vidasaucelitoral.org.br",
+    hours: "Seg a Sex, 08h às 17h"
+  },
+  {
+    id: 2,
+    name: "Rede Solidária de Saúde e Acolhimento Vicente de Carvalho",
+    type: "saude",
+    badge: "ONG — Saúde Pública",
+    color: "#159947",
+    coords: [-23.9425, -46.2860],
+    atuacao: "Apoio nutricional, banco de cadeiras de rodas, aferição de pressão arterial e educação em saúde comunitária.",
+    address: "Av. Thiago Ferreira, 412 — Vicente de Carvalho, Guarujá - SP",
+    contact: "(13) 3352-1940 • atendimento@redesolidariavc.org.br",
+    hours: "Seg a Sáb, 08h30 às 17h30"
+  },
+  {
+    id: 3,
+    name: "Associação Guardiões da Restinga e Manguezais (AGRM)",
+    type: "ambiental",
+    badge: "ONG — Preservação Ambiental",
+    color: "#0d9488",
+    coords: [-23.9810, -46.2320],
+    atuacao: "Recuperação de áreas degradadas de Mata Atlântica, mutirões de limpeza costeira, coleta seletiva e educação ambiental.",
+    address: "Av. Dom Pedro I, 1890 — Enseada, Guarujá - SP",
+    contact: "(13) 3355-7830 • ambiental@guardioesrestinga.org.br",
+    hours: "Ter a Dom, 08h às 16h"
+  },
+  {
+    id: 4,
+    name: "Instituto EcoMar de Conservação Costeira",
+    type: "ambiental",
+    badge: "ONG — Meio Ambiente",
+    color: "#0d9488",
+    coords: [-24.0012, -46.2695],
+    atuacao: "Monitoramento de qualidade das águas, reabilitação de fauna marinha e oficinas de reciclagem comunitária.",
+    address: "Av. General Monteiro de Barros, 640 — Astúrias, Guarujá - SP",
+    contact: "(13) 3387-3390 • contato@institutoecohar.org.br",
+    hours: "Seg a Sex, 09h às 18h"
+  },
+  {
+    id: 5,
+    name: "ONG Amparo Animal Guarujá — Resgate e Adoção",
+    type: "animal",
+    badge: "ONG — Proteção Animal",
+    color: "#d97706",
+    coords: [-23.9865, -46.2510],
+    atuacao: "Resgate de animais vítimas de maus-tratos, mutirões de castração gratuita, atendimento veterinário solidário e adoção responsável.",
+    address: "Av. Adhemar de Barros, 890 — Santo Antônio, Guarujá - SP",
+    contact: "(13) 99714-8820 • resgate@amparoanimalguaruja.org.br",
+    hours: "Seg a Sáb, 09h às 17h"
+  },
+  {
+    id: 6,
+    name: "Projeto Patas do Litoral — Bem-Estar e Castração",
+    type: "animal",
+    badge: "ONG — Proteção Animal",
+    color: "#d97706",
+    coords: [-23.9388, -46.2815],
+    atuacao: "Controle populacional ético de cães e gatos, lar temporário, campanhas de vacinação e orientação contra abandono.",
+    address: "R. Brg. Eduardo Gomes, 320 — Paecara, Guarujá - SP",
+    contact: "(13) 99608-4510 • contato@patasdolitoral.org.br",
+    hours: "Seg a Sex, 08h às 17h"
+  },
+  {
+    id: 7,
+    name: "Drogaria São Paulo — Credenciada Farmácia Popular",
+    type: "popular",
+    badge: "Rede Credenciada — Farmácia Popular",
+    color: "#16a34a",
+    coords: [-23.9932, -46.2568],
+    atuacao: "Dispensação gratuita de medicamentos para hipertensão, diabetes, asma e osteoporose pelo Programa Farmácia Popular.",
+    address: "Av. Puglisi, 430 — Pitangueiras, Guarujá - SP",
+    contact: "(13) 3386-2100 • Disque Saúde 136",
+    hours: "Todos os dias, 07h às 23h"
+  },
+  {
+    id: 8,
+    name: "Farma Conde — Credenciada Farmácia Popular",
+    type: "popular",
+    badge: "Rede Credenciada — Farmácia Popular",
+    color: "#16a34a",
+    coords: [-23.9401, -46.2882],
+    atuacao: "Atendimento credenciado ao Ministério da Saúde para retirada gratuita com CPF e receita médica.",
+    address: "Av. Thiago Ferreira, 685 — Vicente de Carvalho, Guarujá - SP",
+    contact: "(13) 3342-1980 • Disque Saúde 136",
+    hours: "Seg a Sáb, 08h às 21h"
+  }
+];
+
+let leafletMapInstance = null;
+let leafletMarkersGroup = null;
+let mapBaseLayers = {};
+let mapBaseStyle = "satellite";
+let currentMapFilter = "todos";
+let mapSearchQuery = "";
+let mapOnlyOpenNow = false;
+let mapShowPharmacies = true;
+let backendMapLocations = [];
+let backendMapLocationsLoaded = false;
+let mapUserMarker = null;
+let mapUserCircle = null;
+let mapUserCoords = null;
+
+const MAP_PIN_META = {
+  saude: { color: "#159947", symbol: "+", label: "Saúde Pública" },
+  popular: { color: "#059669", symbol: "FP", label: "Farmácia Popular" },
+  ambiental: { color: "#0d9488", symbol: "A", label: "Meio Ambiente" },
+  animal: { color: "#d97706", symbol: "P", label: "Proteção Animal" },
+  ocorrencias: { color: "#dc2626", symbol: "!", label: "Ocorrência" }
+};
+
+function checkLocationOpenNow(loc) {
+  const now = new Date();
+  const day = now.getDay(); // 0=Dom, 1=Seg .. 6=Sab
+  const curMinutes = now.getHours() * 60 + now.getMinutes();
+
+  // 1) Verifica opening_hours estruturado vindo da API (ex.: { mon: { open: "07:00", close: "17:00" } })
+  if (loc.opening_hours && typeof loc.opening_hours === "object" && Object.keys(loc.opening_hours).length > 0) {
+    const keys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const sched = loc.opening_hours[keys[day]];
+    if (!sched || sched.closed) return { open: false, text: "Fechado agora" };
+    if (sched.open === "00:00" && (sched.close === "23:59" || sched.close === "24:00")) {
+      return { open: true, text: "Aberto 24h" };
+    }
+    const [oh, om] = String(sched.open || "08:00").split(":").map(Number);
+    const [ch, cm] = String(sched.close || "18:00").split(":").map(Number);
+    if (Number.isFinite(oh) && Number.isFinite(ch)) {
+      const openMin = oh * 60 + (om || 0);
+      const closeMin = ch * 60 + (cm || 0);
+      const isOpen = curMinutes >= openMin && curMinutes < closeMin;
+      return { open: isOpen, text: isOpen ? `Aberto agora • até ${sched.close}` : `Fechado • abre ${sched.open}` };
+    }
+  }
+
+  // 2) Faz parse da string de horário em português
+  const hNorm = normalizeSearchText(loc.hours || loc.horario || "");
+  if (!hNorm) return { open: true, text: "Consulte horário" };
+  if (hNorm.includes("24h") || hNorm.includes("24 horas")) {
+    return { open: true, text: "Aberto 24h" };
+  }
+  if (hNorm.includes("seg a sex") && (day === 0 || day === 6)) {
+    return { open: false, text: "Fechado hoje (Seg a Sex)" };
+  }
+  if (hNorm.includes("seg a sab") && day === 0) {
+    return { open: false, text: "Fechado hoje (Seg a Sáb)" };
+  }
+  if (hNorm.includes("ter a dom") && day === 1) {
+    return { open: false, text: "Fechado hoje (Ter a Dom)" };
+  }
+  const match = hNorm.match(/(\d{1,2})h(\d{2})?\s*(?:as|a|-)\s*(\d{1,2})h(\d{2})?/);
+  if (match) {
+    const oh = parseInt(match[1], 10);
+    const om = match[2] ? parseInt(match[2], 10) : 0;
+    const ch = parseInt(match[3], 10);
+    const cm = match[4] ? parseInt(match[4], 10) : 0;
+    const openMin = oh * 60 + om;
+    const closeMin = ch * 60 + cm;
+    const isOpen = curMinutes >= openMin && curMinutes < closeMin;
+    return {
+      open: isOpen,
+      text: isOpen ? `Aberto agora • fecha ${String(ch).padStart(2, "0")}h${cm ? String(cm).padStart(2, "0") : ""}` : "Fechado agora"
+    };
+  }
+  return { open: true, text: "Aberto" };
+}
+
+function invalidateMapSizeSafe() {
+  if (!leafletMapInstance) return;
+  leafletMapInstance.invalidateSize({ animate: false });
+  requestAnimationFrame(() => {
+    if (leafletMapInstance) leafletMapInstance.invalidateSize({ animate: false });
+  });
+}
+
+async function loadBackendMapLocations() {
+  if (backendMapLocationsLoaded) return;
+  backendMapLocationsLoaded = true;
+  try {
+    const resp = await fetchJsonWithTimeout(`${CUIDACAO_API_BASE}/api/v1/locations`, 6500);
+    if (resp && Array.isArray(resp.data)) {
+      backendMapLocations = resp.data
+        .filter(item => Number.isFinite(Number(item.lat ?? item.latitude)) && Number.isFinite(Number(item.lng ?? item.longitude)))
+        .map(item => {
+          const type = item.category === "popular" || item.category_id === "cat-3"
+            ? "popular"
+            : item.category === "ambiental" || item.domain === "environment"
+              ? "ambiental"
+              : item.category === "animal" || item.domain === "animal"
+                ? "animal"
+                : "saude";
+          return {
+            id: `api-${item.id}`,
+            name: item.name,
+            type,
+            badge: item.category_name || item.badge || MAP_PIN_META[type].label,
+            color: item.color || MAP_PIN_META[type].color,
+            coords: [Number(item.lat ?? item.latitude), Number(item.lng ?? item.longitude)],
+            atuacao: Array.isArray(item.services) && item.services.length > 0
+              ? item.services.join(" • ")
+              : (item.description || "Unidade pública / parceira no Guarujá."),
+            address: item.address || "Guarujá - SP",
+            contact: item.contact || "Consulte a unidade",
+            hours: item.hours || "Consulte o estabelecimento",
+            opening_hours: item.opening_hours || null
+          };
+        });
+      if (leafletMapInstance) renderMapPoints(currentMapFilter);
+    }
+  } catch (_) {
+    // Mantém dados locais (52 farmácias + ONGs + denúncias) caso a API esteja acordando
+    backendMapLocationsLoaded = false;
+  }
+}
+
+function applyMapBaseLayer(style, notify = false) {
+  mapBaseStyle = style === "streets" ? "streets" : "satellite";
+  const mapEl = document.getElementById("mobile-map");
+  const btn = document.getElementById("btnMapBaseLayer");
+  const lbl = document.getElementById("mapBaseLayerLabel");
+
+  if (leafletMapInstance && mapBaseLayers.satellite && mapBaseLayers.streets) {
+    if (mapBaseStyle === "satellite") {
+      if (leafletMapInstance.hasLayer(mapBaseLayers.streets)) leafletMapInstance.removeLayer(mapBaseLayers.streets);
+      if (!leafletMapInstance.hasLayer(mapBaseLayers.satellite)) mapBaseLayers.satellite.addTo(leafletMapInstance);
+      if (mapBaseLayers.hybridRoads && !leafletMapInstance.hasLayer(mapBaseLayers.hybridRoads)) mapBaseLayers.hybridRoads.addTo(leafletMapInstance);
+      if (mapBaseLayers.hybridLabels && !leafletMapInstance.hasLayer(mapBaseLayers.hybridLabels)) mapBaseLayers.hybridLabels.addTo(leafletMapInstance);
+      if (mapEl) mapEl.classList.add("satellite-mode");
+    } else {
+      if (leafletMapInstance.hasLayer(mapBaseLayers.satellite)) leafletMapInstance.removeLayer(mapBaseLayers.satellite);
+      if (mapBaseLayers.hybridRoads && leafletMapInstance.hasLayer(mapBaseLayers.hybridRoads)) leafletMapInstance.removeLayer(mapBaseLayers.hybridRoads);
+      if (mapBaseLayers.hybridLabels && leafletMapInstance.hasLayer(mapBaseLayers.hybridLabels)) leafletMapInstance.removeLayer(mapBaseLayers.hybridLabels);
+      if (!leafletMapInstance.hasLayer(mapBaseLayers.streets)) mapBaseLayers.streets.addTo(leafletMapInstance);
+      if (mapEl) mapEl.classList.remove("satellite-mode");
+    }
+  }
+
+  if (btn) btn.classList.toggle("active", mapBaseStyle === "satellite");
+  if (lbl) lbl.textContent = mapBaseStyle === "satellite" ? "Satélite HD" : "Mapa Ruas";
+  if (notify) {
+    showToast(mapBaseStyle === "satellite" ? "Visualização Satélite Esri HD ativada." : "Visualização Mapa de Ruas ativada.");
+  }
+}
+
+function toggleMapBaseLayer() {
+  applyMapBaseLayer(mapBaseStyle === "satellite" ? "streets" : "satellite", true);
+}
+
+function initMobileLeaflet() {
+  if (leafletMapInstance || typeof L === "undefined") {
+    invalidateMapSizeSafe();
+    return;
+  }
+  const mapContainer = document.getElementById("mobile-map");
+  if (!mapContainer) return;
+
+  leafletMapInstance = L.map("mobile-map", {
+    zoomControl: true,
+    scrollWheelZoom: true,
+    maxZoom: 19
+  }).setView([-23.9680, -46.2400], 12);
+
+  // Camadas Esri Satélite HD + Referências Viárias/Bairros (IGORtss/CuidAcao) + OSM Ruas
+  mapBaseLayers.satellite = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles &copy; Esri — World Imagery",
+      maxZoom: 19
+    }
+  );
+  mapBaseLayers.hybridRoads = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, opacity: 0.8 }
+  );
+  mapBaseLayers.hybridLabels = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Labels &copy; Esri", maxZoom: 19 }
+  );
+  mapBaseLayers.streets = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { attribution: "&copy; OpenStreetMap", maxZoom: 19 }
+  );
+
+  applyMapBaseLayer("satellite", false);
+
+  if (typeof L.markerClusterGroup === "function") {
+    leafletMarkersGroup = L.markerClusterGroup({
+      maxClusterRadius: 44,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      iconCreateFunction: (cluster) => {
+        const count = cluster.getChildCount();
+        const sizeClass = count >= 20 ? "large" : (count >= 8 ? "medium" : "");
+        return L.divIcon({
+          html: `<div class="cuidacao-cluster-circle ${sizeClass}">${count}</div>`,
+          className: "cuidacao-cluster-icon",
+          iconSize: [40, 40]
+        });
+      }
+    }).addTo(leafletMapInstance);
+  } else {
+    leafletMarkersGroup = L.layerGroup().addTo(leafletMapInstance);
+  }
+
+  window.addEventListener("resize", invalidateMapSizeSafe);
+  renderMapPoints(currentMapFilter);
+  loadBackendMapLocations();
+  invalidateMapSizeSafe();
+}
+
+function buildAllMapDataset() {
+  const seenNames = new Set();
+  const points = [];
+
+  const pushUnique = (pt) => {
+    if (!pt || !Array.isArray(pt.coords) || pt.coords.length !== 2) return;
+    const key = normalizeSearchText(`${pt.name}|${pt.type}`);
+    if (seenNames.has(key)) return;
+    seenNames.add(key);
+    points.push(pt);
+  };
+
+  // 1) Pontos verificados do backend (UBS, UPA, Perequê, Ecopontos, etc.)
+  backendMapLocations.forEach(pushUnique);
+
+  // 2) ONGs locais (Saúde, Meio Ambiente e Proteção Animal)
+  ongsLocations.filter(loc => loc.type !== "popular").forEach(pushUnique);
+
+  // 3) Todas as 52 unidades de Farmácia Popular credenciadas
+  farmaciaPopularData.forEach(fp => {
+    pushUnique({
+      id: `fp-${fp.id}`,
+      name: fp.nome,
+      type: "popular",
+      badge: "Farmácia Popular Credenciada",
+      color: "#059669",
+      coords: getPharmacyCoords(fp),
+      atuacao: fp.beneficios || "Programa Farmácia Popular — Guarujá/SP",
+      address: `${fp.endereco} — ${fp.bairro}, ${fp.cidade}/${fp.uf}`,
+      contact: fp.telefone || "Disque Saúde 136",
+      hours: fp.horario || "Consulte o estabelecimento"
+    });
+  });
+
+  // 4) Denúncias / Ocorrências com coordenadas
+  denunciasHistory
+    .filter(d => Array.isArray(d.coords) && d.coords.length === 2)
+    .forEach(d => {
+      pushUnique({
+        id: `den-${d.id}`,
+        name: d.tipo,
+        type: "ocorrencias",
+        badge: `Ocorrência • #${d.protocolo} (${d.categoria})`,
+        color: "#dc2626",
+        coords: d.coords,
+        atuacao: d.descricao || "Ocorrência registrada pela comunidade.",
+        address: d.local + (d.bairro && !normalizeSearchText(d.local).includes(normalizeSearchText(d.bairro)) ? ` — ${d.bairro}` : ""),
+        contact: `Status: ${d.status}`,
+        hours: "Atendimento 24h • Registro comunitário"
+      });
+    });
+
+  return points;
+}
+
+function renderMapPoints(filterType) {
+  currentMapFilter = filterType || "todos";
+  const container = document.getElementById("mapLocationsContainer");
+  const counterEl = document.getElementById("mapVisibleCounter");
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (leafletMarkersGroup) leafletMarkersGroup.clearLayers();
+
+  const allPoints = buildAllMapDataset();
+  const qNorm = normalizeSearchText(mapSearchQuery);
+
+  let filtered = allPoints.filter(loc => {
+    if (currentMapFilter !== "todos" && loc.type !== currentMapFilter) return false;
+    if (currentMapFilter === "todos" && !mapShowPharmacies && loc.type === "popular") return false;
+    if (currentMapFilter === "popular" && !mapShowPharmacies) return false;
+    if (qNorm) {
+      const hay = normalizeSearchText(`${loc.name} ${loc.badge} ${loc.atuacao} ${loc.address}`);
+      if (!hay.includes(qNorm)) return false;
+    }
+    if (mapOnlyOpenNow) {
+      const st = checkLocationOpenNow(loc);
+      if (!st.open) return false;
+    }
+    return true;
+  });
+
+  // Se usuário compartilhou localização GPS, ordena lista pela distância real
+  if (mapUserCoords) {
+    filtered = filtered.map(loc => Object.assign({}, loc, {
+      _dist: haversineDistanceMeters(mapUserCoords[0], mapUserCoords[1], loc.coords[0], loc.coords[1])
+    })).sort((a, b) => a._dist - b._dist);
+  }
+
+  if (counterEl) {
+    counterEl.textContent = `${filtered.length} ponto(s)`;
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:18px 14px;">
+        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+          Nenhum ponto encontrado para os filtros ativos no mapa.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const markerMap = new Map();
+  filtered.forEach(loc => {
+    const meta = MAP_PIN_META[loc.type] || MAP_PIN_META.saude;
+    const status = checkLocationOpenNow(loc);
+    const distBadge = Number.isFinite(loc._dist) ? formatEstimatedDistance(loc._dist) : "";
+
+    if (leafletMarkersGroup && typeof L !== "undefined") {
+      const pin = L.divIcon({
+        className: "cuidacao-map-pin",
+        html: `<div class="cuidacao-pin-bubble" style="background:${loc.color || meta.color};"><span>${meta.symbol}</span></div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 30],
+        popupAnchor: [0, -28]
+      });
+
+      const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.coords[0]},${loc.coords[1]}`;
+      const popupHtml = `
+        <div style="min-width:190px; font-family:Inter,sans-serif;">
+          <div style="font-size:11px; font-weight:700; color:${loc.color || meta.color}; margin-bottom:2px;">${loc.badge}</div>
+          <strong style="font-size:13px; display:block; margin-bottom:4px;">${loc.name}</strong>
+          <div style="font-size:11px; color:#475569; margin-bottom:4px;">${loc.address}</div>
+          <div style="font-size:11px; font-weight:700; color:${status.open ? "#159947" : "#dc2626"}; margin-bottom:6px;">
+            ${status.text}${distBadge ? ` • ${distBadge}` : ""}
+          </div>
+          <a href="${routeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:11px; font-weight:700; color:#159947; text-decoration:underline;">Traçar rota no Google Maps ↗</a>
+        </div>
+      `;
+
+      const marker = L.marker(loc.coords, { icon: pin, title: loc.name }).bindPopup(popupHtml);
+      leafletMarkersGroup.addLayer(marker);
+      markerMap.set(loc.id, marker);
+    }
+  });
+
+  // Limita a renderização da lista abaixo do mapa a 30 cards mais relevantes para manter fluidez no celular/APK
+  const cardsToShow = filtered.slice(0, 30);
+  cardsToShow.forEach(loc => {
+    const status = checkLocationOpenNow(loc);
+    const distBadge = Number.isFinite(loc._dist) ? formatEstimatedDistance(loc._dist) : "";
+    const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.coords[0]},${loc.coords[1]}`;
+    const card = document.createElement("div");
+    card.className = "app-card";
+    card.style.cursor = "pointer";
+    card.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+        <span class="badge-pill" style="margin:0;">${loc.badge}</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${distBadge ? `<span class="fp-distance-badge">${distBadge}</span>` : ""}
+          <span style="font-size:calc(0.68rem * var(--font-scale)); font-weight:700; color:${status.open ? "#159947" : "#dc2626"};">${status.open ? "Aberto agora" : "Fechado"}</span>
+        </div>
+      </div>
+      <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; margin-bottom:4px;">${loc.name}</h3>
+      <p style="font-size:calc(0.75rem * var(--font-scale)); color:var(--text-secondary); line-height:1.4;">
+        ${loc.atuacao}
+      </p>
+      <div class="ong-meta-list">
+        <div class="ong-meta-row">
+          ${ICONS.pin}
+          <span>${loc.address}</span>
+        </div>
+        <div class="ong-meta-row">
+          ${ICONS.phone}
+          <span>${loc.contact}</span>
+        </div>
+        <div class="ong-meta-row">
+          ${ICONS.clock}
+          <span>${loc.hours}</span>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <a href="${routeUrl}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-align:center; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;" onclick="event.stopPropagation();">
+          <span>Traçar rota no Google Maps</span>
+        </a>
+      </div>
+    `;
+    card.onclick = () => {
+      if (leafletMapInstance) {
+        leafletMapInstance.setView(loc.coords, 16, { animate: true });
+        const mk = markerMap.get(loc.id);
+        if (mk) setTimeout(() => mk.openPopup(), 260);
+      }
+      showToast(`Mapa centralizado em: ${loc.name}`);
+    };
+    container.appendChild(card);
+  });
+
+  if (filtered.length > 30) {
+    const note = document.createElement("div");
+    note.className = "app-card";
+    note.style.textAlign = "center";
+    note.innerHTML = `<span style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted);">Todos os ${filtered.length} pontos estão agrupados no mapa acima. Use a busca para filtrar a lista.</span>`;
+    container.appendChild(note);
+  }
+}
+
+function filterMapPoints(type, btnEl) {
+  document.querySelectorAll("[data-mapfilter]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  if (type === "popular" && !mapShowPharmacies) {
+    mapShowPharmacies = true;
+    const phBtn = document.getElementById("btnMapTogglePharmacies");
+    if (phBtn) {
+      phBtn.classList.add("active");
+      phBtn.setAttribute("aria-pressed", "true");
+    }
+  }
+  renderMapPoints(type);
+}
+
+function handleMapSearchInput(val) {
+  mapSearchQuery = String(val || "").trim();
+  const clearBtn = document.getElementById("clearMapSearchBtn");
+  if (clearBtn) clearBtn.style.display = mapSearchQuery.length > 0 ? "inline-flex" : "none";
+  renderMapPoints(currentMapFilter);
+}
+
+function clearMapSearch() {
+  const input = document.getElementById("mapSearchInput");
+  if (input) input.value = "";
+  handleMapSearchInput("");
+}
+
+function toggleMapOpenNow() {
+  mapOnlyOpenNow = !mapOnlyOpenNow;
+  const btn = document.getElementById("btnMapOpenNow");
+  if (btn) {
+    btn.classList.toggle("active", mapOnlyOpenNow);
+    btn.setAttribute("aria-pressed", String(mapOnlyOpenNow));
+  }
+  renderMapPoints(currentMapFilter);
+  showToast(mapOnlyOpenNow ? "Exibindo apenas locais abertos agora." : "Filtro 'Aberto agora' desativado.");
+}
+
+function toggleMapPharmaciesVisible() {
+  mapShowPharmacies = !mapShowPharmacies;
+  const btn = document.getElementById("btnMapTogglePharmacies");
+  if (btn) {
+    btn.classList.toggle("active", mapShowPharmacies);
+    btn.setAttribute("aria-pressed", String(mapShowPharmacies));
+  }
+  renderMapPoints(currentMapFilter);
+  showToast(mapShowPharmacies ? "Farmácias Populares visíveis no mapa." : "Farmácias ocultadas no mapa.");
+}
+
+function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização") {
+  if (!leafletMapInstance || typeof L === "undefined") return;
+  mapUserCoords = [lat, lng];
+  if (mapUserMarker) leafletMapInstance.removeLayer(mapUserMarker);
+  if (mapUserCircle) leafletMapInstance.removeLayer(mapUserCircle);
+
+  mapUserMarker = L.marker([lat, lng], {
+    icon: L.divIcon({
+      className: "user-gps-marker",
+      html: `<div class="user-gps-pulse"></div>`,
+      iconSize: [16, 16],
+      iconAnchor: [8, 8]
+    }),
+    zIndexOffset: 1000
+  }).bindPopup(`<strong>${label}</strong>`).addTo(leafletMapInstance);
+
+  mapUserCircle = L.circle([lat, lng], {
+    radius: Math.min(Math.max(accuracy || 60, 30), 600),
+    color: "#60a5fa",
+    weight: 1.5,
+    fillColor: "#3b82f6",
+    fillOpacity: 0.16
+  }).addTo(leafletMapInstance);
+
+  leafletMapInstance.setView([lat, lng], 15, { animate: true });
+  renderMapPoints(currentMapFilter);
+}
+
+function locateUserOnMap() {
+  if (!leafletMapInstance) initMobileLeaflet();
+  const fallbackToNeighborhood = (reason) => {
+    const userBairro = (currentUser && currentUser.bairro) || "Perequê";
+    const fb = resolveBairroFallbackCoords(userBairro) || [-23.9362, -46.1835];
+    showUserMarkerOnMap(fb[0], fb[1], 250, `Referência aproximada (${userBairro}, Guarujá)`);
+    showToast(reason || `GPS indisponível — mapa centralizado em ${userBairro}, Guarujá.`);
+  };
+
+  if (!navigator.geolocation) {
+    fallbackToNeighborhood("Geolocalização não suportada neste dispositivo. Centralizado em Guarujá.");
+    return;
+  }
+
+  showToast("Localizando sua posição via GPS...");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      showUserMarkerOnMap(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "Sua localização atual (GPS)");
+      showToast("Mapa centralizado na sua localização!");
+    },
+    () => {
+      fallbackToNeighborhood("GPS não autorizado — usando localização aproximada do seu bairro em Guarujá.");
+    },
+    { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+  );
+}
+
+/* ==========================================================================
+10. NAVEGAÇÃO ENTRE TELAS DO APLICATIVO
+   ========================================================================== */
+function openAppScreen(screenId) {
+  if (typeof closeDenunciaForm === "function") closeDenunciaForm();
+  if (typeof closeMuralForm === "function") closeMuralForm();
+  if (typeof stopSpeaking === "function") stopSpeaking();
+  if (!currentUser) {
+    const overlay = document.getElementById("loginScreenOverlay");
+    if (overlay) overlay.classList.remove("hidden");
+    showToast("Realize o login para acessar os recursos da plataforma.");
+    return;
+  }
+
+  document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById("screen-" + screenId);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav-tab").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-tab") === screenId);
+  });
+
+  const scrollBox = document.getElementById("mainScrollArea");
+  if (scrollBox) scrollBox.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (screenId === "mapa") {
+    initMobileLeaflet();
+    invalidateMapSizeSafe();
+    setTimeout(invalidateMapSizeSafe, 150);
+    setTimeout(invalidateMapSizeSafe, 380);
+  }
+}
+
+function scrollToHomeNews() {
+  openAppScreen("inicio");
+  setTimeout(() => {
+    const header = document.getElementById("homeNewsHeader");
+    if (header) header.scrollIntoView({ behavior: "smooth" });
+  }, 60);
+}
+
+function filterHomeContent(query) {
+  const q = query.toLowerCase().trim();
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (clearBtn) clearBtn.style.display = q.length > 0 ? "inline-flex" : "none";
+
+  document.querySelectorAll("#homeServicesGrid .service-card").forEach(card => {
+    const text = (card.innerText + " " + (card.getAttribute("data-keywords") || "")).toLowerCase();
+    card.style.display = (!q || text.includes(q)) ? "" : "none";
+  });
+
+  renderNewsCards(q);
+}
+
+function clearHomeSearch() {
+  const input = document.getElementById("homeSearchInput");
+  if (input) input.value = "";
+  filterHomeContent("");
+}
+
+/* ==========================================================================
+11. MODO CLARO, MODO ESCURO E MODO AUTOMÁTICO
+   ========================================================================== */
+const osDarkModeMatcher = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyAppTheme(mode) {
+  const effective = mode === "auto" ? (osDarkModeMatcher.matches ? "dark" : "light") : mode;
+  document.documentElement.setAttribute("data-theme", effective);
+
+  ["light", "dark", "auto"].forEach(m => {
+    const btn = document.getElementById("themeBtn-" + m);
+    if (btn) btn.classList.toggle("active", mode === m);
+  });
+}
+
+function setAppTheme(mode) {
+  updateCurrentAccountPrefs({ theme: mode });
+  applyAppTheme(mode);
+  const label = mode === "light" ? "Modo Claro salvo na sua conta." : mode === "dark" ? "Modo Escuro salvo na sua conta." : "Tema Automático salvo na sua conta.";
+  showToast(label);
+}
+
+osDarkModeMatcher.addEventListener("change", () => {
+  const prefs = getCurrentAccountPrefs();
+  if (prefs.theme === "auto") applyAppTheme("auto");
+});
+
+/* ==========================================================================
+12. ACESSIBILIDADE: ESCALA TIPOGRÁFICA
+   ========================================================================== */
+const fontLevels = ["small", "default", "large", "xlarge", "xxlarge"];
+const fontNames = ["Compacto", "Padrão", "Ampliado", "Grande", "Máximo"];
+
+function applyFontScaleByIndex(indexValue, persist = true) {
+  const maxIdx = fontLevels.length - 1;
+  const parsed = parseInt(indexValue, 10);
+  const idx = Math.max(0, Math.min(maxIdx, Number.isNaN(parsed) ? 1 : parsed));
+  document.documentElement.setAttribute("data-font", fontLevels[idx]);
+
+  const slider = document.getElementById("fontSlider");
+  if (slider) slider.value = String(idx);
+
+  fontLevels.forEach((_, i) => {
+    const lbl = document.getElementById("fontLbl-" + i);
+    if (lbl) lbl.classList.toggle("active-label", i === idx);
+  });
+
+  if (persist) {
+    updateCurrentAccountPrefs({ fontIdx: idx });
+  }
+}
+
+function stepFontSize(delta) {
+  const maxIdx = fontLevels.length - 1;
+  const cur = parseInt(getCurrentAccountPrefs().fontIdx, 10);
+  const base = Number.isNaN(cur) ? 1 : cur;
+  const next = Math.max(0, Math.min(maxIdx, base + delta));
+  applyFontScaleByIndex(next, true);
+  showToast("Escala tipográfica salva na conta: " + fontNames[next]);
+}
+
+/* ==========================================================================
+13. NOTIFICAÇÕES E TOAST FEEDBACK
+   ========================================================================== */
+function openNotificationsSheet() {
+  renderNotificationsList();
+  document.getElementById("notificationsSheet").classList.add("open");
+}
+
+function closeNotificationsSheet() {
+  document.getElementById("notificationsSheet").classList.remove("open");
+}
+
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById("appToast");
+  const msgSpan = document.getElementById("appToastMsg");
+  if (!toast || !msgSpan) return;
+  msgSpan.textContent = message;
+  toast.style.display = "flex";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.style.display = "none";
+  }, 3000);
+}
+
+/* ==========================================================================
+14. INICIALIZAÇÃO
+   ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
+  fetch(`${CUIDACAO_API_BASE}/api/health`).catch(() => {});
   applyAdminMedsState();
   loadAdminFarmaciasOverrides();
   loadAnvisaCatalog();
   loadLiveHealthNews(false);
   setInterval(() => loadLiveHealthNews(false), 5 * 60 * 1000);
+  if (currentUser) {
+    saveAccountProfileRecord(currentUser);
+    applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  } else {
+    applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
+  }
+
+  syncUserInterfaceWithSession();
+  updateNotificationBadge();
+  renderNotificationsList();
+  renderMedicamentosList();
+  renderFarmaciaPopularResults();
+  renderNewsCards();
+  populateDenunciaOptions("ambiental");
+  renderDenunciasHistory();
+  renderCommunityFeed();
+  renderMapPoints("todos");
+  setupCharacterCounters();
+
+  // Garante retorno à tela de Início após inicializar o seletor de denúncias
+  if (currentUser) {
+    openAppScreen("inicio");
+  }
 });
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const denForm = document.getElementById("denunciaFormView");
+    if (denForm && denForm.style.display !== "none") {
+      closeDenunciaForm();
+    }
+    const muralForm = document.getElementById("muralFormView");
+    if (muralForm && muralForm.style.display !== "none") {
+      closeMuralForm();
+    }
+  }
+});
+
+
+/* ==========================================================================
+15. LEITURA EM VOZ ALTA (TTS pt-BR) E DITADO POR VOZ (ACESSIBILIDADE)
+   ========================================================================== */
+let activeTtsButton = null;
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+  if (activeTtsButton) {
+    activeTtsButton.classList.remove("active");
+    const span = activeTtsButton.querySelector("span");
+    const orig = activeTtsButton.getAttribute("data-orig-label");
+    if (span && orig) span.textContent = orig;
+    activeTtsButton = null;
+  }
+}
+
+function speakText(text, btnEl) {
+  if (!("speechSynthesis" in window)) {
+    showToast("Leitura em voz alta não suportada neste navegador.");
+    return;
+  }
+  if (activeTtsButton && activeTtsButton === btnEl) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+
+  const utter = new SpeechSynthesisUtterance(String(text || "").trim());
+  utter.lang = "pt-BR";
+  utter.rate = 0.96;
+
+  if (btnEl) {
+    const span = btnEl.querySelector("span");
+    if (span && !btnEl.getAttribute("data-orig-label")) {
+      btnEl.setAttribute("data-orig-label", span.textContent);
+    }
+    if (span) span.textContent = "Parar";
+    btnEl.classList.add("active");
+    activeTtsButton = btnEl;
+  }
+
+  utter.onend = () => stopSpeaking();
+  utter.onerror = () => stopSpeaking();
+  window.speechSynthesis.speak(utter);
+}
+
+function speakMedicamento(medId, btnEl) {
+  const med = medicamentosData.find(m => m.id === medId);
+  if (!med) return;
+  const msg = `${med.nome}, ${med.dosagem}. Receituário: ${med.receita}. Documentos necessários: ${med.docs}. Disponível em: ${med.locais}.`;
+  speakText(msg, btnEl);
+}
+
+function speakCommunityPost(postId, btnEl) {
+  const post = communityData.find(p => p.id === postId);
+  if (!post) return;
+  const msg = `Comunicado de ${post.autor}, área ${post.tema}. ${post.texto}`;
+  speakText(msg, btnEl);
+}
+
+function speakCurrentNews(btnEl) {
+  const title = document.getElementById("detailNewsTitle")?.textContent || "";
+  const text = document.getElementById("detailNewsText")?.textContent || "";
+  if (!title && !text) return;
+  speakText(`${title}. ${text}`, btnEl);
+}
+
+let activeRecognition = null;
+function startVoiceDictation(targetInputId, btnEl) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    showToast("Ditado direto indisponível aqui. Use o microfone do teclado do celular.");
+    return;
+  }
+  const input = document.getElementById(targetInputId);
+  if (!input) return;
+
+  if (activeRecognition) {
+    try { activeRecognition.stop(); } catch (err) {}
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+    return;
+  }
+
+  const recognition = new SpeechRec();
+  recognition.lang = "pt-BR";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  activeRecognition = recognition;
+
+  if (btnEl) btnEl.classList.add("recording");
+  showToast("Ouvindo... pode falar agora.");
+
+  recognition.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    if (transcript) {
+      const current = input.value.trim();
+      const maxLen = parseInt(input.getAttribute("maxlength") || "400", 10);
+      input.value = (current ? `${current} ${transcript}` : transcript).slice(0, maxLen);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      showToast("Texto transcrito por voz.");
+    }
+  };
+  recognition.onerror = () => {
+    showToast("Não foi possível captar o áudio. Tente novamente ou digite.");
+  };
+  recognition.onend = () => {
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+  };
+  try {
+    recognition.start();
+  } catch (err) {
+    activeRecognition = null;
+    if (btnEl) btnEl.classList.remove("recording");
+  }
+}
+
+
+function toggleFavoriteMed(medId) {
+  if (!currentUser) {
+    showToast("Faça login para salvar seus medicamentos.");
+    return;
+  }
+  const prefs = getCurrentAccountPrefs();
+  const favs = Array.isArray(prefs.favoriteMeds) ? [...prefs.favoriteMeds] : [];
+  const idx = favs.indexOf(medId);
+  if (idx >= 0) {
+    favs.splice(idx, 1);
+    updateCurrentAccountPrefs({ favoriteMeds: favs });
+    showToast("Removido de Meus Remédios.");
+  } else {
+    favs.push(medId);
+    updateCurrentAccountPrefs({ favoriteMeds: favs });
+    showToast("Salvo em Meus Remédios na sua conta.");
+  }
+  renderMedicamentosList();
+}
