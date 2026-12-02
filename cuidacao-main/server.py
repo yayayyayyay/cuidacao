@@ -215,6 +215,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-CSRF-Token")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+            self.send_header("Access-Control-Max-Age", "86400")
             self.send_header("Vary", "Origin")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
@@ -248,6 +249,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "https://localhost",
             "http://localhost",
             "capacitor://localhost",
+            "ionic://localhost",
         })
         public_origin = os.environ.get("PUBLIC_ORIGIN", "").rstrip("/")
         if public_origin:
@@ -1956,7 +1958,7 @@ def main():
         print("Conta administrativa criada.")
         return
 
-    initialize_database(DATABASE_PATH)
+    initialize_database(DATABASE_PATH, seed_defaults=True)
     UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))

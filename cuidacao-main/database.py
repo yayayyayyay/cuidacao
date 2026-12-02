@@ -1,7 +1,10 @@
+import hashlib
 import json
 import os
+import secrets
 import sqlite3
 from contextlib import closing, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -57,7 +60,181 @@ PHARMACY_SEED = (
 )
 
 
-def initialize_database(db_path=DATABASE_PATH):
+def _hash_seed_password(password):
+    salt = secrets.token_bytes(16)
+    derived = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=2**14,
+        r=8,
+        p=1,
+        dklen=64,
+    )
+    return f"scrypt${salt.hex()}${derived.hex()}"
+
+
+def ensure_startup_seed(db_path=DATABASE_PATH):
+    """Garante contas padrão e conteúdo inicial mínimo de forma idempotente no startup."""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    admin_password = os.environ.get("CUIDACAO_ADMIN_PASSWORD", "cuidacao2026")
+    morador_password = os.environ.get("CUIDACAO_DEMO_PASSWORD", "cuidacao2026")
+
+    with database_connection(db_path) as connection:
+        # 1. Conta morador@cuidacao.org.br (credenciais de teste do botão no frontend)
+        morador_row = connection.execute(
+            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
+            ("morador@cuidacao.org.br",),
+        ).fetchone()
+        if morador_row:
+            morador_id = morador_row["id"]
+        else:
+            morador_id = "seed-morador-001"
+            connection.execute(
+                """
+                INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
+                VALUES (?, ?, ?, ?, ?, 'citizen', ?)
+                """,
+                (
+                    morador_id,
+                    "Morador CuidAção",
+                    "morador@cuidacao.org.br",
+                    "Vicente de Carvalho",
+                    _hash_seed_password(morador_password),
+                    now,
+                ),
+            )
+
+        # 2. Conta admin@cuidacao.org.br (role admin garantida)
+        admin_row = connection.execute(
+            "SELECT id, role FROM users WHERE email = ? COLLATE NOCASE",
+            ("admin@cuidacao.org.br",),
+        ).fetchone()
+        if admin_row:
+            admin_id = admin_row["id"]
+            if admin_row["role"] != "admin":
+                connection.execute(
+                    "UPDATE users SET role = 'admin' WHERE id = ?",
+                    (admin_id,),
+                )
+        else:
+            admin_id = "seed-admin-001"
+            connection.execute(
+                """
+                INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
+                VALUES (?, ?, ?, ?, ?, 'admin', ?)
+                """,
+                (
+                    admin_id,
+                    "Administrador cuidAÇÃO",
+                    "admin@cuidacao.org.br",
+                    "Centro",
+                    _hash_seed_password(admin_password),
+                    now,
+                ),
+            )
+
+        # 3. Seed mínimo do Mural Comunitário (apenas se a tabela estiver vazia)
+        mural_count = connection.execute("SELECT COUNT(*) FROM community_posts").fetchone()[0]
+        if mural_count == 0:
+            initial_posts = (
+                (
+                    morador_id,
+                    "Associação de Moradores do Perequê",
+                    "morador@cuidacao.org.br",
+                    "Preservação Ambiental",
+                    "Perequê",
+                    "Neste sábado às 08h30 realizaremos mutirão de limpeza na faixa de areia da Praia do Perequê com ponto de coleta seletiva próximo à Av. Rio Amazonas.",
+                    "",
+                    12,
+                    json.dumps(["morador@cuidacao.org.br"], ensure_ascii=False),
+                    "[]",
+                    now,
+                    now,
+                ),
+                (
+                    admin_id,
+                    "Rede Proteção Animal Guarujá",
+                    "admin@cuidacao.org.br",
+                    "Proteção Animal",
+                    "Vila Maia",
+                    "Mutirão gratuito de castração e vacinação antirrábica na Praça da Vila Maia. Leve documento com foto, comprovante de residência e seu pet em guia ou caixa de transporte.",
+                    "",
+                    18,
+                    json.dumps([], ensure_ascii=False),
+                    "[]",
+                    now,
+                    now,
+                ),
+            )
+            connection.executemany(
+                """
+                INSERT INTO community_posts(
+                  user_id, author_name, author_email, topic, neighborhood,
+                  content, image_data, likes, supporters_json, feedbacks_json,
+                  created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                initial_posts,
+            )
+
+        # 4. Seed mínimo de Denúncias (apenas se a tabela estiver vazia)
+        reports_count = connection.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
+        if reports_count == 0:
+            initial_reports = (
+                (
+                    "DEN-2026-000101",
+                    morador_id,
+                    "ambiental",
+                    "Descarte irregular de resíduos sólidos ou entulho",
+                    "11460-100 Avenida Oswaldo Cruz - Parque Estuário, Guarujá/SP",
+                    "Parque Estuário",
+                    "Acúmulo de entulho de obra obstruindo a calçada e a drenagem pluvial próximo ao ponto de ônibus.",
+                    -23.9372,
+                    -46.2778,
+                    now,
+                    now,
+                    "encaminhada",
+                ),
+                (
+                    "DEN-2026-000102",
+                    morador_id,
+                    "animal",
+                    "Abandono de animal em via pública ou imóvel desocupado",
+                    "Av. Rio Amazonas, próx. nº 150 - Perequê, Guarujá/SP",
+                    "Perequê",
+                    "Cão de porte médio encontrado sem tutor próximo à praça principal, necessitando de triagem veterinária e acolhimento.",
+                    -23.9364,
+                    -46.1836,
+                    now,
+                    now,
+                    "em_analise",
+                ),
+            )
+            for rep in initial_reports:
+                cursor = connection.execute(
+                    """
+                    INSERT INTO reports(
+                      protocol, user_id, category, incident_type, location,
+                      neighborhood, description, latitude, longitude,
+                      created_at, updated_at, status
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    rep,
+                )
+                connection.execute(
+                    """
+                    INSERT INTO report_status_history(
+                      report_id, previous_status, new_status, changed_by_user_id, changed_at
+                    )
+                    VALUES (?, NULL, ?, ?, ?)
+                    """,
+                    (cursor.lastrowid, rep[11], admin_id, now),
+                )
+
+
+def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     seed_locations = json.loads(SEED_PATH.read_text(encoding="utf-8"))
@@ -283,6 +460,10 @@ def initialize_database(db_path=DATABASE_PATH):
                    WHERE NOT EXISTS (SELECT 1 FROM pharmacy_units WHERE id = ?)""",
                 (*pharmacy, now, pharmacy[0]),
             )
+
+    should_seed = (db_path.resolve() == Path(DATABASE_PATH).resolve()) if seed_defaults is None else bool(seed_defaults)
+    if should_seed:
+        ensure_startup_seed(db_path)
 
 
 def list_medicines(db_path=DATABASE_PATH):

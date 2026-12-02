@@ -872,6 +872,68 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
 
+    def test_startup_seed_is_idempotent_and_capacitor_origins_login(self):
+        database.initialize_database(self.db_path, seed_defaults=True)
+        # Running startup seed a second time must be idempotent
+        database.initialize_database(self.db_path, seed_defaults=True)
+
+        with sqlite3.connect(self.db_path) as connection:
+            morador_count = connection.execute(
+                "SELECT COUNT(*) FROM users WHERE email = 'morador@cuidacao.org.br'"
+            ).fetchone()[0]
+            admin_count = connection.execute(
+                "SELECT COUNT(*) FROM users WHERE email = 'admin@cuidacao.org.br' AND role = 'admin'"
+            ).fetchone()[0]
+            mural_count = connection.execute("SELECT COUNT(*) FROM community_posts").fetchone()[0]
+            reports_count = connection.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
+        self.assertEqual(morador_count, 1)
+        self.assertEqual(admin_count, 1)
+        self.assertEqual(mural_count, 2)
+        self.assertEqual(reports_count, 2)
+
+        # Preflight OPTIONS for all required Capacitor + Netlify origins across auth, reports, mural, locations
+        for origin in (
+            "https://cuidacao.netlify.app",
+            "https://localhost",
+            "http://localhost",
+            "capacitor://localhost",
+            "ionic://localhost",
+        ):
+            for route in ("/api/v1/auth/login", "/api/v1/reports", "/api/v1/mural", "/api/v1/locations"):
+                status, _, headers = self.request(
+                    self.make_opener(),
+                    route,
+                    method="OPTIONS",
+                    headers={"Origin": origin},
+                )
+                self.assertEqual(status, 204, f"OPTIONS failed for {origin} on {route}")
+                self.assertEqual(headers.get("Access-Control-Allow-Origin"), origin)
+
+        # Simulated APK login with Origin: https://localhost using morador@cuidacao.org.br / cuidacao2026
+        apk_opener = self.make_opener()
+        status, login_body, headers = self.request(
+            apk_opener,
+            "/api/v1/auth/login",
+            method="POST",
+            headers={"Origin": "https://localhost"},
+            payload={"email": "morador@cuidacao.org.br", "password": "cuidacao2026"},
+        )
+        self.assertEqual(status, 200, login_body)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), "https://localhost")
+        self.assertEqual(login_body["user"]["email"], "morador@cuidacao.org.br")
+        self.assertTrue(login_body.get("token"))
+
+        # Admin account seeded on startup also logs in with role admin
+        status, admin_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/login",
+            method="POST",
+            headers={"Origin": "https://localhost"},
+            payload={"email": "admin@cuidacao.org.br", "password": "cuidacao2026"},
+        )
+        self.assertEqual(status, 200, admin_body)
+        self.assertEqual(admin_body["user"]["role"], "admin")
+
 
 class ImageValidationTests(unittest.TestCase):
     def test_valid_image_and_dimensions(self):
