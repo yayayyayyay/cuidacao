@@ -881,9 +881,24 @@ function ensureDemoAccountSaved() {
   }
 }
 
+async function fetchAuthWithTimeout(url, bodyObj, timeoutMs = 25000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bodyObj),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function handleLoginSubmit(e) {
   e.preventDefault();
-  ensureDemoAccountSaved();
 
   const identifier = document.getElementById("loginIdentifier").value.trim();
   const password = document.getElementById("loginPassword").value;
@@ -893,13 +908,20 @@ async function handleLoginSubmit(e) {
     return;
   }
 
-  // Tenta autenticar no backend SQLite caso esteja rodando no mesmo servidor
+  const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+  const origBtnText = submitBtn ? submitBtn.textContent : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Conectando...";
+  }
+
+  // Autentica SEMPRE primeiro na API oficial no Render (CUIDACAO_API_BASE), sem depender do localStorage
   try {
-    const resp = await fetch(`${CUIDACAO_API_BASE}/api/v1/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: identifier, password })
-    });
+    const resp = await fetchAuthWithTimeout(
+      `${CUIDACAO_API_BASE}/api/v1/auth/login`,
+      { email: identifier, password },
+      25000
+    );
     const ct = resp.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
       const data = await resp.json();
@@ -928,15 +950,21 @@ async function handleLoginSubmit(e) {
       }
     }
   } catch (_) {
-    // Modo estático (GitHub Pages / Netlify / APK): valida contra o banco local de contas cadastradas
+    // Fallback offline apenas se a API no Render estiver inacessível (sem internet)
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origBtnText || "Acessar Plataforma";
+    }
   }
 
+  ensureDemoAccountSaved();
   const profiles = getAllAccountProfiles();
   const key = identifier.toLowerCase();
   const existingProfile = profiles[key];
 
   if (!existingProfile || !existingProfile.password) {
-    showToast('Conta não encontrada, se ainda não criou, crie uma na aba "Criar Conta"');
+    showToast("Sem conexão com o servidor no momento. Verifique sua internet e tente novamente.");
     return;
   }
 
@@ -960,7 +988,7 @@ async function handleLoginSubmit(e) {
 
   saveAccountProfileRecord(currentUser);
   setJsonStorage("cuidacao_user_session", currentUser);
-  completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
+  completeAuthentication(`Bem-vindo(a), ${currentUser.nome} (modo offline).`);
 }
 
 async function handleRegisterSubmit(e) {
@@ -979,37 +1007,56 @@ async function handleRegisterSubmit(e) {
     return;
   }
 
-  const profiles = getAllAccountProfiles();
-  if (profiles[doc.toLowerCase()] && profiles[doc.toLowerCase()].password) {
-    showToast("Já existe uma conta cadastrada com este documento. Faça login.");
-    switchAuthTab("login");
-    return;
+  const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
+  const origBtnText = submitBtn ? submitBtn.textContent : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Criando conta...";
   }
 
   let backendUser = null;
   let backendToken = "";
   let backendCsrf = "";
+  let reachedBackend = false;
+
+  // Cadastra SEMPRE primeiro na API oficial no Render (CUIDACAO_API_BASE)
   try {
-    const resp = await fetch(`${CUIDACAO_API_BASE}/api/v1/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: nome, email: doc, neighborhood: bairro, password: regPass })
-    });
+    const resp = await fetchAuthWithTimeout(
+      `${CUIDACAO_API_BASE}/api/v1/auth/register`,
+      { name: nome, email: doc, neighborhood: bairro, password: regPass },
+      25000
+    );
     const ct = resp.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
+      reachedBackend = true;
       const data = await resp.json();
-      if (!resp.ok && (resp.status === 409 || resp.status === 400)) {
+      if (!resp.ok) {
         showToast(data.message || data.error || "Não foi possível concluir o cadastro.");
+        if (resp.status === 409) switchAuthTab("login");
         return;
       }
-      if (resp.ok && data) {
+      if (data) {
         backendUser = data.user || null;
         backendToken = data.token || "";
         backendCsrf = data.csrfToken || "";
       }
     }
   } catch (_) {
-    // Modo estático (GitHub Pages / Netlify / APK): salva localmente de forma persistente
+    // Fallback offline apenas se sem internet
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origBtnText || "Concluir Cadastro e Entrar";
+    }
+  }
+
+  if (!reachedBackend) {
+    const profiles = getAllAccountProfiles();
+    if (profiles[doc.toLowerCase()] && profiles[doc.toLowerCase()].password) {
+      showToast("Já existe uma conta cadastrada com este e-mail. Faça login.");
+      switchAuthTab("login");
+      return;
+    }
   }
 
   const isAdminEmail = ADMIN_EMAILS.includes(doc.toLowerCase());
@@ -5698,7 +5745,7 @@ function showToast(message) {
 14. INICIALIZAÇÃO
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
-  fetch(`${CUIDACAO_API_BASE}/api/v1/auth/google/config`).catch(() => {});
+  fetch(`${CUIDACAO_API_BASE}/api/health`).catch(() => {});
   applyAdminMedsState();
   loadAdminFarmaciasOverrides();
   loadAnvisaCatalog();
