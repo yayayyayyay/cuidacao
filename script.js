@@ -3058,6 +3058,74 @@ function isSameNeighborhoodOrDistrict(itemBairro, targetBairro) {
   return false;
 }
 
+function normalizeAddressInputText(rawText) {
+  return String(rawText || "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/(?:,\s*){2,}/g, ", ")
+    .replace(/^[\s,]+|[\s,]+$/g, "")
+    .trim();
+}
+
+function extractHouseNumberFromText(rawText) {
+  const text = normalizeAddressInputText(rawText);
+  if (!text) return "";
+  const prefixMatch = text.match(/\b(?:n\s*[º°o]\.?|n\.|num(?:ero)?\.?|número\.?)\s*(\d{1,5}[a-zA-Z]?)\b/i);
+  if (prefixMatch) return prefixMatch[1];
+  const parts = text.split(",").map(p => p.trim()).filter(Boolean);
+  for (const part of parts) {
+    if (/^(?:cep\s*)?\d{5}-?\d{3}$/i.test(part)) continue;
+    if (/^\d{1,5}[a-zA-Z]?$/.test(part)) return part;
+  }
+  const first = parts[0] || "";
+  const trailing = first.match(/^(.*\D)\s+(\d{1,5}[a-zA-Z]?)$/);
+  if (trailing && trailing[1].trim().split(/\s+/).length >= 2) {
+    return trailing[2];
+  }
+  return "";
+}
+
+async function geocodeSuggestViaApi(rawText) {
+  const normalized = normalizeAddressInputText(rawText);
+  if (normalized.length < 3) return [];
+  const url = `${CUIDACAO_API_BASE}/api/v1/geocode/suggest?q=${encodeURIComponent(normalized)}`;
+  const data = await fetchJsonWithTimeout(url, 6500);
+  if (!data || data.status !== "success" || !Array.isArray(data.suggestions)) {
+    return [];
+  }
+  return data.suggestions;
+}
+
+async function geocodeSearchViaApi(rawText, magicKey = "") {
+  const normalized = normalizeAddressInputText(rawText);
+  if (normalized.length < 3) return null;
+  const params = new URLSearchParams({ q: normalized });
+  if (magicKey) params.set("magicKey", magicKey);
+  const url = `${CUIDACAO_API_BASE}/api/v1/geocode/search?${params.toString()}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7500);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    if (resp.status === 404) {
+      return { notFound: true };
+    }
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    if (data && data.status === "success" && data.result) {
+      const lat = Number(data.result.lat);
+      const lng = Number(data.result.lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        return Object.assign({}, data.result, { lat, lng });
+      }
+    }
+    return null;
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function geocodeAddressViaNominatim(queryText, bairroHint = "", cepDigits = "") {
   const cleanedQuery = String(queryText || "").trim();
   const candidates = [];
@@ -4715,74 +4783,131 @@ function hideDenunciaCepDropdown() {
   }
 }
 
+let denunciaAddressSuggestions = [];
+
 function handleDenunciaLocalCepInput(rawValue) {
   const value = String(rawValue || "").trim();
   const digitsOnly = value.replace(/\D/g, "");
   clearTimeout(denunciaCepDebounceTimer);
+  lastCapturedDenunciaCoords = null;
 
-  // Só ativa autocomplete de CEP quando o usuário digitou 8 dígitos de CEP (sem endereço já expandido)
+  // CEP de 8 dígitos: mantém ViaCEP imediato
   const looksLikeCep = /^\d{5}-?\d{3}$/.test(value) || (digitsOnly.length === 8 && value.length <= 10);
-  if (!looksLikeCep) {
+  if (looksLikeCep) {
+    denunciaAddressSuggestions = [];
+    const dropdown = document.getElementById("denunciaCepDropdown");
+    if (dropdown) {
+      dropdown.style.display = "block";
+      dropdown.innerHTML = `
+        <div class="cep-suggestion-item" style="cursor:default; opacity:0.85;">
+          <span class="cep-suggestion-pin">${ICONS.pin}</span>
+          <div>
+            <span class="cep-suggestion-title">Consultando CEP ${formatCepDigits(digitsOnly)}...</span>
+            <span class="cep-suggestion-sub">Buscando endereço completo no ViaCEP</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const seq = ++denunciaCepReqSeq;
+    denunciaCepDebounceTimer = setTimeout(async () => {
+      const resolved = await fetchCepDetails(digitsOnly);
+      if (seq !== denunciaCepReqSeq) return;
+      if (!resolved || resolved.notFound) {
+        currentDenunciaCepSuggestion = null;
+        if (dropdown) {
+          dropdown.style.display = "block";
+          dropdown.innerHTML = `
+            <div class="cep-suggestion-item" style="cursor:default; color:var(--text-muted);">
+              <span class="cep-suggestion-pin">${ICONS.pin}</span>
+              <div>
+                <span class="cep-suggestion-title">CEP ${formatCepDigits(digitsOnly)} não encontrado</span>
+                <span class="cep-suggestion-sub">Verifique os 8 dígitos ou digite o endereço completo manualmente</span>
+              </div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const formattedAddress = formatGoogleMapsCepAddress(resolved);
+      currentDenunciaCepSuggestion = Object.assign({}, resolved, { formattedAddress });
+      if (dropdown) {
+        dropdown.style.display = "block";
+        dropdown.innerHTML = `
+          <button type="button" class="cep-suggestion-item" role="option" onclick="selectDenunciaCepSuggestion()">
+            <span class="cep-suggestion-pin">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+              </svg>
+            </span>
+            <div>
+              <span class="cep-suggestion-title">${escapeHtmlSafe(formattedAddress)}</span>
+              <span class="cep-suggestion-sub">Toque para preencher o endereço e selecionar o bairro automaticamente</span>
+            </div>
+          </button>
+        `;
+      }
+    }, 350);
+    return;
+  }
+
+  // Endereço digitado (rua + número): usa /api/v1/geocode/suggest para precisão do pino
+  currentDenunciaCepSuggestion = null;
+  if (value.length < 4 || /^lat:/i.test(value)) {
     denunciaCepReqSeq++;
-    currentDenunciaCepSuggestion = null;
+    denunciaAddressSuggestions = [];
     hideDenunciaCepDropdown();
     return;
   }
 
-  const dropdown = document.getElementById("denunciaCepDropdown");
-  if (dropdown) {
-    dropdown.style.display = "block";
-    dropdown.innerHTML = `
-      <div class="cep-suggestion-item" style="cursor:default; opacity:0.85;">
-        <span class="cep-suggestion-pin">${ICONS.pin}</span>
-        <div>
-          <span class="cep-suggestion-title">Consultando CEP ${formatCepDigits(digitsOnly)}...</span>
-          <span class="cep-suggestion-sub">Buscando endereço completo no ViaCEP</span>
-        </div>
-      </div>
-    `;
-  }
-
   const seq = ++denunciaCepReqSeq;
   denunciaCepDebounceTimer = setTimeout(async () => {
-    const resolved = await fetchCepDetails(digitsOnly);
-    if (seq !== denunciaCepReqSeq) return;
-    if (!resolved || resolved.notFound) {
-      currentDenunciaCepSuggestion = null;
-      if (dropdown) {
-        dropdown.style.display = "block";
-        dropdown.innerHTML = `
-          <div class="cep-suggestion-item" style="cursor:default; color:var(--text-muted);">
-            <span class="cep-suggestion-pin">${ICONS.pin}</span>
-            <div>
-              <span class="cep-suggestion-title">CEP ${formatCepDigits(digitsOnly)} não encontrado</span>
-              <span class="cep-suggestion-sub">Verifique os 8 dígitos ou digite o endereço completo manualmente</span>
-            </div>
-          </div>
-        `;
+    try {
+      const items = await geocodeSuggestViaApi(value);
+      if (seq !== denunciaCepReqSeq) return;
+      denunciaAddressSuggestions = items.slice(0, 5);
+      const dropdown = document.getElementById("denunciaCepDropdown");
+      if (!dropdown || denunciaAddressSuggestions.length === 0) {
+        hideDenunciaCepDropdown();
+        return;
       }
-      return;
-    }
-
-    const formattedAddress = formatGoogleMapsCepAddress(resolved);
-    currentDenunciaCepSuggestion = Object.assign({}, resolved, { formattedAddress });
-    if (dropdown) {
       dropdown.style.display = "block";
-      dropdown.innerHTML = `
-        <button type="button" class="cep-suggestion-item" role="option" onclick="selectDenunciaCepSuggestion()">
-          <span class="cep-suggestion-pin">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-            </svg>
-          </span>
+      dropdown.innerHTML = denunciaAddressSuggestions.map((s, idx) => `
+        <button type="button" class="cep-suggestion-item" role="option" onclick="selectDenunciaAddressSuggestion(${idx})">
+          <span class="cep-suggestion-pin" aria-hidden="true">${ICONS.pin}</span>
           <div>
-            <span class="cep-suggestion-title">${formattedAddress}</span>
-            <span class="cep-suggestion-sub">Toque para preencher o endereço e selecionar o bairro automaticamente</span>
+            <span class="cep-suggestion-title">${escapeHtmlSafe(s.label)}</span>
+            <span class="cep-suggestion-sub">${escapeHtmlSafe(s.sub || "Toque para fixar o pino exato no mapa")}</span>
           </div>
         </button>
-      `;
+      `).join("");
+    } catch (_) {
+      if (seq === denunciaCepReqSeq) hideDenunciaCepDropdown();
     }
   }, 350);
+}
+
+async function selectDenunciaAddressSuggestion(idx) {
+  const item = denunciaAddressSuggestions[idx];
+  if (!item) return;
+  const locInput = document.getElementById("denunciaLocalInput");
+  if (locInput) locInput.value = item.label;
+  hideDenunciaCepDropdown();
+  if (item.lat != null && item.lng != null && Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lng))) {
+    lastCapturedDenunciaCoords = [Number(item.lat), Number(item.lng)];
+    showToast(`Endereço selecionado: ${item.label}`);
+    return;
+  }
+  const result = await geocodeSearchViaApi(item.text || item.label, item.magicKey || "");
+  if (result && !result.notFound) {
+    if (locInput) locInput.value = result.label;
+    lastCapturedDenunciaCoords = [result.lat, result.lng];
+    if (result.neighborhood) {
+      setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", result.neighborhood);
+    }
+    showToast(`Endereço localizado: ${result.label}`);
+  }
 }
 
 async function selectDenunciaCepSuggestion() {
@@ -4798,13 +4923,20 @@ async function selectDenunciaCepSuggestion() {
   hideDenunciaCepDropdown();
   showToast(`Endereço preenchido: ${suggestion.bairro || suggestion.cidade || "CEP validado"}.`);
 
-  // Geocodifica em segundo plano para plotar a ocorrência no mapa
+  // Geocodifica em segundo plano para plotar a ocorrência no mapa (priorizando API multi-provedor)
   const queryText = [suggestion.logradouro, suggestion.bairro, `${suggestion.cidade || "Guarujá"}, ${suggestion.uf || "SP"}`]
     .filter(Boolean)
     .join(", ");
-  const geo = suggestion.coords
-    ? { coords: suggestion.coords }
-    : await geocodeAddressViaNominatim(queryText, suggestion.bairro, suggestion.cep);
+  if (suggestion.coords) {
+    lastCapturedDenunciaCoords = suggestion.coords;
+    return;
+  }
+  const apiGeo = await geocodeSearchViaApi(queryText || suggestion.cep);
+  if (apiGeo && !apiGeo.notFound) {
+    lastCapturedDenunciaCoords = [apiGeo.lat, apiGeo.lng];
+    return;
+  }
+  const geo = await geocodeAddressViaNominatim(queryText, suggestion.bairro, suggestion.cep);
   if (geo && geo.coords) {
     lastCapturedDenunciaCoords = geo.coords;
   }
@@ -5185,6 +5317,15 @@ async function handleDenunciaSubmit(e) {
   if (!parsedCoords) {
     const m = local.match(/Lat:\s*(-?\d+\.\d+),\s*Lng:\s*(-?\d+\.\d+)/i);
     if (m) parsedCoords = [parseFloat(m[1]), parseFloat(m[2])];
+  }
+  if (!parsedCoords) {
+    const geoQuery = bairro && !normalizeSearchText(local).includes(normalizeSearchText(bairro))
+      ? `${local}, ${bairro}`
+      : local;
+    const apiGeo = await geocodeSearchViaApi(geoQuery);
+    if (apiGeo && !apiGeo.notFound) {
+      parsedCoords = [apiGeo.lat, apiGeo.lng];
+    }
   }
   if (!parsedCoords) {
     parsedCoords = resolveBairroFallbackCoords(bairro || local) || null;
@@ -5746,18 +5887,20 @@ function buildAllMapDataset() {
 function fitMapToPoints(points, includeRef = true) {
   if (!leafletMapInstance || typeof L === "undefined") return;
   const latLngs = [];
-  if (includeRef && mapProximityRef && Array.isArray(mapProximityRef.coords)) {
+  const hasRef = includeRef && mapProximityRef && Array.isArray(mapProximityRef.coords);
+  if (hasRef) {
     latLngs.push(mapProximityRef.coords);
   }
-  points.slice(0, 40).forEach(pt => {
+  // Com ponto de referência (endereço exato/GPS), enquadra a rua + os 3 serviços mais próximos (lista já ordenada por Haversine)
+  points.slice(0, hasRef ? 3 : 40).forEach(pt => {
     if (Array.isArray(pt.coords) && pt.coords.length === 2) latLngs.push(pt.coords);
   });
   if (latLngs.length === 1) {
-    leafletMapInstance.setView(latLngs[0], 15, { animate: true });
+    leafletMapInstance.setView(latLngs[0], hasRef && mapProximityRef.exactAddress ? 17 : 15, { animate: true });
   } else if (latLngs.length > 1) {
     try {
       const bounds = L.latLngBounds(latLngs);
-      leafletMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 16, animate: true });
+      leafletMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: hasRef ? 17 : 16, animate: true });
     } catch (_) {}
   }
 }
@@ -5974,8 +6117,8 @@ function renderMapProximityDropdown(items) {
     <button type="button" class="cep-suggestion-item" role="option" onclick="selectMapProximitySuggestion(${idx})">
       <span class="cep-suggestion-pin" aria-hidden="true">${ICONS.pin}</span>
       <span>
-        <span class="cep-suggestion-title">${s.label}</span>
-        <span class="cep-suggestion-sub">${s.sub || "Guarujá / Baixada Santista, SP"}</span>
+        <span class="cep-suggestion-title">${escapeHtmlSafe(s.label)}</span>
+        <span class="cep-suggestion-sub">${escapeHtmlSafe(s.sub || "Guarujá / Baixada Santista, SP")}</span>
       </span>
     </button>
   `).join("");
@@ -5984,27 +6127,54 @@ function renderMapProximityDropdown(items) {
 
 async function fetchMapAddressSuggestions(rawText) {
   const reqId = ++mapProximityReqId;
-  const text = String(rawText || "").trim();
+  const text = normalizeAddressInputText(rawText);
   const digits = text.replace(/\D/g, "");
+  const typedNumber = extractHouseNumberFromText(text);
   const suggestions = [];
 
-  // 1) CEP de 8 dígitos -> ViaCEP/BrasilAPI + Nominatim
-  if (digits.length === 8) {
+  // 1) Geocodificador do servidor (ArcGIS -> ViaCEP -> Nominatim) com suporte real a número de porta
+  let apiOk = false;
+  try {
+    const items = await geocodeSuggestViaApi(text);
+    apiOk = true;
+    if (reqId !== mapProximityReqId) return;
+    items.forEach(s => {
+      const lat = Number(s.lat);
+      const lng = Number(s.lng);
+      suggestions.push({
+        label: s.label,
+        sub: s.sub,
+        text: s.text || s.label,
+        magicKey: s.magicKey || "",
+        approximate: Boolean(s.approximate),
+        coords: s.lat != null && Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null
+      });
+    });
+  } catch (_) {}
+  if (reqId !== mapProximityReqId) return;
+
+  if (digits.length === 8 && !apiOk) {
+    // Fallback offline do servidor: CEP via ViaCEP/BrasilAPI + Nominatim no navegador
     const cepData = await fetchCepDetails(digits);
     if (reqId !== mapProximityReqId) return;
     if (cepData && !cepData.notFound) {
       const label = formatGoogleMapsCepAddress(cepData);
-      let coords = await geocodeAddressWithNominatim(`${cepData.logradouro || ""}, ${cepData.bairro || ""}, ${cepData.localidade || "Guarujá"}, SP`);
-      if (!coords) coords = resolveBairroFallbackCoords(cepData.bairro || cepData.logradouro) || [-23.9932, -46.2564];
+      const geo = await geocodeAddressViaNominatim(
+        `${cepData.logradouro || ""}, ${cepData.bairro || ""}, ${cepData.cidade || "Guarujá"}, SP`,
+        cepData.bairro || "",
+        digits
+      );
       if (reqId !== mapProximityReqId) return;
-      suggestions.push({
-        label,
-        sub: `CEP ${formatCepDigits(digits)} • Clique para ver locais mais próximos`,
-        coords
-      });
+      if (geo && Array.isArray(geo.coords)) {
+        suggestions.push({
+          label,
+          sub: `CEP ${formatCepDigits(digits)} • Clique para ver locais mais próximos`,
+          coords: geo.coords
+        });
+      }
     }
-  } else if (text.length >= 3) {
-    // 2) Sugestões locais de bairros de Guarujá
+  } else if (text.length >= 3 && !typedNumber && digits.length !== 8) {
+    // 2) Sugestões locais de bairros de Guarujá (apenas quando não há número de casa)
     const qNorm = normalizeSearchText(text);
     const knownBairros = [
       "Perequê", "Parque Estuário", "Vicente de Carvalho", "Paecara", "Pitangueiras",
@@ -6024,9 +6194,13 @@ async function fetchMapAddressSuggestions(rawText) {
       }
     });
 
-    // 3) Nominatim restrito à Baixada Santista / Guarujá
+  }
+
+  if (!apiOk && suggestions.length === 0 && text.length >= 3 && digits.length !== 8) {
+    // 3) Fallback: Nominatim restrito à Baixada Santista / Guarujá (servidor indisponível)
     try {
-      const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=br&bounded=1&viewbox=-46.42,-23.82,-46.08,-24.08&q=${encodeURIComponent(text + ", Guarujá, SP")}`;
+      const withCity = /guaruj/i.test(text) ? text : `${text}, Guarujá, SP`;
+      const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=br&bounded=1&viewbox=-46.36,-23.84,-46.12,-24.06&q=${encodeURIComponent(withCity)}`;
       const resp = await fetchJsonWithTimeout(nomUrl, 6000);
       if (reqId !== mapProximityReqId) return;
       if (Array.isArray(resp)) {
@@ -6034,11 +6208,18 @@ async function fetchMapAddressSuggestions(rawText) {
           const lat = parseFloat(it.lat);
           const lng = parseFloat(it.lon);
           if (Number.isFinite(lat) && Number.isFinite(lng)) {
-            const cleanName = String(it.display_name || "").split(",").slice(0, 3).join(", ").trim();
+            let cleanName = String(it.display_name || "").split(",").slice(0, 3).join(", ").trim();
+            const hasTypedNumber = typedNumber && new RegExp(`\\b${typedNumber}\\b`).test(cleanName);
+            if (typedNumber && !hasTypedNumber) {
+              const parts = cleanName.split(", ");
+              parts.splice(1, 0, typedNumber);
+              cleanName = parts.join(", ");
+            }
             if (cleanName && !suggestions.some(s => normalizeSearchText(s.label) === normalizeSearchText(cleanName))) {
               suggestions.push({
                 label: cleanName,
-                sub: "Endereço em Guarujá / Baixada Santista",
+                sub: typedNumber && !hasTypedNumber ? "Número aproximado na rua" : "Endereço em Guarujá / Baixada Santista",
+                approximate: Boolean(typedNumber && !hasTypedNumber),
                 coords: [lat, lng]
               });
             }
@@ -6049,7 +6230,7 @@ async function fetchMapAddressSuggestions(rawText) {
   }
 
   if (reqId !== mapProximityReqId) return;
-  renderMapProximityDropdown(suggestions.slice(0, 5));
+  renderMapProximityDropdown(suggestions.slice(0, 6));
 }
 
 function handleMapProximityInput(val) {
@@ -6071,45 +6252,90 @@ async function handleMapProximityKeydown(e) {
   }
   if (e.key === "Enter") {
     e.preventDefault();
+    const val = (document.getElementById("mapProximityInput")?.value || "").trim();
+    if (val.length < 3) return;
+    // Resolve exatamente o texto digitado (rua + número) antes de recorrer às sugestões
+    clearTimeout(mapProximityTimer);
+    mapProximityReqId++;
+    closeMapProximityDropdown();
+    showToast("Localizando endereço...");
+    const result = await geocodeSearchViaApi(val);
+    if (result && !result.notFound) {
+      applyGeocodeResultToMap(result);
+      return;
+    }
+    if (result && result.notFound) {
+      // Não sobrescreve o ponto de referência atual com o centro genérico da cidade
+      showToast("Endereço não encontrado em Guarujá. Confira o nome da rua ou informe o CEP.");
+      return;
+    }
+    await fetchMapAddressSuggestions(val);
     if (mapProximitySuggestions.length > 0) {
-      selectMapProximitySuggestion(0);
+      await selectMapProximitySuggestion(0);
     } else {
-      const val = (document.getElementById("mapProximityInput")?.value || "").trim();
-      if (val.length >= 3) {
-        await fetchMapAddressSuggestions(val);
-        if (mapProximitySuggestions.length > 0) {
-          selectMapProximitySuggestion(0);
-        } else {
-          showToast("Endereço não encontrado em Guarujá. Tente outro endereço ou CEP.");
-        }
-      }
+      // Não sobrescreve o ponto de referência atual com o centro genérico da cidade
+      showToast("Endereço não encontrado em Guarujá. Confira o nome da rua ou informe o CEP.");
     }
   }
 }
 
-function selectMapProximitySuggestion(idx) {
+async function selectMapProximitySuggestion(idx) {
   const item = mapProximitySuggestions[idx];
-  if (!item || !Array.isArray(item.coords)) return;
+  if (!item) return;
   closeMapProximityDropdown();
   const input = document.getElementById("mapProximityInput");
   if (input) input.value = item.label;
-  selectMapProximityPoint(item.coords[0], item.coords[1], item.label, false, 0);
+  if (Array.isArray(item.coords)) {
+    selectMapProximityPoint(item.coords[0], item.coords[1], item.label, false, 0, {
+      approximate: item.approximate,
+      exactAddress: true
+    });
+    return;
+  }
+  showToast("Localizando endereço...");
+  const result = await geocodeSearchViaApi(item.text || item.label, item.magicKey || "");
+  if (!result || result.notFound) {
+    showToast("Endereço não encontrado em Guarujá. Confira o nome da rua ou informe o CEP.");
+    return;
+  }
+  applyGeocodeResultToMap(result);
 }
 
-function selectMapProximityPoint(lat, lng, label, isGps = false, accuracy = 80) {
+function applyGeocodeResultToMap(result) {
+  const input = document.getElementById("mapProximityInput");
+  if (input) input.value = result.label;
+  selectMapProximityPoint(result.lat, result.lng, result.label, false, 0, {
+    approximate: result.approximate,
+    note: result.note,
+    exactAddress: true
+  });
+  showToast(result.approximate
+    ? `Rua localizada — ${result.note || "número aproximado na rua"}.`
+    : `Ponto de referência: ${result.label}`);
+}
+
+function selectMapProximityPoint(lat, lng, label, isGps = false, accuracy = 80, opts = {}) {
   if (!leafletMapInstance) initMobileLeaflet();
-  mapProximityRef = { coords: [lat, lng], label, isGps };
+  const shownLabel = opts.approximate
+    ? `${label} (${opts.note || "número aproximado na rua"})`
+    : label;
+  mapProximityRef = { coords: [lat, lng], label: shownLabel, isGps, exactAddress: Boolean(opts.exactAddress) };
   mapUserCoords = [lat, lng];
 
   const bar = document.getElementById("mapProximityBar");
   const refLbl = document.getElementById("mapProximityRefLabel");
   const clearBtn = document.getElementById("btnMapClearProximity");
   if (bar) bar.style.display = "flex";
-  if (refLbl) refLbl.textContent = isGps ? `Sua localização: ${label}` : `Ponto de referência: ${label}`;
+  if (refLbl) refLbl.textContent = isGps ? `Sua localização: ${shownLabel}` : `Ponto de referência: ${shownLabel}`;
   if (clearBtn) clearBtn.style.display = "inline-flex";
 
-  showUserMarkerOnMap(lat, lng, accuracy, isGps ? "Sua localização" : `Ponto de referência: ${label}`);
+  showUserMarkerOnMap(lat, lng, accuracy, isGps ? "Sua localização" : `Ponto de referência: ${shownLabel}`, opts.exactAddress ? 17 : 15);
   renderMapPoints(currentMapFilter, { fitBounds: true });
+  if (mapUserMarker && !isGps) {
+    setTimeout(() => {
+      if (mapUserMarker) mapUserMarker.openPopup();
+    }, 280);
+  }
 }
 
 function setMapProximityRadius(meters, btnEl) {
@@ -6187,7 +6413,7 @@ function toggleMapPharmaciesVisible() {
   showToast(mapShowPharmacies ? "Farmácias Populares visíveis no mapa." : "Farmácias ocultadas no mapa.");
 }
 
-function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização") {
+function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização", zoom = 15) {
   if (!leafletMapInstance || typeof L === "undefined") return;
   mapUserCoords = [lat, lng];
   if (mapUserMarker) leafletMapInstance.removeLayer(mapUserMarker);
@@ -6201,7 +6427,7 @@ function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização
       iconAnchor: [8, 8]
     }),
     zIndexOffset: 1000
-  }).bindPopup(`<strong>${label}</strong>`).addTo(leafletMapInstance);
+  }).bindPopup(`<strong>${escapeHtmlSafe(label)}</strong>`).addTo(leafletMapInstance);
 
   if (accuracy > 0) {
     mapUserCircle = L.circle([lat, lng], {
@@ -6215,7 +6441,7 @@ function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização
     mapUserCircle = null;
   }
 
-  leafletMapInstance.setView([lat, lng], 15, { animate: true });
+  leafletMapInstance.setView([lat, lng], zoom, { animate: true });
 }
 
 function locateUserOnMap() {

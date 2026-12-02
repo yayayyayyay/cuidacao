@@ -316,8 +316,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn('href="manifest.json"', page)
         self.assertIn('id="denunciaCepDropdown"', page)
         self.assertIn("Perequê", page)
-        self.assertIn('style.css?v=20261202-v3', page)
-        self.assertIn('script.js?v=20261202-v3', page)
+        self.assertIn('style.css?v=20261202-v4', page)
+        self.assertIn('script.js?v=20261202-v4', page)
         self.assertNotIn('id="kaue-map-frame"', page)
         self.assertNotIn("Ecossistema Integrado", page)
         self.assertNotIn("mobile-device", page)
@@ -1300,6 +1300,214 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertFalse(any(u["id"] == cit["user"]["id"] for u in after_body["users"]))
+
+    def test_geocode_address_normalization_and_number_preservation(self):
+        parsed_comma = server.normalize_address_query("Rua Onofre Ferreira do Nascimento,23")
+        self.assertEqual(parsed_comma["normalized"], "Rua Onofre Ferreira do Nascimento, 23")
+        self.assertEqual(parsed_comma["street"], "Rua Onofre Ferreira do Nascimento")
+        self.assertEqual(parsed_comma["number"], "23")
+        self.assertIn("Guarujá, SP, Brasil", parsed_comma["query"])
+
+        parsed_multi = server.normalize_address_query(
+            "Avenida Oswaldo Cruz, Parque Estuário, Vicente de Carvalho, 862"
+        )
+        self.assertEqual(parsed_multi["street"], "Avenida Oswaldo Cruz")
+        self.assertEqual(parsed_multi["number"], "862")
+        self.assertEqual(parsed_multi["neighborhood"], "Parque Estuário")
+        self.assertIn("Guarujá, SP, Brasil", parsed_multi["query"])
+
+        parsed_prefix = server.normalize_address_query("Rua Montenegro nº 150, Guarujá, SP")
+        self.assertEqual(parsed_prefix["street"], "Rua Montenegro")
+        self.assertEqual(parsed_prefix["number"], "150")
+        self.assertTrue(parsed_prefix["has_city"])
+        self.assertEqual(parsed_prefix["query"].lower().count("guarujá"), 1)
+
+        parsed_cep = server.normalize_address_query("11440-350")
+        self.assertEqual(parsed_cep["cep"], "11440350")
+
+    def test_geocode_suggest_and_search_endpoints_with_mocks(self):
+        with server.GEOCODE_CACHE_LOCK:
+            server.GEOCODE_CACHE.clear()
+
+        def fake_http_get(url, params=None, timeout=5):
+            params = params or {}
+            if url.endswith("/suggest"):
+                text = params.get("text", "")
+                if "Onofre" in text:
+                    return {
+                        "suggestions": [
+                            {
+                                "text": "Guarujá, São Paulo, BRA",
+                                "magicKey": "generic-city",
+                                "isCollection": False,
+                            },
+                            {
+                                "text": "Rua Onofre Ferreira Do Nascimento 23, Guarujá, São Paulo, 11440-350, BRA",
+                                "magicKey": "mk-onofre-23",
+                                "isCollection": False,
+                            },
+                        ]
+                    }
+                return {"suggestions": []}
+            if url.endswith("/findAddressCandidates"):
+                single = params.get("SingleLine", "")
+                mk = params.get("magicKey", "")
+                if "Onofre" in single or mk == "mk-onofre-23":
+                    return {
+                        "candidates": [
+                            {
+                                "address": "Rua Onofre Ferreira Do Nascimento 23, Guarujá, São Paulo, 11440-350",
+                                "location": {"x": -46.238268, "y": -23.979702},
+                                "score": 100,
+                                "attributes": {
+                                    "Match_addr": "Rua Onofre Ferreira Do Nascimento 23, Guarujá, São Paulo, 11440-350",
+                                    "StAddr": "Rua Onofre Ferreira Do Nascimento 23",
+                                    "AddNum": "23",
+                                    "Nbrhd": "Enseada",
+                                    "City": "Guarujá",
+                                    "Postal": "11440-350",
+                                    "Addr_type": "PointAddress",
+                                },
+                            }
+                        ]
+                    }
+                if "Oswaldo Cruz" in single and "862" in single:
+                    return {
+                        "candidates": [
+                            {
+                                "address": "Avenida Oswaldo Cruz 862, Pae Cará, Guarujá, São Paulo, 11460-103",
+                                "location": {"x": -46.2923102, "y": -23.9462602},
+                                "score": 96.3,
+                                "attributes": {
+                                    "Match_addr": "Avenida Oswaldo Cruz 862, Pae Cará, Guarujá, São Paulo, 11460-103",
+                                    "StAddr": "Avenida Oswaldo Cruz 862",
+                                    "AddNum": "862",
+                                    "Nbrhd": "Pae Cará",
+                                    "City": "Guarujá",
+                                    "Postal": "11460-103",
+                                    "Addr_type": "StreetAddress",
+                                },
+                            }
+                        ]
+                    }
+                if "Oswaldo Cruz" in single and "100" in single:
+                    return {
+                        "candidates": [
+                            {
+                                "address": "Avenida Oswaldo Cruz 100, Pae Cará, Guarujá, São Paulo, 11460-102",
+                                "location": {"x": -46.2918306, "y": -23.952832},
+                                "score": 100,
+                                "attributes": {
+                                    "Match_addr": "Avenida Oswaldo Cruz 100, Pae Cará, Guarujá, São Paulo, 11460-102",
+                                    "StAddr": "Avenida Oswaldo Cruz 100",
+                                    "AddNum": "100",
+                                    "Nbrhd": "Pae Cará",
+                                    "City": "Guarujá",
+                                    "Postal": "11460-102",
+                                    "Addr_type": "StreetAddress",
+                                },
+                            }
+                        ]
+                    }
+                if "Sem Numero" in single:
+                    # Simulate generic city match only (must be rejected so Nominatim fallback runs)
+                    return {
+                        "candidates": [
+                            {
+                                "address": "Guarujá, São Paulo",
+                                "location": {"x": -46.2564, "y": -23.9932},
+                                "score": 100,
+                                "attributes": {
+                                    "Match_addr": "Guarujá, São Paulo",
+                                    "City": "Guarujá",
+                                    "Addr_type": "Locality",
+                                },
+                            }
+                        ]
+                    }
+                return {"candidates": []}
+            if "nominatim.openstreetmap.org" in url:
+                street_q = params.get("street", "")
+                # Fail street+number, succeed on street-only fallback
+                if street_q == "Rua Sem Numero":
+                    return [
+                        {
+                            "lat": "-23.9810",
+                            "lon": "-46.2350",
+                            "address": {
+                                "road": "Rua Sem Numero",
+                                "suburb": "Enseada",
+                                "city": "Guarujá",
+                                "postcode": "11440-000",
+                            },
+                        }
+                    ]
+                return []
+            if "viacep.com.br" in url:
+                return []
+            return None
+
+        with patch.object(server, "geocode_http_get_json", side_effect=fake_http_get):
+            # 1. Suggest filters generic city and preserves house number + magicKey
+            status, suggest_body, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/suggest?q={quote('Rua Onofre Ferreira do Nascimento,23')}",
+            )
+            self.assertEqual(status, 200, suggest_body)
+            self.assertEqual(suggest_body["query"], "Rua Onofre Ferreira do Nascimento, 23")
+            self.assertEqual(suggest_body["number"], "23")
+            self.assertEqual(len(suggest_body["suggestions"]), 1)
+            self.assertIn("23", suggest_body["suggestions"][0]["label"])
+            self.assertEqual(suggest_body["suggestions"][0]["magicKey"], "mk-onofre-23")
+
+            # 2. Search resolves Rua Onofre,23 with magicKey
+            status, onofre_body, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/search?q={quote('Rua Onofre Ferreira do Nascimento,23')}&magicKey=mk-onofre-23",
+            )
+            self.assertEqual(status, 200, onofre_body)
+            self.assertEqual(onofre_body["provider"], "arcgis")
+            self.assertEqual(onofre_body["result"]["number"], "23")
+            self.assertTrue(onofre_body["result"]["precise"])
+            self.assertIn("23", onofre_body["result"]["label"])
+            self.assertAlmostEqual(onofre_body["result"]["lat"], -23.979702, places=5)
+
+            # 3. Distinct house numbers on Av. Oswaldo Cruz resolve to distinct coords
+            status_862, body_862, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/search?q={quote('Avenida Oswaldo Cruz, Parque Estuário, Vicente de Carvalho, 862')}",
+            )
+            status_100, body_100, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/search?q={quote('Avenida Oswaldo Cruz, 100')}",
+            )
+            self.assertEqual(status_862, 200, body_862)
+            self.assertEqual(status_100, 200, body_100)
+            self.assertIn("862", body_862["result"]["label"])
+            self.assertIn("Parque Estuário", body_862["result"]["label"])
+            self.assertIn("100", body_100["result"]["label"])
+            self.assertNotEqual(body_862["result"]["lat"], body_100["result"]["lat"])
+
+            # 4. Nominatim street-only fallback keeps user's house number + approximate note
+            status_fb, body_fb, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/search?q={quote('Rua Sem Numero, 777')}",
+            )
+            self.assertEqual(status_fb, 200, body_fb)
+            self.assertEqual(body_fb["provider"], "nominatim")
+            self.assertTrue(body_fb["result"]["approximate"])
+            self.assertIn("777", body_fb["result"]["label"])
+            self.assertEqual(body_fb["result"]["note"], server.APPROXIMATE_NUMBER_NOTE)
+
+            # 5. Unknown street returns 404 (not generic city center)
+            status_404, body_404, _ = self.request(
+                self.make_opener(),
+                f"/api/v1/geocode/search?q={quote('Rua Totalmente Inexistente Xyz, 999')}",
+            )
+            self.assertEqual(status_404, 404, body_404)
+
+        with server.GEOCODE_CACHE_LOCK:
+            server.GEOCODE_CACHE.clear()
 
 
 class ImageValidationTests(unittest.TestCase):

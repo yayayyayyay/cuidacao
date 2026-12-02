@@ -9,6 +9,7 @@ import re
 import secrets
 import sqlite3
 import sys
+import threading
 import time
 import unicodedata
 import warnings
@@ -23,7 +24,7 @@ from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 from urllib.request import Request as UrlRequest, urlopen as url_urlopen
 
 from PIL import Image, UnidentifiedImageError
@@ -442,6 +443,547 @@ def resolve_guaruja_neighborhood_coords(neighborhood="", location=""):
         if key in haystack:
             return coords
     return (-23.9932, -46.2564)
+
+
+# ---------------------------------------------------------------------------
+# Geocodificação multi-provedor (ArcGIS World Geocoder -> ViaCEP -> Nominatim)
+# ---------------------------------------------------------------------------
+GEOCODE_EXTENT = (-46.36, -24.06, -46.12, -23.84)  # xmin, ymin, xmax, ymax (Guarujá / Baixada)
+GEOCODE_EXTENT_PARAM = "-46.36,-24.06,-46.12,-23.84"
+GEOCODE_TIMEOUT_SECONDS = 5
+GEOCODE_CACHE_TTL_SECONDS = 600
+GEOCODE_CACHE_MAX_ENTRIES = 500
+GEOCODE_CACHE = {}
+GEOCODE_CACHE_LOCK = threading.Lock()
+GEOCODE_USER_AGENT = "CuidacaoGuaruja/1.0 (+https://cuidacao-api.onrender.com)"
+GEOCODE_CITY_CONTEXT = "Guarujá, SP, Brasil"
+ARCGIS_GEOCODE_BASE = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer"
+ARCGIS_OUT_FIELDS = "Match_addr,StAddr,AddNum,Nbrhd,City,Postal,Addr_type"
+ARCGIS_PRECISE_TYPES = {"PointAddress", "StreetAddress", "StreetAddressExt", "Subaddress"}
+ARCGIS_STREET_TYPES = {"StreetName", "StreetInt", "StreetMidBlock", "StreetBetween"}
+VIACEP_BASE = "https://viacep.com.br/ws"
+NOMINATIM_SEARCH_URL = "https://nominatim.openstreetmap.org/search"
+APPROXIMATE_NUMBER_NOTE = "número aproximado na rua"
+
+_CEP_RE = re.compile(r"\b(\d{5})-?(\d{3})\b")
+_NUMBER_PREFIX_RE = re.compile(r"\b(?:n\s*[º°o]\.?|n\.|num(?:ero)?\.?|número\.?)\s*(\d{1,5}[a-zA-Z]?)\b", re.I)
+_PLAIN_NUMBER_RE = re.compile(r"\d{1,5}[a-zA-Z]?")
+_TRAILING_NUMBER_RE = re.compile(r"^(.*\D)\s+(\d{1,5}[a-zA-Z]?)$")
+_STREET_TYPE_PREFIX_RE = re.compile(
+    r"^(?:rua|r\.|avenida|av\.?|travessa|tv\.?|alameda|al\.?|praça|praca|pç\.?|estrada|est\.?|rodovia|rod\.?|viela|largo)\s+",
+    re.I,
+)
+_REGION_TOKENS = {"sp", "sao paulo", "brasil", "brazil", "bra", "baixada santista"}
+_LOWERCASE_WORDS = {"do", "da", "de", "dos", "das", "e", "di", "du"}
+
+
+def _is_region_token(text):
+    norm = _normalize_ascii_lower(text).replace("/", " ").replace("-", " ")
+    norm = re.sub(r"\s+", " ", norm).strip()
+    return "guaruja" in norm or norm in _REGION_TOKENS
+
+
+def normalize_address_query(raw):
+    """Normalize a free-text address typed by the user.
+
+    - guarantees a space after commas ("Nascimento,23" -> "Nascimento, 23");
+    - detects and preserves the house number ("23", "nº 150", "Rua X 862");
+    - appends "Guarujá, SP, Brasil" only when no city was informed.
+    """
+    text = unicodedata.normalize("NFC", str(raw or "")).replace("\n", " ")
+    text = re.sub(r"\s+", " ", text).strip()[:200]
+    text = re.sub(r"\s*,\s*", ", ", text)
+    text = re.sub(r"(?:,\s*){2,}", ", ", text).strip(" ,")
+
+    cep = ""
+    cep_match = _CEP_RE.search(text)
+    if cep_match:
+        cep = cep_match.group(1) + cep_match.group(2)
+
+    number = ""
+    prefix_match = _NUMBER_PREFIX_RE.search(text)
+    if prefix_match:
+        number = prefix_match.group(1)
+
+    street = ""
+    others = []
+    has_city = False
+    for part in (p.strip() for p in text.split(",")):
+        cleaned = _NUMBER_PREFIX_RE.sub("", part).strip(" -") if prefix_match else part
+        if not cleaned:
+            continue
+        if _CEP_RE.fullmatch(cleaned.replace(" ", "")) or re.fullmatch(r"(?:cep\s*)?\d{5}-?\d{3}", cleaned, re.I):
+            continue
+        if _PLAIN_NUMBER_RE.fullmatch(cleaned):
+            if not number:
+                number = cleaned
+            continue
+        if _is_region_token(cleaned):
+            if "guaruja" in _normalize_ascii_lower(cleaned):
+                has_city = True
+            continue
+        if not street:
+            trailing = _TRAILING_NUMBER_RE.match(cleaned)
+            if trailing and not number and len(trailing.group(1).split()) >= 2:
+                cleaned, number = trailing.group(1).strip(), trailing.group(2)
+            street = cleaned
+        else:
+            others.append(cleaned)
+
+    neighborhood = others[0] if others else ""
+    base_parts = [p for p in [street, number, *others] if p]
+    city_suffix = "Guarujá, SP, Brasil" if not has_city else "Guarujá, SP"
+    query = ", ".join(base_parts + [city_suffix]) if base_parts else ""
+    street_query = ", ".join([p for p in [street, *others] if p] + [city_suffix]) if street else ""
+    return {
+        "original": str(raw or ""),
+        "normalized": text,
+        "street": street,
+        "number": number,
+        "neighborhood": neighborhood,
+        "others": others,
+        "cep": cep,
+        "has_city": has_city,
+        "query": query,
+        "street_query": street_query,
+        "suggest_text": ", ".join(base_parts),
+    }
+
+
+def tidy_street_name(name):
+    words = str(name or "").split()
+    tidy = []
+    for index, word in enumerate(words):
+        lower = word.lower()
+        if index > 0 and lower in _LOWERCASE_WORDS:
+            tidy.append(lower)
+        else:
+            tidy.append(word[:1].upper() + word[1:])
+    return re.sub(r"^Avenida\b", "Av.", " ".join(tidy))
+
+
+def format_address_label(street, number="", neighborhood="", city="Guarujá", uf="SP"):
+    main = tidy_street_name(street)
+    if main and number:
+        main = f"{main}, {number}"
+    city_part = f"{city}/{uf}" if city and uf else (city or "")
+    hood = neighborhood if neighborhood and _normalize_ascii_lower(neighborhood) != _normalize_ascii_lower(city) else ""
+    region = ", ".join(p for p in [hood, city_part] if p)
+    if main and region:
+        return f"{main} — {region}"
+    return main or region
+
+
+def point_in_geocode_extent(lat, lng):
+    xmin, ymin, xmax, ymax = GEOCODE_EXTENT
+    return ymin <= lat <= ymax and xmin <= lng <= xmax
+
+
+def geocode_http_get_json(url, params=None, timeout=GEOCODE_TIMEOUT_SECONDS):
+    """GET returning parsed JSON or None on any network/parse failure."""
+    full_url = f"{url}?{urlencode(params)}" if params else url
+    request = UrlRequest(
+        full_url,
+        headers={
+            "User-Agent": GEOCODE_USER_AGENT,
+            "Accept": "application/json",
+            "Accept-Language": "pt-BR,pt;q=0.9",
+        },
+    )
+    try:
+        with url_urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read(2_000_000).decode("utf-8"))
+    except Exception:  # noqa: BLE001 - provider failure must never break the API
+        return None
+
+
+def geocode_cache_get(key):
+    with GEOCODE_CACHE_LOCK:
+        entry = GEOCODE_CACHE.get(key)
+    if entry and (time.time() - entry[0]) < GEOCODE_CACHE_TTL_SECONDS:
+        return entry[1]
+    return None
+
+
+def geocode_cache_set(key, value):
+    with GEOCODE_CACHE_LOCK:
+        if len(GEOCODE_CACHE) >= GEOCODE_CACHE_MAX_ENTRIES:
+            oldest = min(GEOCODE_CACHE, key=lambda k: GEOCODE_CACHE[k][0])
+            GEOCODE_CACHE.pop(oldest, None)
+        GEOCODE_CACHE[key] = (time.time(), value)
+
+
+def _build_geocode_result(lat, lng, street, number, neighborhood, city, postal, precise, approximate, provider, **extra):
+    result = {
+        "lat": round(float(lat), 7),
+        "lng": round(float(lng), 7),
+        "label": format_address_label(street, number, neighborhood, city or "Guarujá", "SP"),
+        "street": tidy_street_name(street),
+        "number": number or "",
+        "neighborhood": neighborhood or "",
+        "city": city or "Guarujá",
+        "postal": postal or "",
+        "precise": bool(precise),
+        "approximate": bool(approximate),
+        "note": APPROXIMATE_NUMBER_NOTE if approximate else "",
+        "provider": provider,
+    }
+    result.update(extra)
+    return result
+
+
+def _arcgis_candidate_to_result(candidate, parsed, provider="arcgis"):
+    location = candidate.get("location") or {}
+    try:
+        lat = float(location.get("y"))
+        lng = float(location.get("x"))
+    except (TypeError, ValueError):
+        return None
+    if not point_in_geocode_extent(lat, lng):
+        return None
+    attrs = candidate.get("attributes") or {}
+    addr_type = str(attrs.get("Addr_type") or "")
+    score = float(candidate.get("score") or 0)
+    if score < 75:
+        return None
+    if parsed.get("street") and addr_type not in ARCGIS_PRECISE_TYPES | ARCGIS_STREET_TYPES | {"POI"}:
+        return None  # evita cair no centro genérico da cidade quando o usuário digitou uma rua
+    match_addr = str(attrs.get("Match_addr") or candidate.get("address") or "")
+    st_addr = str(attrs.get("StAddr") or match_addr.split(",")[0]).strip()
+    add_num = str(attrs.get("AddNum") or "").strip()
+    street_name = st_addr
+    if add_num:
+        street_name = re.sub(rf"[\s,]*\b{re.escape(add_num)}\b\s*$", "", st_addr).strip() or st_addr
+    user_number = parsed.get("number", "")
+    precise = addr_type in ARCGIS_PRECISE_TYPES and bool(add_num)
+    number = add_num if precise else user_number
+    approximate = bool(user_number) and (not precise or add_num.lower() != user_number.lower())
+    if approximate:
+        number = user_number
+    city = str(attrs.get("City") or "Guarujá")
+    neighborhood = parsed.get("neighborhood") or str(attrs.get("Nbrhd") or "")
+    return _build_geocode_result(
+        lat, lng, street_name, number, neighborhood, city, attrs.get("Postal") or "",
+        precise and not approximate, approximate, provider,
+        addrType=addr_type, score=round(score, 2), matchAddress=match_addr,
+    )
+
+
+def _result_sort_key(result):
+    return (
+        "guaruja" not in _normalize_ascii_lower(result.get("city", "")),
+        not result.get("precise"),
+        -float(result.get("score") or 0),
+    )
+
+
+def arcgis_find_address(parsed, magic_key="", single_line="", provider="arcgis"):
+    params = {
+        "f": "json",
+        "SingleLine": single_line or parsed["query"],
+        "outFields": ARCGIS_OUT_FIELDS,
+        "searchExtent": GEOCODE_EXTENT_PARAM,
+        "countryCode": "BRA",
+        "maxLocations": "5",
+    }
+    if magic_key:
+        params["magicKey"] = magic_key
+    data = geocode_http_get_json(f"{ARCGIS_GEOCODE_BASE}/findAddressCandidates", params)
+    if not isinstance(data, dict):
+        return None
+    results = [
+        r for r in (_arcgis_candidate_to_result(c, parsed, provider) for c in data.get("candidates") or []) if r
+    ]
+    if not results:
+        return None
+    results.sort(key=_result_sort_key)
+    return results[0]
+
+
+def viacep_lookup_cep(cep):
+    if not re.fullmatch(r"\d{8}", cep or ""):
+        return None
+    data = geocode_http_get_json(f"{VIACEP_BASE}/{cep}/json/")
+    if not isinstance(data, dict) or data.get("erro"):
+        return None
+    return data
+
+
+def viacep_search_street(street):
+    bare = _STREET_TYPE_PREFIX_RE.sub("", str(street or "").strip())
+    if len(bare) < 3:
+        return None
+    data = geocode_http_get_json(f"{VIACEP_BASE}/SP/Guaruja/{quote(bare)}/json/")
+    if not isinstance(data, list) or not data:
+        return None
+    target = _normalize_ascii_lower(bare)
+    for item in data:
+        if target in _normalize_ascii_lower(item.get("logradouro", "")):
+            return item
+    return data[0]
+
+
+def nominatim_geocode(street, number="", neighborhood="", city="Guarujá", provider="nominatim"):
+    """Street + number first; then street only, keeping the typed number as approximate."""
+    if not street:
+        return None
+    base = {
+        "format": "jsonv2",
+        "addressdetails": "1",
+        "limit": "5",
+        "countrycodes": "br",
+        "viewbox": "-46.36,-23.84,-46.12,-24.06",
+        "bounded": "1",
+        "accept-language": "pt-BR",
+    }
+    region = {"city": city or "Guarujá", "state": "São Paulo", "country": "Brasil"}
+    attempts = []
+    if number:
+        attempts.append(dict(base, street=f"{number} {street}", **region))
+    attempts.append(dict(base, street=street, **region))
+    if neighborhood:
+        attempts.append(dict(base, q=f"{street}, {neighborhood}, {city or 'Guarujá'}, SP"))
+    for params in attempts:
+        data = geocode_http_get_json(NOMINATIM_SEARCH_URL, params)
+        if not isinstance(data, list):
+            continue
+        candidates = []
+        for item in data:
+            try:
+                lat = float(item.get("lat"))
+                lng = float(item.get("lon"))
+            except (TypeError, ValueError):
+                continue
+            address = item.get("address") or {}
+            road = address.get("road") or address.get("pedestrian") or ""
+            if not point_in_geocode_extent(lat, lng) or not road:
+                continue
+            item_city = address.get("city") or address.get("town") or address.get("municipality") or "Guarujá"
+            candidates.append(("guaruja" not in _normalize_ascii_lower(item_city), lat, lng, road, address, item_city))
+        if not candidates:
+            continue
+        candidates.sort(key=lambda c: c[0])
+        _, lat, lng, road, address, item_city = candidates[0]
+        house = str(address.get("house_number") or "").strip()
+        precise = bool(number) and house.lower() == number.lower()
+        approximate = bool(number) and not precise
+        hood = neighborhood or address.get("suburb") or address.get("neighbourhood") or ""
+        return _build_geocode_result(
+            lat, lng, road, number, hood, item_city, address.get("postcode") or "",
+            precise, approximate, provider,
+        )
+    return None
+
+
+def _geocode_from_viacep(via, parsed, provider_prefix="viacep"):
+    street = str(via.get("logradouro") or "").strip()
+    if not street:
+        return None
+    city = via.get("localidade") or "Guarujá"
+    neighborhood = parsed.get("neighborhood") or via.get("bairro") or ""
+    number = parsed.get("number", "")
+    sub_parsed = dict(parsed, street=street, neighborhood=neighborhood)
+    single_line = ", ".join(p for p in [street, number, via.get("bairro") or "", city, via.get("uf") or "SP"] if p)
+    result = arcgis_find_address(sub_parsed, single_line=single_line, provider=f"{provider_prefix}+arcgis")
+    if not result:
+        result = nominatim_geocode(street, number, neighborhood, city, provider=f"{provider_prefix}+nominatim")
+    if result and via.get("cep") and len(re.sub(r"\D", "", str(result.get("postal") or ""))) < 8:
+        result["postal"] = via["cep"]
+    return result
+
+
+def geocode_search_address(raw, magic_key=""):
+    parsed = normalize_address_query(raw)
+    if not parsed["street"] and not parsed["cep"]:
+        return None, parsed
+    cache_key = ("search", parsed["query"].casefold(), parsed["cep"], magic_key or "")
+    cached = geocode_cache_get(cache_key)
+    if cached:
+        return cached, parsed
+
+    result = None
+    if parsed["cep"] and not parsed["street"]:
+        via = viacep_lookup_cep(parsed["cep"])
+        if via:
+            result = _geocode_from_viacep(via, parsed)
+    else:
+        result = arcgis_find_address(parsed, magic_key=magic_key)
+        if not result and magic_key:
+            result = arcgis_find_address(parsed)
+        if not result and parsed["cep"]:
+            via = viacep_lookup_cep(parsed["cep"])
+            if via:
+                result = _geocode_from_viacep(via, parsed)
+        if not result:
+            via = viacep_search_street(parsed["street"])
+            if via:
+                result = _geocode_from_viacep(via, parsed)
+        if not result:
+            result = nominatim_geocode(parsed["street"], parsed["number"], parsed["neighborhood"])
+
+    if result:
+        geocode_cache_set(cache_key, result)
+    return result, parsed
+
+
+def _parse_arcgis_suggestion_text(text):
+    segments = [s.strip() for s in str(text or "").split(",") if s.strip()]
+    if not segments:
+        return "", "", "", ""
+    street, number = segments[0], ""
+    trailing = _TRAILING_NUMBER_RE.match(street)
+    if trailing:
+        street, number = trailing.group(1).strip(), trailing.group(2)
+    city = ""
+    neighborhood = ""
+    rest = [s for s in segments[1:] if s.upper() != "BRA" and not _CEP_RE.fullmatch(s) and not re.fullmatch(r"\d{5}", s)]
+    for index, seg in enumerate(rest):
+        if "guaruja" in _normalize_ascii_lower(seg):
+            city = "Guarujá"
+            neighborhood = rest[index - 1] if index > 0 else ""
+            break
+    if not city and rest:
+        # Formato ArcGIS: "<rua>, <bairro>, <cidade>, <estado>" ou "<rua>, <cidade>, <estado>"
+        state_less = [s for s in rest if _normalize_ascii_lower(s) not in {"sao paulo", "sp"}]
+        city = state_less[-1] if state_less else ""
+        neighborhood = state_less[-2] if len(state_less) >= 2 else ""
+    return street, number, neighborhood, city
+
+
+def geocode_suggest_addresses(raw, limit=6):
+    parsed = normalize_address_query(raw)
+    if len(parsed["normalized"]) < 3:
+        return [], parsed
+    cache_key = ("suggest", parsed["normalized"].casefold())
+    cached = geocode_cache_get(cache_key)
+    if cached is not None:
+        return cached, parsed
+
+    items = []
+    user_number = parsed["number"]
+    if parsed["cep"] and not parsed["street"]:
+        via = viacep_lookup_cep(parsed["cep"])
+        if via and via.get("logradouro"):
+            city = via.get("localidade") or "Guarujá"
+            items.append({
+                "label": format_address_label(via["logradouro"], user_number, via.get("bairro", ""), city, via.get("uf") or "SP"),
+                "sub": f"CEP {via.get('cep') or parsed['cep']} • ViaCEP",
+                "text": ", ".join(p for p in [via["logradouro"], user_number, via.get("bairro", ""), city, via.get("uf") or "SP"] if p),
+                "magicKey": "",
+                "number": user_number,
+                "approximate": False,
+                "provider": "viacep",
+            })
+    else:
+        suggest_candidates = [parsed["suggest_text"] or parsed["normalized"]]
+        if parsed["street"] and parsed["others"]:
+            shorter = ", ".join(p for p in [parsed["street"], user_number] if p)
+            if shorter and shorter not in suggest_candidates:
+                suggest_candidates.append(shorter)
+        arcgis_items = []
+        for suggest_q in suggest_candidates:
+            data = geocode_http_get_json(
+                f"{ARCGIS_GEOCODE_BASE}/suggest",
+                {
+                    "f": "json",
+                    "text": suggest_q,
+                    "searchExtent": GEOCODE_EXTENT_PARAM,
+                    "location": "-46.25,-23.97",
+                    "countryCode": "BRA",
+                    "maxSuggestions": "8",
+                },
+            )
+            for suggestion in (data or {}).get("suggestions", []) if isinstance(data, dict) else []:
+                if suggestion.get("isCollection"):
+                    continue
+                text = suggestion.get("text", "")
+                street, number, neighborhood, city = _parse_arcgis_suggestion_text(text)
+                if not street or _is_region_token(street):
+                    continue
+                in_guaruja = "guaruja" in _normalize_ascii_lower(city)
+                approximate = bool(user_number) and number.lower() != user_number.lower()
+                shown_number = user_number if approximate else number
+                display_hood = neighborhood or parsed["neighborhood"]
+                item = {
+                    "label": format_address_label(street, shown_number, display_hood, city or "Guarujá", "SP"),
+                    "sub": (
+                        f"Número {user_number} aproximado na rua • toque para localizar"
+                        if approximate else "Endereço em Guarujá/SP" if in_guaruja else "Baixada Santista/SP"
+                    ),
+                    "text": (
+                        ", ".join(p for p in [street, user_number, display_hood, city or "Guarujá", "SP"] if p)
+                        if approximate else text
+                    ),
+                    "magicKey": "" if approximate else suggestion.get("magicKey", ""),
+                    "number": shown_number,
+                    "approximate": approximate,
+                    "provider": "arcgis",
+                    "_rank": (not in_guaruja, approximate),
+                }
+                arcgis_items.append(item)
+            if arcgis_items:
+                break
+        arcgis_items.sort(key=lambda it: it["_rank"])
+        for item in arcgis_items:
+            item.pop("_rank", None)
+        items.extend(arcgis_items)
+
+        if not items:
+            nom_queries = [q for q in (parsed["query"], parsed["street_query"]) if q]
+            for nom_q in dict.fromkeys(nom_queries):
+                data = geocode_http_get_json(
+                    NOMINATIM_SEARCH_URL,
+                    {
+                        "format": "jsonv2",
+                        "addressdetails": "1",
+                        "limit": "5",
+                        "countrycodes": "br",
+                        "viewbox": "-46.36,-23.84,-46.12,-24.06",
+                        "bounded": "1",
+                        "accept-language": "pt-BR",
+                        "q": nom_q,
+                    },
+                )
+                for entry in data if isinstance(data, list) else []:
+                    try:
+                        lat = float(entry.get("lat"))
+                        lng = float(entry.get("lon"))
+                    except (TypeError, ValueError):
+                        continue
+                    address = entry.get("address") or {}
+                    road = address.get("road") or address.get("pedestrian") or ""
+                    if not road or not point_in_geocode_extent(lat, lng):
+                        continue
+                    house = str(address.get("house_number") or "")
+                    approximate = bool(user_number) and house.lower() != user_number.lower()
+                    shown_number = user_number or house
+                    hood = parsed["neighborhood"] or address.get("suburb") or address.get("neighbourhood") or ""
+                    items.append({
+                        "label": format_address_label(road, shown_number, hood, address.get("city") or "Guarujá", "SP"),
+                        "sub": f"Número {user_number} aproximado na rua" if approximate else "OpenStreetMap",
+                        "text": ", ".join(p for p in [road, shown_number, hood, "Guarujá", "SP"] if p),
+                        "magicKey": "",
+                        "number": shown_number,
+                        "approximate": approximate,
+                        "provider": "nominatim",
+                        "lat": round(lat, 7),
+                        "lng": round(lng, 7),
+                    })
+                if items:
+                    break
+
+    unique = []
+    seen = set()
+    for item in items:
+        key = _normalize_ascii_lower(item["label"])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    unique = unique[:limit]
+    if unique:
+        geocode_cache_set(cache_key, unique)
+    return unique, parsed
 
 
 def distance_meters(latitude_a, longitude_a, latitude_b, longitude_b):
@@ -1744,6 +2286,54 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             )
         self.send_json(200, {"status": "success", "provider": "catalogo-local", "results": results[:12]})
 
+    def handle_geocode_suggest(self):
+        query = parse_qs(urlsplit(self.path).query)
+        text = query.get("q", [""])[0][:200]
+        if len(text.strip()) < 3:
+            self.send_json(200, {"status": "success", "query": text.strip(), "number": "", "suggestions": []})
+            return
+        items, parsed = geocode_suggest_addresses(text)
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "query": parsed["normalized"],
+                "number": parsed["number"],
+                "suggestions": items,
+            },
+        )
+
+    def handle_geocode_search(self):
+        query = parse_qs(urlsplit(self.path).query)
+        text = query.get("q", [""])[0][:200]
+        magic_key = query.get("magicKey", [""])[0][:400]
+        if len(text.strip()) < 3:
+            self.error_json(400, "Informe um endereço ou CEP com pelo menos 3 caracteres.")
+            return
+        result, parsed = geocode_search_address(text, magic_key)
+        if not result:
+            self.send_json(
+                404,
+                {
+                    "status": "error",
+                    "message": "Endereço não encontrado em Guarujá. Confira o nome da rua ou informe o CEP.",
+                    "query": parsed["normalized"],
+                    "number": parsed["number"],
+                },
+            )
+            return
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "provider": result["provider"],
+                "query": parsed["normalized"],
+                "number": parsed["number"],
+                "result": result,
+                "results": [result],
+            },
+        )
+
     def handle_geo_reverse(self):
         query = parse_qs(urlsplit(self.path).query)
         try:
@@ -2015,6 +2605,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             return
         if path == "/api/v1/geo/reverse":
             self.handle_geo_reverse()
+            return
+        if path == "/api/v1/geocode/suggest":
+            self.handle_geocode_suggest()
+            return
+        if path == "/api/v1/geocode/search":
+            self.handle_geocode_search()
             return
         if path == "/api/v1/mural":
             self.handle_list_mural()
