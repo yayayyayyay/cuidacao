@@ -251,6 +251,7 @@ def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
                 "avatar_content_type",
                 "TEXT CHECK (avatar_content_type IS NULL OR avatar_content_type IN ('image/jpeg', 'image/png', 'image/webp'))",
             ),
+            ("accessibility_prefs", "TEXT NOT NULL DEFAULT '{}'"),
         ):
             if column not in user_columns:
                 connection.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")

@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import hmac
+import html
 import json
 import math
 import os
@@ -8,16 +9,21 @@ import re
 import secrets
 import sqlite3
 import sys
+import time
 import warnings
+import xml.etree.ElementTree as ET
 from io import BytesIO
 from datetime import datetime, timedelta, timezone
 from email.parser import BytesParser
 from email.policy import default
+from email.utils import parsedate_to_datetime
 from getpass import getpass
 from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import URLError
 from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.request import Request as UrlRequest, urlopen as url_urlopen
 
 from PIL import Image, UnidentifiedImageError
 
@@ -117,6 +123,178 @@ GZIP_COMPRESSIBLE_PREFIXES = (
     "application/manifest+json",
     "image/svg+xml",
 )
+
+DEFAULT_ACCESSIBILITY_PREFS = {
+    "fontSize": "normal",
+    "letterSpacing": "normal",
+    "wordSpacing": "normal",
+    "lineHeight": "normal",
+    "theme": "light",
+    "highContrast": False,
+    "highlightLinks": False,
+    "reduceMotion": False,
+    "readableFont": False,
+    "boldText": False,
+    "largeTargets": False,
+    "vlibras": False,
+}
+ALLOWED_A11Y_ENUMS = {
+    "fontSize": {"compact", "normal", "large", "xlarge", "xxlarge"},
+    "letterSpacing": {"normal", "wide", "xwide"},
+    "wordSpacing": {"normal", "wide", "xwide"},
+    "lineHeight": {"normal", "comfortable", "relaxed"},
+    "theme": {"light", "dark", "high-contrast", "auto"},
+}
+A11Y_BOOL_KEYS = {
+    "highContrast",
+    "highlightLinks",
+    "reduceMotion",
+    "readableFont",
+    "boldText",
+    "largeTargets",
+    "vlibras",
+}
+
+NEWS_CACHE = {"fetched_at": 0.0, "source": "Metrópoles Saúde", "items": []}
+NEWS_CACHE_TTL_SECONDS = 600
+METROPOLES_RSS_FEEDS = (
+    ("https://www.metropoles.com/saude/feed", "Metrópoles Saúde"),
+    ("https://g1.globo.com/rss/g1/ciencia-e-saude/", "G1 Saúde"),
+)
+
+
+def parse_accessibility_prefs(raw):
+    merged = dict(DEFAULT_ACCESSIBILITY_PREFS)
+    if not raw:
+        return merged
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            return merged
+    if not isinstance(raw, dict):
+        return merged
+    for key, allowed_vals in ALLOWED_A11Y_ENUMS.items():
+        val = raw.get(key)
+        if isinstance(val, str) and val in allowed_vals:
+            merged[key] = val
+    for key in A11Y_BOOL_KEYS:
+        if key in raw:
+            merged[key] = bool(raw[key])
+    return merged
+
+
+def sanitize_accessibility_prefs(payload, current_raw=None):
+    merged = parse_accessibility_prefs(current_raw)
+    if not isinstance(payload, dict):
+        return merged
+    for key, allowed_vals in ALLOWED_A11Y_ENUMS.items():
+        if key in payload:
+            val = str(payload[key]).strip()
+            if val in allowed_vals:
+                merged[key] = val
+    for key in A11Y_BOOL_KEYS:
+        if key in payload:
+            merged[key] = bool(payload[key])
+    return merged
+
+
+def _strip_html(raw_text):
+    text = re.sub(r"<script[\s\S]*?</script>", " ", str(raw_text or ""), flags=re.I)
+    text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _format_rss_date_ptbr(raw_date):
+    if not raw_date:
+        return "Hoje"
+    try:
+        dt = parsedate_to_datetime(raw_date)
+        meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        return f"{dt.day:02d} {meses[dt.month - 1]} {dt.year} • {dt.hour:02d}:{dt.minute:02d}"
+    except (TypeError, ValueError):
+        return str(raw_date)[:20]
+
+
+def fetch_live_health_news(force_refresh=False):
+    now = time.time()
+    if (
+        not force_refresh
+        and NEWS_CACHE["items"]
+        and (now - NEWS_CACHE["fetched_at"]) < NEWS_CACHE_TTL_SECONDS
+    ):
+        return NEWS_CACHE["items"], NEWS_CACHE["source"], True
+
+    for feed_url, source_name in METROPOLES_RSS_FEEDS:
+        try:
+            req = UrlRequest(
+                feed_url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (compatible; CuidAcaoPortal/1.0; +https://cuidacao-api.onrender.com/)",
+                    "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+                },
+            )
+            with url_urlopen(req, timeout=8) as resp:
+                xml_bytes = resp.read()
+            root = ET.fromstring(xml_bytes)
+            items = []
+            for idx, item_el in enumerate(root.findall(".//item")[:12]):
+                title = _strip_html(item_el.findtext("title") or "")
+                link = (item_el.findtext("link") or "").strip()
+                pub_date = (item_el.findtext("pubDate") or "").strip()
+                raw_desc = item_el.findtext("description") or ""
+                content_encoded = ""
+                img_url = ""
+                for child in item_el:
+                    tag_lower = child.tag.lower()
+                    if tag_lower.endswith("encoded") and child.text:
+                        content_encoded = child.text
+                    elif tag_lower.endswith("content") or tag_lower.endswith("thumbnail"):
+                        cand = child.attrib.get("url", "")
+                        if cand and not img_url:
+                            img_url = cand
+                    elif tag_lower == "enclosure":
+                        cand = child.attrib.get("url", "")
+                        if cand and not img_url:
+                            img_url = cand
+                if not img_url:
+                    img_match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', content_encoded or raw_desc, re.I)
+                    if img_match:
+                        img_url = html.unescape(img_match.group(1))
+                categories = [
+                    _strip_html(cat.text)
+                    for cat in item_el.findall("category")
+                    if cat.text and _strip_html(cat.text)
+                ]
+                tag_label = (categories[0] if categories else source_name).upper()[:28]
+                clean_desc = _strip_html(raw_desc)
+                clean_full = _strip_html(content_encoded) or clean_desc
+                if not title:
+                    continue
+                items.append(
+                    {
+                        "id": 5000 + idx,
+                        "tag": tag_label,
+                        "source": source_name,
+                        "title": title,
+                        "date": _format_rss_date_ptbr(pub_date),
+                        "desc": clean_desc[:180],
+                        "fullText": clean_full[:3500] or clean_desc,
+                        "img": img_url,
+                        "link": link or "https://www.metropoles.com/saude",
+                    }
+                )
+            if items:
+                NEWS_CACHE["fetched_at"] = now
+                NEWS_CACHE["source"] = source_name
+                NEWS_CACHE["items"] = items
+                return items, source_name, False
+        except (URLError, TimeoutError, ET.ParseError, OSError, ValueError):
+            continue
+
+    return NEWS_CACHE["items"], NEWS_CACHE["source"], True
 
 
 def utc_now():
@@ -459,7 +637,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 """
                 SELECT s.token_hash, s.csrf_hash, s.expires_at,
                        u.id, u.name, u.email, u.neighborhood, u.role,
-                       u.avatar_storage_key, u.avatar_content_type
+                       u.avatar_storage_key, u.avatar_content_type,
+                       u.accessibility_prefs
                 FROM sessions s JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = ? AND s.expires_at > ?
                 """,
@@ -509,6 +688,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "email": session["email"],
             "neighborhood": session["neighborhood"],
             "role": session["role"],
+            "accessibility_prefs": parse_accessibility_prefs(session.get("accessibility_prefs")),
         }
         if session.get("avatar_storage_key"):
             payload["avatarUrl"] = f"/api/v1/auth/avatar?v={session['avatar_storage_key']}"
@@ -525,10 +705,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 (hash_token(raw_token), user_id, hash_token(csrf_token), created_at, expires_at),
             )
             user = connection.execute(
-                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type FROM users WHERE id = ?",
+                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
                 (user_id,),
             ).fetchone()
-        return raw_token, csrf_token, dict(user)
+        user_dict = dict(user)
+        user_dict["accessibility_prefs"] = parse_accessibility_prefs(user_dict.get("accessibility_prefs"))
+        return raw_token, csrf_token, user_dict
 
     def login_bucket_key(self, email):
         remote = self.client_address[0] if self.client_address else ""
@@ -802,7 +984,13 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         payload = self.read_json()
         if payload is None:
             return
-        allowed_fields = {"name", "neighborhood", "current_password", "new_password"}
+        allowed_fields = {
+            "name",
+            "neighborhood",
+            "current_password",
+            "new_password",
+            "accessibility_prefs",
+        }
         if not payload or not set(payload).issubset(allowed_fields):
             self.error_json(400, "Campos inválidos na atualização do perfil.")
             return
@@ -810,6 +998,14 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         neighborhood = str(payload.get("neighborhood", session["neighborhood"])).strip()
         current_password = payload.get("current_password", "")
         new_password = payload.get("new_password", "")
+        new_prefs = None
+        if "accessibility_prefs" in payload:
+            if not isinstance(payload["accessibility_prefs"], dict):
+                self.error_json(400, "Preferências de acessibilidade inválidas.")
+                return
+            new_prefs = sanitize_accessibility_prefs(
+                payload["accessibility_prefs"], session.get("accessibility_prefs")
+            )
         if not 2 <= len(name) <= 120:
             self.error_json(400, "Informe um nome com 2 a 120 caracteres.")
             return
@@ -845,11 +1041,46 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     "UPDATE users SET name = ?, neighborhood = ? WHERE id = ?",
                     (name, neighborhood, session["id"]),
                 )
+            if new_prefs is not None:
+                connection.execute(
+                    "UPDATE users SET accessibility_prefs = ? WHERE id = ?",
+                    (json.dumps(new_prefs, ensure_ascii=False), session["id"]),
+                )
             updated_user = connection.execute(
-                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type FROM users WHERE id = ?",
+                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
                 (session["id"],),
             ).fetchone()
-        self.send_json(200, {"status": "success", "user": dict(updated_user)})
+        self.send_json(200, {"status": "success", "user": self.user_payload(dict(updated_user))})
+
+    def handle_preferences_update(self, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json()
+        if payload is None:
+            return
+        raw_prefs = payload.get("accessibility_prefs", payload)
+        if not isinstance(raw_prefs, dict):
+            self.error_json(400, "Envie um objeto JSON válido de preferências.")
+            return
+        updated_prefs = sanitize_accessibility_prefs(raw_prefs, session.get("accessibility_prefs"))
+        with database_connection(DATABASE_PATH) as connection:
+            connection.execute(
+                "UPDATE users SET accessibility_prefs = ? WHERE id = ?",
+                (json.dumps(updated_prefs, ensure_ascii=False), session["id"]),
+            )
+            updated_user = connection.execute(
+                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
+                (session["id"],),
+            ).fetchone()
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "preferences": updated_prefs,
+                "accessibility_prefs": updated_prefs,
+                "user": self.user_payload(dict(updated_user)),
+            },
+        )
 
     def handle_avatar_update(self, session):
         if not self.require_csrf(session):
@@ -1514,6 +1745,22 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         if path == "/api/v1/mural":
             self.handle_list_mural()
             return
+        if path == "/api/v1/news":
+            query = parse_qs(urlsplit(self.path).query)
+            force = query.get("refresh", ["0"])[0] in {"1", "true", "yes"}
+            items, source, cached = fetch_live_health_news(force_refresh=force)
+            self.send_json(
+                200,
+                {
+                    "status": "success",
+                    "source": source,
+                    "cached": cached,
+                    "count": len(items),
+                    "items": items,
+                    "data": items,
+                },
+            )
+            return
         if path == "/api/v1/auth/google/config":
             self.send_json(
                 200,
@@ -1533,12 +1780,22 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 return
             self.send_json(200, {"status": "success", "count": len(locations), "data": locations})
             return
-        if path == "/api/v1/auth/me":
+        if path in {"/api/v1/auth/me", "/api/v1/auth/profile"}:
             session = self.current_session()
             if not session:
                 self.error_json(401, "Sessão não encontrada ou expirada.")
                 return
             self.send_json(200, {"status": "success", "user": self.user_payload(session)})
+            return
+        if path == "/api/v1/auth/preferences":
+            session = self.require_session()
+            if not session:
+                return
+            prefs = parse_accessibility_prefs(session.get("accessibility_prefs"))
+            self.send_json(
+                200,
+                {"status": "success", "preferences": prefs, "accessibility_prefs": prefs},
+            )
             return
         if path == "/api/v1/auth/avatar":
             session = self.require_session()
@@ -1724,10 +1981,15 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
 
     def do_PATCH(self):
         path = unquote(urlsplit(self.path).path)
-        if path == "/api/v1/auth/me":
+        if path in {"/api/v1/auth/me", "/api/v1/auth/profile"}:
             session = self.require_session()
             if session:
                 self.handle_profile_update(session)
+            return
+        if path == "/api/v1/auth/preferences":
+            session = self.require_session()
+            if session:
+                self.handle_preferences_update(session)
             return
         report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
         if report_match:
@@ -1751,6 +2013,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
 
     def do_PUT(self):
         path = unquote(urlsplit(self.path).path)
+        if path in {"/api/v1/auth/me", "/api/v1/auth/profile"}:
+            session = self.require_session()
+            if session:
+                self.handle_profile_update(session)
+            return
+        if path == "/api/v1/auth/preferences":
+            session = self.require_session()
+            if session:
+                self.handle_preferences_update(session)
+            return
         report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
         if report_match:
             session = self.require_session()

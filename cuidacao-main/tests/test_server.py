@@ -303,14 +303,20 @@ class ApiTests(unittest.TestCase):
         with urlopen(self.base_url) as response:
             page = response.read().decode("utf-8")
 
+        self.assertIn('class="app-layout"', page)
+        self.assertIn('id="homeNewsList"', page)
+        self.assertIn('id="headerProfileBtn"', page)
+        self.assertIn('id="a11ySyncStatus"', page)
         self.assertIn('id="mobile-map"', page)
         self.assertIn('id="btnMapBaseLayer"', page)
         self.assertIn('href="manifest.json"', page)
         self.assertIn('id="denunciaCepDropdown"', page)
         self.assertIn("Perequê", page)
-        self.assertIn('style.css?v=20261202', page)
-        self.assertIn('script.js?v=20261202', page)
+        self.assertIn('style.css?v=20261202-desktop', page)
+        self.assertIn('script.js?v=20261202-desktop', page)
         self.assertNotIn('id="kaue-map-frame"', page)
+        self.assertNotIn("Ecossistema Integrado", page)
+        self.assertNotIn("mobile-device", page)
 
     def test_static_assets_headers_cache_and_gzip(self):
         # 1) HTML raiz com e sem gzip
@@ -997,6 +1003,119 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 200, admin_body)
         self.assertEqual(admin_body["user"]["role"], "admin")
+
+    def test_profile_and_accessibility_preferences_persist_across_relogin(self):
+        reg = self.register_user(email="a11y@example.test", name="Dona Maria")
+        self.assertIn("accessibility_prefs", reg["user"])
+        self.assertEqual(reg["user"]["accessibility_prefs"]["fontSize"], "normal")
+
+        headers = {
+            "Authorization": f"Bearer {reg['token']}",
+            "X-CSRF-Token": reg["csrfToken"],
+        }
+        desired_prefs = {
+            "fontSize": "xxlarge",
+            "letterSpacing": "xwide",
+            "wordSpacing": "wide",
+            "lineHeight": "relaxed",
+            "theme": "high-contrast",
+            "highContrast": True,
+            "highlightLinks": True,
+            "readableFont": True,
+            "boldText": True,
+            "largeTargets": True,
+            "reduceMotion": True,
+            "vlibras": False,
+        }
+        status, pref_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/preferences",
+            method="PUT",
+            headers=headers,
+            payload=desired_prefs,
+        )
+        self.assertEqual(status, 200, pref_body)
+        self.assertEqual(pref_body["accessibility_prefs"]["fontSize"], "xxlarge")
+        self.assertEqual(pref_body["accessibility_prefs"]["letterSpacing"], "xwide")
+        self.assertEqual(pref_body["accessibility_prefs"]["wordSpacing"], "wide")
+        self.assertEqual(pref_body["accessibility_prefs"]["theme"], "high-contrast")
+
+        status, prof_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/profile",
+            method="PUT",
+            headers=headers,
+            payload={"name": "Dona Maria Silva", "neighborhood": "Perequê"},
+        )
+        self.assertEqual(status, 200, prof_body)
+        self.assertEqual(prof_body["user"]["neighborhood"], "Perequê")
+
+        # Fresh login on a brand-new opener (zero cookies/localStorage)
+        fresh_opener = self.make_opener()
+        status, login_body, _ = self.request(
+            fresh_opener,
+            "/api/v1/auth/login",
+            method="POST",
+            payload={"email": "a11y@example.test", "password": "senha-segura-123"},
+        )
+        self.assertEqual(status, 200, login_body)
+        self.assertEqual(login_body["user"]["name"], "Dona Maria Silva")
+        self.assertEqual(login_body["user"]["neighborhood"], "Perequê")
+        persisted = login_body["user"]["accessibility_prefs"]
+        for key, expected in desired_prefs.items():
+            self.assertEqual(persisted[key], expected, f"Mismatch for {key}")
+
+        # GET /api/v1/auth/me also returns persisted preferences
+        status, me_body, _ = self.request(
+            fresh_opener,
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {login_body['token']}"},
+        )
+        self.assertEqual(status, 200, me_body)
+        self.assertEqual(me_body["user"]["accessibility_prefs"]["fontSize"], "xxlarge")
+
+    def test_news_endpoint_returns_cached_metropoles_rss(self):
+        sample_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+          <channel>
+            <title>Saude - Metropoles</title>
+            <item>
+              <title>Campanha de vacinacao amplia horarios em SP</title>
+              <link>https://www.metropoles.com/saude/campanha-vacinacao</link>
+              <pubDate>Tue, 02 Dec 2026 14:30:00 +0000</pubDate>
+              <category>Saude</category>
+              <description><![CDATA[<p>Postos funcionam em horario estendido.</p>]]></description>
+              <media:content url="https://uploads.metropoles.com/vacina.jpg" />
+            </item>
+          </channel>
+        </rss>"""
+
+        class FakeRssResponse:
+            def __enter__(self_inner):
+                return self_inner
+            def __exit__(self_inner, exc_type, exc, tb):
+                return False
+            def read(self_inner):
+                return sample_rss
+
+        server.NEWS_CACHE["fetched_at"] = 0.0
+        server.NEWS_CACHE["items"] = []
+        with patch.object(server, "url_urlopen", return_value=FakeRssResponse()) as mocked:
+            with urlopen(f"{self.base_url}/api/v1/news") as resp:
+                self.assertEqual(resp.status, 200)
+                first = json.load(resp)
+            self.assertEqual(first["status"], "success")
+            self.assertEqual(first["source"], "Metrópoles Saúde")
+            self.assertEqual(first["count"], 1)
+            self.assertEqual(first["items"][0]["title"], "Campanha de vacinacao amplia horarios em SP")
+            self.assertEqual(first["items"][0]["img"], "https://uploads.metropoles.com/vacina.jpg")
+            self.assertEqual(mocked.call_count, 1)
+
+            # Second call hits server memory cache without refetching upstream RSS
+            with urlopen(f"{self.base_url}/api/v1/news") as resp2:
+                second = json.load(resp2)
+            self.assertTrue(second["cached"])
+            self.assertEqual(mocked.call_count, 1)
 
 
 class ImageValidationTests(unittest.TestCase):

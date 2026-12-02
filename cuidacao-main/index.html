@@ -1,21 +1,19 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-font="default">
+<html lang="pt-BR" data-theme="light" data-font="normal" data-letter-spacing="normal" data-word-spacing="normal" data-line-height="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="cuidAÇÃO" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#159947" />
-  <title>cuidAÇÃO — Saúde, Meio Ambiente e Proteção Animal</title>
+  <title>cuidAÇÃO — Portal de Saúde, Meio Ambiente e Proteção Animal de Guarujá</title>
 
-  <!-- PWA Manifest & Ícones iOS / Android -->
+  <!-- PWA Manifest & Ícones -->
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-
-  <!-- Favicon Oficial -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23159947'/%3E%3Cpath d='M48 14 C28 18 18 36 23 56 C26 67 36 74 47 76 C47 56 44 37 36 26 C41 34 46 49 48 68 C51 47 52 27 48 14 Z' fill='white'/%3E%3Cpath d='M51 31 C56 23 68 23 75 30 C82 37 81 50 71 61 C64 68 55 74 49 78 C48 61 48 44 51 31 Z' fill='white'/%3E%3Cpath d='M12 58 C10 68 15 79 25 86 L42 96 C45 98 47 95 46 92 L43 85 C42 82 39 80 35 78 L23 70 C19 67 17 62 17 57 C17 54 13 54 12 58 Z' fill='white'/%3E%3Cpath d='M88 58 C90 68 85 79 75 86 L58 96 C55 98 53 95 54 92 L57 85 C58 82 61 80 65 78 L77 70 C81 67 83 62 83 57 C83 54 87 54 88 58 Z' fill='white'/%3E%3C/svg%3E" />
 
   <!-- Tipografia Inter -->
@@ -23,15 +21,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet & MarkerCluster CSS & JS (carregamento não bloqueante com defer) -->
+  <!-- Leaflet & MarkerCluster (carregamento não bloqueante com defer) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-  <!-- Estilos do Aplicativo (com cache busting) -->
-  <link rel="stylesheet" href="style.css?v=20261202" />
+  <!-- Estilos do Portal Web (cache busting) -->
+  <link rel="stylesheet" href="style.css?v=20261202-desktop" />
 </head>
 <body>
 
@@ -47,11 +45,10 @@
     </defs>
   </svg>
 
-  <!-- MOLDURA MOBILE DO APLICATIVO -->
-  <div class="mobile-device">
-    <div class="device-notch"></div>
+  <!-- ==================== PORTAL WEB DESKTOP & RESPONSIVO ==================== -->
+  <div class="app-layout">
 
-    <!-- ==================== TELA DE LOGIN OBRIGATÓRIO ==================== -->
+    <!-- ==================== TELA DE LOGIN / CADASTRO ==================== -->
     <div id="loginScreenOverlay" class="login-overlay">
       <div class="login-top-bar">
         <div class="login-top-actions">
@@ -61,146 +58,156 @@
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
             </svg>
           </button>
-          <button type="button" class="circle-btn green-a11y" onclick="stepFontSize(1)" title="Aumentar fonte" aria-label="Aumentar fonte">
-            <span style="font-size:0.72rem; font-weight:800;">A+</span>
+          <button type="button" class="circle-btn green-a11y" onclick="stepFontSize(1)" title="Aumentar tamanho do texto" aria-label="Aumentar tamanho do texto">
+            <span style="font-size:0.74rem; font-weight:800;">A+</span>
           </button>
         </div>
       </div>
 
       <div class="login-scroll-body">
-        <div class="login-brand-hero">
-          <div class="login-logo-box">
-            <svg width="36" height="36" viewBox="0 0 100 100">
-              <use href="#cuidacao-symbol"></use>
-            </svg>
-          </div>
-          <h1 class="login-brand-title">cuid<strong>AÇÃO</strong></h1>
-          <p class="login-brand-subtitle">Plataforma integrada de Saúde Pública, Meio Ambiente e Proteção Animal</p>
-        </div>
-
-        <div class="auth-card">
-          <div class="auth-tabs">
-            <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="switchAuthTab('login')">Entrar</button>
-            <button type="button" id="tabBtnRegister" class="auth-tab-btn" onclick="switchAuthTab('register')">Criar Conta</button>
-          </div>
-
-          <!-- Formulário de Login -->
-          <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-            <div class="form-field">
-              <label for="loginIdentifier">E-mail</label>
-              <input
-                type="email"
-                id="loginIdentifier"
-                class="form-input"
-                placeholder="seuemail@exemplo.com"
-                required
-              />
+        <div class="login-split-container">
+          <div class="login-brand-hero">
+            <div class="login-logo-box">
+              <svg width="38" height="38" viewBox="0 0 100 100">
+                <use href="#cuidacao-symbol"></use>
+              </svg>
             </div>
+            <h1 class="login-brand-title">cuid<strong>AÇÃO</strong></h1>
+            <p class="login-brand-subtitle">Portal de Saúde Pública, Assistência Farmacêutica, Meio Ambiente e Proteção Animal para os moradores de Guarujá.</p>
 
-            <div class="form-field">
-              <label for="loginPassword">Senha de Acesso</label>
-              <div class="password-field-wrap">
-                <input
-                  type="password"
-                  id="loginPassword"
-                  class="form-input"
-                  placeholder="Digite sua senha"
-                  required
-                />
-                <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Mostrar ou ocultar senha">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
+            <ul class="login-feature-list" aria-label="Serviços disponíveis no portal">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                <span>Consulta completa de medicamentos SUS/ANVISA e farmácias credenciadas por proximidade</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Mapa interativo de serviços de saúde, farmácias populares, ONGs e ocorrências no município</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Registro de denúncias ambientais e de proteção animal com protocolo e mural comunitário</span>
+              </li>
+            </ul>
+            <p class="login-footer-note login-desktop-note">
+              Suas preferências de leitura, acessibilidade e alertas ficam salvas na sua conta em qualquer dispositivo.
+            </p>
+          </div>
+
+          <div class="login-card-column">
+            <div class="auth-card">
+              <div class="auth-tabs">
+                <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="switchAuthTab('login')">Entrar</button>
+                <button type="button" id="tabBtnRegister" class="auth-tab-btn" onclick="switchAuthTab('register')">Criar Conta</button>
+              </div>
+
+              <!-- Formulário de Login -->
+              <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                <div class="form-field">
+                  <label for="loginIdentifier">E-mail</label>
+                  <input type="email" id="loginIdentifier" class="form-input" placeholder="seuemail@exemplo.com" required />
+                </div>
+
+                <div class="form-field">
+                  <label for="loginPassword">Senha de Acesso</label>
+                  <div class="password-field-wrap">
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Digite sua senha" required />
+                    <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Mostrar ou ocultar senha">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="login-aux-row">
+                  <label class="remember-label">
+                    <input type="checkbox" checked />
+                    <span>Manter conectado</span>
+                  </label>
+                  <button type="button" class="text-link-btn" onclick="handleForgotPassword()">Esqueci a senha</button>
+                </div>
+
+                <button type="submit" class="btn-main">Acessar Portal</button>
+
+                <div class="demo-autofill-bar">
+                  <span>Acesso rápido:</span>
+                  <button type="button" class="text-link-btn" onclick="fillDemoCredentials()">Preencher credenciais de teste</button>
+                </div>
+              </form>
+
+              <!-- Formulário de Cadastro -->
+              <form id="registerForm" onsubmit="handleRegisterSubmit(event)" style="display:none;">
+                <div class="form-field">
+                  <label for="regName">Nome Completo</label>
+                  <input type="text" id="regName" class="form-input" placeholder="Seu nome completo" required />
+                </div>
+
+                <div class="form-field">
+                  <label for="regDoc">E-mail</label>
+                  <input type="email" id="regDoc" class="form-input" placeholder="seuemail@exemplo.com" required />
+                </div>
+
+                <div class="form-field">
+                  <label for="regBairro">Bairro de Residência</label>
+                  <select id="regBairro" class="form-input" required onchange="handleBairroSelectChange('regBairro', 'regBairroOutroWrap', 'regBairroOutro')">
+                    <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                    <option value="Perequê">Perequê</option>
+                    <option value="Pitangueiras">Pitangueiras</option>
+                    <option value="Centro">Centro</option>
+                    <option value="Enseada">Enseada</option>
+                    <option value="Vila Maia">Vila Maia</option>
+                    <option value="Paecara">Paecara</option>
+                    <option value="Astúrias">Astúrias</option>
+                    <option value="Tombo">Tombo</option>
+                    <option value="Santa Rosa">Santa Rosa</option>
+                    <option value="Santo Antônio">Santo Antônio</option>
+                    <option value="Morrinhos">Morrinhos</option>
+                    <option value="Pernambuco">Pernambuco</option>
+                    <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                    <option value="Vila Lígia">Vila Lígia</option>
+                    <option value="Vila Júlia">Vila Júlia</option>
+                    <option value="Outros">Outros</option>
+                  </select>
+                  <div id="regBairroOutroWrap" style="display:none; margin-top:6px;">
+                    <input type="text" id="regBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="regPassword">Criar Senha</label>
+                  <input type="password" id="regPassword" class="form-input" placeholder="Mínimo de 6 caracteres" minlength="6" required />
+                </div>
+
+                <button type="submit" class="btn-main">Concluir Cadastro e Entrar</button>
+              </form>
+
+              <div id="apk-download-box" class="apk-download-bar">
+                <a
+                  href="https://github.com/yayayyayyay/cuidacao/releases/download/latest-apk/cuidacao.apk"
+                  download="cuidacao.apk"
+                  class="apk-download-link"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
-                </button>
+                  <span>Baixar aplicativo Android (.apk)</span>
+                </a>
               </div>
             </div>
-
-            <div class="login-aux-row">
-              <label class="remember-label">
-                <input type="checkbox" checked />
-                <span>Manter conectado</span>
-              </label>
-              <button type="button" class="text-link-btn" onclick="handleForgotPassword()">Esqueci a senha</button>
-            </div>
-
-            <button type="submit" class="btn-main">Acessar Plataforma</button>
-
-            <div class="demo-autofill-bar">
-              <span>Acesso rápido para avaliação:</span>
-              <button type="button" class="text-link-btn" onclick="fillDemoCredentials()">Preencher credenciais de teste</button>
-            </div>
-          </form>
-
-          <!-- Formulário de Cadastro -->
-          <form id="registerForm" onsubmit="handleRegisterSubmit(event)" style="display:none;">
-            <div class="form-field">
-              <label for="regName">Nome Completo</label>
-              <input type="text" id="regName" class="form-input" placeholder="Seu nome completo" required />
-            </div>
-
-            <div class="form-field">
-              <label for="regDoc">E-mail</label>
-              <input type="email" id="regDoc" class="form-input" placeholder="seuemail@exemplo.com" required />
-            </div>
-
-            <div class="form-field">
-              <label for="regBairro">Bairro de Residência</label>
-              <select id="regBairro" class="form-input" required onchange="handleBairroSelectChange('regBairro', 'regBairroOutroWrap', 'regBairroOutro')">
-                <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-                <option value="Perequê">Perequê</option>
-                <option value="Pitangueiras">Pitangueiras</option>
-                <option value="Centro">Centro</option>
-                <option value="Enseada">Enseada</option>
-                <option value="Vila Maia">Vila Maia</option>
-                <option value="Paecara">Paecara</option>
-                <option value="Astúrias">Astúrias</option>
-                <option value="Tombo">Tombo</option>
-                <option value="Santa Rosa">Santa Rosa</option>
-                <option value="Santo Antônio">Santo Antônio</option>
-                <option value="Morrinhos">Morrinhos</option>
-                <option value="Pernambuco">Pernambuco</option>
-                <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-                <option value="Vila Lígia">Vila Lígia</option>
-                <option value="Vila Júlia">Vila Júlia</option>
-                <option value="Outros">Outros</option>
-              </select>
-              <div id="regBairroOutroWrap" style="display:none; margin-top:6px;">
-                <input type="text" id="regBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="regPassword">Criar Senha</label>
-              <input type="password" id="regPassword" class="form-input" placeholder="Mínimo de 6 caracteres" minlength="6" required />
-            </div>
-
-            <button type="submit" class="btn-main">Concluir Cadastro e Entrar</button>
-          </form>
+            <p class="login-footer-note login-mobile-note">
+              Suas preferências de leitura, acessibilidade e alertas ficam salvas na sua conta.
+            </p>
+          </div>
         </div>
-<div id="apk-download-box" style="width: 100%; max-width: 360px; margin: 14px auto 0;">
-  <a
-    href="https://github.com/yayayyayyay/cuidacao/releases/latest/download/cuidacao.apk"
-    download="cuidacao.apk"
-    style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.5); color: #4ade80; font-size: 0.92rem; font-weight: 600; text-decoration: none; box-sizing: border-box;"
-  >
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="7 10 12 15 17 10"/>
-      <line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-    <span>Baixar App Android (.apk)</span>
-  </a>
-</div>
-        <p class="login-footer-note">
-          Acesso autenticado integrado aos serviços de assistência farmacêutica, zeladoria ambiental e rede de proteção animal.
-        </p>
       </div>
     </div>
 
-    <!-- ==================== CABEÇALHO DO APLICATIVO ==================== -->
+    <!-- ==================== CABEÇALHO SUPERIOR LIMPO ==================== -->
     <header class="app-header">
-      <button class="app-brand" onclick="openAppScreen('inicio')" aria-label="Ir para o Início">
+      <button type="button" class="app-brand" onclick="openAppScreen('inicio')" aria-label="Ir para o Início">
         <div class="app-brand-icon">
           <svg width="22" height="22" viewBox="0 0 100 100">
             <use href="#cuidacao-symbol"></use>
@@ -210,8 +217,7 @@
       </button>
 
       <div class="app-header-actions">
-        <!-- Notificações -->
-        <button class="circle-btn" onclick="openNotificationsSheet()" title="Notificações" aria-label="Notificações">
+        <button type="button" class="circle-btn" onclick="openNotificationsSheet()" title="Notificações" aria-label="Notificações">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -219,846 +225,15 @@
           <span id="notifBadge" class="notif-dot"></span>
         </button>
 
-        <!-- Configurações -->
-        <button class="circle-btn" onclick="openAppScreen('configuracoes')" title="Configurações" aria-label="Configurações">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
+        <button type="button" id="headerProfileBtn" class="profile-access-btn" onclick="openAppScreen('configuracoes')" title="Abrir Perfil e Acessibilidade" aria-label="Abrir Perfil e Acessibilidade">
+          <span id="headerUserAvatar" class="profile-access-avatar">MC</span>
+          <span id="headerUserName" class="profile-access-name">Perfil</span>
         </button>
       </div>
     </header>
 
-    <!-- ==================== ÁREA ROLÁVEL PRINCIPAL ==================== -->
-    <main class="app-scroll-content" id="mainScrollArea">
-
-      <!-- ==================== TELA 1: INÍCIO ==================== -->
-      <section id="screen-inicio" class="app-screen active">
-        <h1 class="welcome-title" id="welcomeHeaderTitle">Olá! Como podemos<br>cuidar de você hoje?</h1>
-
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input
-            type="search"
-            id="homeSearchInput"
-            class="search-input"
-            placeholder="O que você está procurando?"
-            aria-label="O que você está procurando?"
-            oninput="filterHomeContent(this.value)"
-          />
-          <button type="button" id="clearSearchBtn" class="clear-search-btn" onclick="clearHomeSearch()" aria-label="Limpar pesquisa">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Grade 2x3 com os 6 Serviços Principais (Sem Subtítulos) -->
-        <div class="services-grid" id="homeServicesGrid">
-          <!-- 1. Guia de Medicamentos -->
-          <div class="service-card priority" data-keywords="farmacia basica popular medicamentos remedios receita ubs remume rename dosagem" onclick="openAppScreen('saude')">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
-                <path d="m8.5 8.5 7 7"/>
-              </svg>
-            </div>
-            <span class="service-name">Guia de Medicamentos</span>
-          </div>
-
-          <!-- 2. Denúncias Ambientais -->
-          <div class="service-card priority" data-keywords="denuncias ambientais poluicao lixo queimadas descarte irregular meio ambiente" onclick="selectDenunciaType('ambiental')">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-              </svg>
-            </div>
-            <span class="service-name">Denúncias Ambientais</span>
-          </div>
-
-          <!-- 3. Maus-tratos a Animais -->
-          <div class="service-card priority" data-keywords="maus-tratos animais protecao animal abandono resgate bem-estar zoonoses" onclick="selectDenunciaType('animal')">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/>
-                <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
-              </svg>
-            </div>
-            <span class="service-name">Maus-tratos a Animais</span>
-          </div>
-
-          <!-- 4. Notícias de Saúde -->
-          <div class="service-card" data-keywords="noticias saude vacinacao prevencao campanhas qualidade de vida ubs" onclick="scrollToHomeNews()">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-                <path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>
-              </svg>
-            </div>
-            <span class="service-name">Notícias de Saúde</span>
-          </div>
-
-          <!-- 5. Comunidade -->
-          <div class="service-card" data-keywords="comunidade mutirao acoes bairro moradores conscientizacao" onclick="openAppScreen('comunidade')">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-            <span class="service-name">Comunidade</span>
-          </div>
-
-          <!-- 6. Mapa de ONGs -->
-          <div class="service-card" data-keywords="mapa ongs organizacoes protecao animal meio ambiente saude apoio" onclick="openAppScreen('mapa')">
-            <div class="service-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
-              </svg>
-            </div>
-            <span class="service-name">Mapa</span>
-          </div>
-        </div>
-
-        <!-- Seção Principais Notícias de Saúde (Tempo Real - Metrópoles Saúde) -->
-        <div class="section-heading" id="homeNewsHeader">
-          <h2>Principais Notícias de Saúde</h2>
-          <button type="button" onclick="loadLiveHealthNews(true)">Atualizar</button>
-        </div>
-
-        <div class="focus-list" id="homeNewsList"></div>
-      </section>
-
-      <!-- ==================== TELA 2: GUIA DE MEDICAMENTOS & FARMÁCIA POPULAR ==================== -->
-      <section id="screen-saude" class="app-screen">
-        <div class="screen-header-bar">
-          <h2>Assistência Farmacêutica</h2>
-        </div>
-
-        <!-- Alternador Rápido: Catálogo RENAME vs Busca por Farmácia Popular -->
-        <div class="pill-row" style="margin-bottom:12px;">
-          <button type="button" id="subTabMedCatalogo" class="pill-btn active" onclick="switchSaudeSubTab('catalogo')">
-            Medicamentos
-          </button>
-          <button type="button" id="subTabFarmaciaPop" class="pill-btn" onclick="switchSaudeSubTab('popular')">
-            Buscar Farmácia Popular
-          </button>
-        </div>
-
-        <!-- SUB-ABA 1: CATÁLOGO DE MEDICAMENTOS E NOTIFICAÇÃO DE CHEGADA -->
-        <div id="saudeCatalogoView">
-          <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input
-              type="search"
-              id="medSearchInput"
-              class="search-input"
-              placeholder="Buscar princípio ativo (ex: Losartana, Amoxicilina...)"
-              oninput="searchMedicamentos(this.value)"
-            />
-          </div>
-
-          <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-            <button type="button" class="pill-btn" data-medfilter="favoritos" onclick="filterMedByCategory('favoritos', this)">★ Favoritos</button>
-            <button type="button" class="pill-btn active" data-medfilter="todos" onclick="filterMedByCategory('todos', this)">Todos</button>
-            <button
-              type="button"
-              id="medTypeDropdownBtn"
-              class="pill-btn"
-              style="margin-left:auto;"
-              onclick="toggleMedTypeMenu()"
-              aria-expanded="false"
-            >
-              Tipo de remédio ▾
-            </button>
-          </div>
-
-          <div
-            id="medTypeDropdownMenu"
-            class="app-card"
-            style="display:none; padding:10px; margin-bottom:10px;"
-          >
-            <div style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--text-muted); margin-bottom:8px;">
-              Filtrar por tipo de medicamento:
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button type="button" class="pill-btn" data-medfilter="pressao" data-medtype="Hipertensão" onclick="filterMedByCategory('pressao', this)">Hipertensão</button>
-              <button type="button" class="pill-btn" data-medfilter="diabetes" data-medtype="Diabetes" onclick="filterMedByCategory('diabetes', this)">Diabetes</button>
-              <button type="button" class="pill-btn" data-medfilter="antibiotico" data-medtype="Antibióticos" onclick="filterMedByCategory('antibiotico', this)">Antibióticos</button>
-              <button type="button" class="pill-btn" data-medfilter="dor" data-medtype="Dor e Febre" onclick="filterMedByCategory('dor', this)">Dor e Febre</button>
-              <button type="button" class="pill-btn" data-medfilter="outros" data-medtype="Outros" onclick="filterMedByCategory('outros', this)">Outros</button>
-            </div>
-          </div>
-
-          <div class="app-card subtle-banner">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-              <strong style="font-size:calc(0.8rem * var(--font-scale)); color:var(--brand-primary);">
-                Documentação para dispensação
-              </strong>
-              <button type="button" class="pill-btn" style="padding:4px 10px; font-size:calc(0.68rem * var(--font-scale));" onclick="openNotificationsSheet()">
-                Central de Avisos
-              </button>
-            </div>
-            <p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); line-height:1.4;">
-              Apresente documento oficial com foto, Cartão Nacional de Saúde (SUS) e receita médica válida. Ative o alerta em qualquer item abaixo para ser avisado quando novos lotes chegarem.
-            </p>
-          </div>
-
-          <div id="medicamentosListContainer"></div>
-        </div>
-
-        <!-- SUB-ABA 2: BUSCA POR FARMÁCIA POPULAR -->
-        <div id="saudeFarmaciaPopularView" style="display:none;">
-          <div class="app-card subtle-banner">
-            <span class="badge-pill">Programa Farmácia Popular</span>
-            <h3 style="font-size:calc(0.86rem * var(--font-scale)); font-weight:700; margin-bottom:4px;">
-              Consulta de unidades credenciadas
-            </h3>
-            <p style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary); line-height:1.4;">
-              Pesquise por CEP (integrado à base ViaCEP), bairro ou município para localizar estabelecimentos credenciados pelo Ministério da Saúde.
-            </p>
-          </div>
-
-          <div class="app-card">
-            <form onsubmit="handleFarmaciaPopularSearch(event)">
-              <div class="form-field">
-                <label for="fpSearchInput">Cidade, Bairro ou CEP</label>
-                <div style="display:flex; gap:6px;">
-                  <input
-                    type="search"
-                    id="fpSearchInput"
-                    class="form-input"
-                    placeholder="Ex.: 11410-000, Pitangueiras, Vicente de Carvalho..."
-                    oninput="searchFarmaciaPopularLive(this.value)"
-                  />
-                  <button type="submit" class="btn-main" style="width:auto; white-space:nowrap; padding:0 14px;">Buscar</button>
-                </div>
-              </div>
-
-              <div class="pill-row" style="margin-bottom:0; padding-bottom:2px;">
-                <button type="button" class="pill-btn active" data-fpquick="todos" onclick="quickFilterFarmaciaPopular('', this)">Todas (Guarujá)</button>
-                <button type="button" class="pill-btn" data-fpquick="Pitangueiras" onclick="quickFilterFarmaciaPopular('Pitangueiras', this)">Pitangueiras / Centro</button>
-                <button type="button" class="pill-btn" data-fpquick="Enseada" onclick="quickFilterFarmaciaPopular('Enseada', this)">Enseada</button>
-                <button type="button" class="pill-btn" data-fpquick="Vicente de Carvalho" onclick="quickFilterFarmaciaPopular('Vicente de Carvalho', this)">Vicente de Carvalho</button>
-                <button type="button" class="pill-btn" data-fpquick="Astúrias" onclick="quickFilterFarmaciaPopular('Astúrias', this)">Astúrias / Tombo</button>
-                <button type="button" class="pill-btn" data-fpquick="Santa Rosa" onclick="quickFilterFarmaciaPopular('Santa Rosa', this)">Santa Rosa</button>
-                <button type="button" class="pill-btn" data-fpquick="Morrinhos" onclick="quickFilterFarmaciaPopular('Morrinhos', this)">Morrinhos</button>
-                <button type="button" class="pill-btn" data-fpquick="Perequê" onclick="quickFilterFarmaciaPopular('Perequê', this)">Perequê</button>
-                <button type="button" class="pill-btn" data-fpquick="Outros" onclick="quickFilterFarmaciaPopular('Outros', this)">Outros</button>
-              </div>
-              <div id="fpBairroOutroWrap" style="display:none; margin-top:8px;">
-                <div style="display:flex; gap:6px;">
-                  <input
-                    type="text"
-                    id="fpBairroOutroInput"
-                    class="form-input"
-                    placeholder="Digite o nome do seu bairro"
-                    maxlength="80"
-                    oninput="handleFpBairroOutroInput(this.value)"
-                  />
-                  <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px;" onclick="searchFpBairroOutroProximity()">Buscar</button>
-                </div>
-              </div>
-            </form>
-
-            <div id="fpCepApiStatus" class="cep-status-box" style="display:none;"></div>
-          </div>
-
-          <div class="section-heading">
-            <h2>Estabelecimentos Credenciados</h2>
-            <span id="fpCountLabel" style="font-size:calc(0.73rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);"></span>
-          </div>
-
-          <div id="farmaciaPopularResultsContainer"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TELA 3: DENÚNCIAS ==================== -->
-      <section id="screen-denuncias" class="app-screen">
-        <div id="denunciasListView">
-          <div class="screen-header-bar">
-            <h2>Central de Fiscalização e Denúncias</h2>
-          </div>
-
-          <button type="button" id="btnOpenDenunciaForm" class="btn-main cta-action-btn" onclick="openDenunciaForm()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="16"/>
-              <line x1="8" y1="12" x2="16" y2="12"/>
-            </svg>
-            <span>Fazer Denúncia</span>
-          </button>
-
-          <div class="section-heading">
-            <h2>Protocolos Registrados</h2>
-          </div>
-          <div class="pill-row" style="margin-bottom:8px;">
-            <button type="button" class="pill-btn active" data-denfilter="todos" onclick="filterDenunciasHistory('todos', this)">Todos</button>
-            <button type="button" class="pill-btn" data-denfilter="Ambiental" onclick="filterDenunciasHistory('Ambiental', this)">Ambiental</button>
-            <button type="button" class="pill-btn" data-denfilter="Proteção Animal" onclick="filterDenunciasHistory('Proteção Animal', this)">Proteção Animal</button>
-            <button type="button" class="pill-btn" data-denfilter="Outros" onclick="filterDenunciasHistory('Outros', this)">Outros</button>
-          </div>
-          <div class="form-field" style="margin-bottom:10px;">
-            <label for="denunciaBairroFilter" style="font-size:calc(0.72rem * var(--font-scale));">Filtrar por Bairro</label>
-            <select id="denunciaBairroFilter" class="form-input" onchange="handleDenunciaBairroFilterChange()">
-              <option value="">Todos os bairros</option>
-              <option value="Perequê">Perequê</option>
-              <option value="Pitangueiras">Pitangueiras</option>
-              <option value="Centro">Centro</option>
-              <option value="Enseada">Enseada</option>
-              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-              <option value="Paecara">Paecara</option>
-              <option value="Vila Maia">Vila Maia</option>
-              <option value="Astúrias">Astúrias</option>
-              <option value="Tombo">Tombo</option>
-              <option value="Santa Rosa">Santa Rosa</option>
-              <option value="Santo Antônio">Santo Antônio</option>
-              <option value="Morrinhos">Morrinhos</option>
-              <option value="Pernambuco">Pernambuco</option>
-              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-              <option value="Vila Lígia">Vila Lígia</option>
-              <option value="Vila Júlia">Vila Júlia</option>
-              <option value="Outros">Outros</option>
-            </select>
-            <div id="denunciaBairroFilterOutroWrap" style="display:none; margin-top:6px;">
-              <input type="text" id="denunciaBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderDenunciasHistory()" />
-            </div>
-          </div>
-          <div id="denunciasHistoryList"></div>
-        </div>
-
-        <div id="denunciaFormView" class="subview-panel" style="display:none;">
-          <div class="subview-header">
-            <button type="button" class="btn-back-subview" onclick="closeDenunciaForm()" aria-label="Voltar para protocolos registrados">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 18 9 12 15 6"/>
-              </svg>
-              <span>Voltar</span>
-            </button>
-            <h2 id="denunciaFormTitle">Nova Denúncia</h2>
-          </div>
-
-          <div class="app-card">
-            <form id="denunciaForm" onsubmit="handleDenunciaSubmit(event)">
-              <input type="hidden" id="denunciaEditingId" value="" />
-              <div class="form-field">
-                <label for="denunciaSelectTipo">Natureza da Ocorrência</label>
-                <select id="denunciaSelectTipo" class="form-input" required onchange="handleDenunciaTipoChange()"></select>
-              </div>
-
-              <div class="form-field" id="denunciaOutroWrap" style="display:none;">
-                <label for="denunciaOutroInput">Especifique a Ocorrência</label>
-                <input type="text" id="denunciaOutroInput" class="form-input" placeholder="Descreva qual é a natureza da ocorrência..." maxlength="100" />
-              </div>
-
-              <div class="form-field">
-                <label for="denunciaLocalInput">Endereço, CEP ou Ponto de Referência</label>
-                <div class="cep-autocomplete-wrap">
-                  <div style="display:flex; gap:6px;">
-                    <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Ex.: 11460-100 ou Av. Dom Pedro I, nº 900" autocomplete="off" required oninput="handleDenunciaLocalCepInput(this.value)" />
-                    <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 12px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-                      </svg>
-                      <span>GPS</span>
-                    </button>
-                  </div>
-                  <div id="denunciaCepDropdown" class="cep-autocomplete-dropdown" style="display:none;" role="listbox" aria-label="Sugestões de endereço por CEP"></div>
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="denunciaBairroSelect">Bairro da Ocorrência</label>
-                <select id="denunciaBairroSelect" class="form-input" required onchange="handleBairroSelectChange('denunciaBairroSelect', 'denunciaBairroOutroWrap', 'denunciaBairroOutro')">
-                  <option value="Perequê">Perequê</option>
-                  <option value="Pitangueiras">Pitangueiras</option>
-                  <option value="Centro">Centro</option>
-                  <option value="Enseada">Enseada</option>
-                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-                  <option value="Paecara">Paecara</option>
-                  <option value="Vila Maia">Vila Maia</option>
-                  <option value="Astúrias">Astúrias</option>
-                  <option value="Tombo">Tombo</option>
-                  <option value="Santa Rosa">Santa Rosa</option>
-                  <option value="Santo Antônio">Santo Antônio</option>
-                  <option value="Morrinhos">Morrinhos</option>
-                  <option value="Pernambuco">Pernambuco</option>
-                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-                  <option value="Vila Lígia">Vila Lígia</option>
-                  <option value="Vila Júlia">Vila Júlia</option>
-                  <option value="Outros">Outros</option>
-                </select>
-                <div id="denunciaBairroOutroWrap" style="display:none; margin-top:6px;">
-                  <input type="text" id="denunciaBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
-                </div>
-              </div>
-
-              <div class="form-field">
-                <div class="field-label-row">
-                  <label for="denunciaDescInput">Descrição Técnica do Relato</label>
-                  <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('denunciaDescInput', this)" aria-label="Ditar descrição por voz">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                      <line x1="12" y1="19" x2="12" y2="23"/>
-                      <line x1="8" y1="23" x2="16" y2="23"/>
-                    </svg>
-                    <span>Falar</span>
-                  </button>
-                </div>
-                <textarea id="denunciaDescInput" rows="3" class="form-input" placeholder="Relate os detalhes observados para orientar a equipe de vistoria..." required maxlength="300"></textarea>
-                <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
-                   <span id="contadorCaracteresDenuncia" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 300</span>
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="denunciaImagemInput">Evidência Fotográfica (Opcional)</label>
-                <label for="denunciaImagemInput" class="upload-file-label">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
-                  <span>Selecionar imagem do dispositivo</span>
-                </label>
-                <input
-                  type="file"
-                  id="denunciaImagemInput"
-                  accept="image/*"
-                  class="hidden-file-input"
-                  onchange="handleImageFileSelect(this, 'denunciaImgPreviewWrap', 'denunciaImgPreview')"
-                />
-                <div id="denunciaImgPreviewWrap" class="img-preview-wrap" style="display:none;">
-                  <img id="denunciaImgPreview" src="" alt="Prévia da imagem da denúncia" class="img-preview-thumb" />
-                  <button type="button" class="remove-img-btn" onclick="clearSelectedImage('denunciaImagemInput', 'denunciaImgPreviewWrap', 'denunciaImgPreview')">Remover imagem</button>
-                </div>
-              </div>
-
-              <button type="submit" id="denunciaSubmitBtn" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TELA 4: COMUNIDADE ==================== -->
-      <section id="screen-comunidade" class="app-screen">
-        <div id="comunidadeListView">
-          <div class="screen-header-bar">
-            <h2>Mural Comunitário</h2>
-          </div>
-
-          <button type="button" id="btnOpenMuralForm" class="btn-main cta-action-btn" onclick="openMuralForm()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-            </svg>
-            <span>Publicar no Mural</span>
-          </button>
-
-          <div class="section-heading">
-            <h2>Iniciativas em Destaque</h2>
-            <span style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); font-weight:600;">Ordenado por relevância</span>
-          </div>
-          <div class="form-field" style="margin-bottom:10px;">
-            <label for="muralBairroFilter" style="font-size:calc(0.72rem * var(--font-scale));">Filtrar por Bairro</label>
-            <select id="muralBairroFilter" class="form-input" onchange="handleMuralBairroFilterChange()">
-              <option value="">Todos os bairros</option>
-              <option value="Perequê">Perequê</option>
-              <option value="Pitangueiras">Pitangueiras</option>
-              <option value="Centro">Centro</option>
-              <option value="Enseada">Enseada</option>
-              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-              <option value="Paecara">Paecara</option>
-              <option value="Vila Maia">Vila Maia</option>
-              <option value="Astúrias">Astúrias</option>
-              <option value="Tombo">Tombo</option>
-              <option value="Santa Rosa">Santa Rosa</option>
-              <option value="Santo Antônio">Santo Antônio</option>
-              <option value="Morrinhos">Morrinhos</option>
-              <option value="Pernambuco">Pernambuco</option>
-              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-              <option value="Vila Lígia">Vila Lígia</option>
-              <option value="Vila Júlia">Vila Júlia</option>
-              <option value="Outros">Outros</option>
-            </select>
-            <div id="muralBairroFilterOutroWrap" style="display:none; margin-top:6px;">
-              <input type="text" id="muralBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderCommunityFeed()" />
-            </div>
-          </div>
-          <div id="communityFeedList"></div>
-        </div>
-
-        <div id="muralFormView" class="subview-panel" style="display:none;">
-          <div class="subview-header">
-            <button type="button" class="btn-back-subview" onclick="closeMuralForm()" aria-label="Voltar para o mural comunitário">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 18 9 12 15 6"/>
-              </svg>
-              <span>Voltar</span>
-            </button>
-            <h2 id="muralFormTitle">Publicar no Mural</h2>
-          </div>
-
-          <div class="app-card">
-            <form id="muralForm" onsubmit="handlePostSubmit(event)">
-              <input type="hidden" id="muralEditingId" value="" />
-              <div class="form-field">
-                <label for="postAutor">Responsável ou Coletivo</label>
-                <input type="text" id="postAutor" class="form-input" placeholder="Ex.: Associação de Moradores Vila Maia" required disabled/>
-              </div>
-
-              <div class="form-field">
-                <label for="postTema">Área Temática</label>
-                <select id="postTema" class="form-input">
-                  <option value="Ação Comunitária">Ação Comunitária</option>
-                  <option value="Preservação Ambiental">Preservação Ambiental</option>
-                  <option value="Proteção Animal">Proteção Animal</option>
-                  <option value="Saúde Pública">Saúde Pública</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="postBairro">Bairro</label>
-                <select id="postBairro" class="form-input" required onchange="handleBairroSelectChange('postBairro', 'postBairroOutroWrap', 'postBairroOutro')">
-                  <option value="Perequê">Perequê</option>
-                  <option value="Pitangueiras">Pitangueiras</option>
-                  <option value="Centro">Centro</option>
-                  <option value="Enseada">Enseada</option>
-                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-                  <option value="Paecara">Paecara</option>
-                  <option value="Vila Maia">Vila Maia</option>
-                  <option value="Astúrias">Astúrias</option>
-                  <option value="Tombo">Tombo</option>
-                  <option value="Santa Rosa">Santa Rosa</option>
-                  <option value="Santo Antônio">Santo Antônio</option>
-                  <option value="Morrinhos">Morrinhos</option>
-                  <option value="Pernambuco">Pernambuco</option>
-                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-                  <option value="Vila Lígia">Vila Lígia</option>
-                  <option value="Vila Júlia">Vila Júlia</option>
-                  <option value="Outros">Outros</option>
-                </select>
-                <div id="postBairroOutroWrap" style="display:none; margin-top:6px;">
-                  <input type="text" id="postBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
-                </div>
-              </div>
-
-              <div class="form-field">
-                <div class="field-label-row">
-                  <label for="postTexto">Comunicado para a Comunidade</label>
-                  <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('postTexto', this)" aria-label="Ditar comunicado por voz">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                      <line x1="12" y1="19" x2="12" y2="23"/>
-                      <line x1="8" y1="23" x2="16" y2="23"/>
-                    </svg>
-                    <span>Falar</span>
-                  </button>
-                </div>
-                <textarea id="postTexto" rows="3" class="form-input" placeholder="Informe local, data, horário e orientações para participação..." required maxlength="400"></textarea>
-                 <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
-                   <span id="contadorCaracteresMural" style="font-size: calc(0.7rem * var(--font-scale)); color: var(--text-muted);">0 / 400</span>
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="postImagemInput">Imagem da Ação (Opcional)</label>
-                <label for="postImagemInput" class="upload-file-label">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
-                  <span>Anexar fotografia da galeria</span>
-                </label>
-                <input
-                  type="file"
-                  id="postImagemInput"
-                  accept="image/*"
-                  class="hidden-file-input"
-                  onchange="handleImageFileSelect(this, 'postImgPreviewWrap', 'postImgPreview')"
-                />
-                <div id="postImgPreviewWrap" class="img-preview-wrap" style="display:none;">
-                  <img id="postImgPreview" src="" alt="Prévia da imagem da publicação" class="img-preview-thumb" />
-                  <button type="button" class="remove-img-btn" onclick="clearSelectedImage('postImagemInput', 'postImgPreviewWrap', 'postImgPreview')">Remover imagem</button>
-                </div>
-              </div>
-
-              <button type="submit" id="muralSubmitBtn" class="btn-main">Publicar no Mural</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TELA 5: MAPA INTERATIVO (SATÉLITE ESRI + CLUSTERS) ==================== -->
-      <section id="screen-mapa" class="app-screen">
-        <div class="screen-header-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <h2>Mapa Interativo — Guarujá</h2>
-          <span id="mapVisibleCounter" style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);"></span>
-        </div>
-
-        <!-- Barra de busca do Mapa -->
-        <div class="search-box" style="margin-bottom:8px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input
-            type="search"
-            id="mapSearchInput"
-            class="search-input"
-            placeholder="Buscar UBS, farmácia, ONG, bairro (ex.: Perequê)..."
-            aria-label="Buscar no mapa"
-            oninput="handleMapSearchInput(this.value)"
-          />
-          <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca do mapa">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Controles inteligentes: Aberto agora, Farmácias visíveis, Minha localização, Satélite/Ruas -->
-        <div class="map-controls-toolbar">
-          <button type="button" id="btnMapOpenNow" class="map-ctrl-chip" onclick="toggleMapOpenNow()" aria-pressed="false">
-            <span class="map-ctrl-dot" style="background:#16a34a;"></span>
-            <span>Aberto agora</span>
-          </button>
-          <button type="button" id="btnMapTogglePharmacies" class="map-ctrl-chip active" onclick="toggleMapPharmaciesVisible()" aria-pressed="true">
-            <span class="map-ctrl-dot" style="background:#059669;"></span>
-            <span>Farmácias visíveis</span>
-          </button>
-          <button type="button" id="btnMapMyLocation" class="map-ctrl-chip" onclick="locateUserOnMap()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-            </svg>
-            <span>Minha localização</span>
-          </button>
-          <button type="button" id="btnMapBaseLayer" class="map-ctrl-chip active" onclick="toggleMapBaseLayer()" title="Alternar entre Satélite Esri e Mapa de Ruas">
-            <span id="mapBaseLayerLabel">Satélite HD</span>
-          </button>
-        </div>
-
-        <!-- Filtros por categoria -->
-        <div class="pill-row" style="margin-bottom:10px;">
-          <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todos</button>
-          <button type="button" class="pill-btn" data-mapfilter="saude" onclick="filterMapPoints('saude', this)">Saúde Pública</button>
-          <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
-          <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
-          <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
-          <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Ocorrências</button>
-        </div>
-
-        <!-- Contentor do Leaflet (Satélite Esri + Clusters Numerados) -->
-        <div class="map-stage-wrap">
-          <div id="mobile-map"></div>
-          <div class="map-legend-bar" aria-label="Legenda de categorias do mapa">
-            <span><i style="background:#159947;"></i>Saúde</span>
-            <span><i style="background:#059669;"></i>Farmácia</span>
-            <span><i style="background:#0d9488;"></i>Ambiental</span>
-            <span><i style="background:#d97706;"></i>Animal</span>
-            <span><i style="background:#dc2626;"></i>Ocorrência</span>
-          </div>
-        </div>
-
-        <!-- Lista de pontos sincronizada -->
-        <div id="mapLocationsContainer"></div>
-      </section>
-
-      <!-- ==================== TELA 6: CONFIGURAÇÕES E ACESSIBILIDADE ==================== -->
-      <section id="screen-configuracoes" class="app-screen">
-        <div class="screen-header-bar">
-          <h2>Configurações do Sistema</h2>
-        </div>
-
-        <!-- Perfil Conectado -->
-        <h3 class="settings-section-title">Conta Conectada</h3>
-        <div class="app-card user-profile-card">
-          <div class="user-profile-row">
-            <div class="user-avatar-badge" id="settingsUserAvatar">MC</div>
-            <div class="user-profile-info">
-              <strong id="settingsUserName">Morador Conectado</strong>
-              <span id="settingsUserMeta">Cadastro verificado</span>
-              <span class="account-prefs-note">Tema, fonte e alertas salvos nesta conta</span>
-            </div>
-          </div>
-
-          <form id="editProfileForm" class="edit-profile-form" style="display:none;" onsubmit="handleProfileSave(event)">
-            <div class="form-field">
-              <label for="editProfileName">Nome de Exibição</label>
-              <input type="text" id="editProfileName" class="form-input" placeholder="Seu nome" required maxlength="60" />
-            </div>
-            <div class="form-field">
-              <label for="editProfileBairroSelect">Bairro</label>
-              <select id="editProfileBairroSelect" class="form-input" onchange="handleBairroSelectChange('editProfileBairroSelect', 'editProfileBairroOutroWrap', 'editProfileBairro')">
-                <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-                <option value="Perequê">Perequê</option>
-                <option value="Pitangueiras">Pitangueiras</option>
-                <option value="Centro">Centro</option>
-                <option value="Enseada">Enseada</option>
-                <option value="Vila Maia">Vila Maia</option>
-                <option value="Paecara">Paecara</option>
-                <option value="Astúrias">Astúrias</option>
-                <option value="Tombo">Tombo</option>
-                <option value="Santa Rosa">Santa Rosa</option>
-                <option value="Santo Antônio">Santo Antônio</option>
-                <option value="Morrinhos">Morrinhos</option>
-                <option value="Pernambuco">Pernambuco</option>
-                <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-                <option value="Vila Lígia">Vila Lígia</option>
-                <option value="Vila Júlia">Vila Júlia</option>
-                <option value="Outros">Outros</option>
-              </select>
-              <div id="editProfileBairroOutroWrap" style="display:none; margin-top:6px;">
-                <input type="text" id="editProfileBairro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
-              </div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="submit" class="btn-main" style="flex:1;">Salvar perfil</button>
-              <button type="button" class="btn-outline" style="width:auto;" onclick="toggleEditProfileForm(false)">Cancelar</button>
-            </div>
-          </form>
-
-          <div class="profile-card-actions">
-            <button type="button" class="btn-outline" id="btnToggleEditProfile" onclick="toggleEditProfileForm()">
-              Editar perfil
-            </button>
-            <button type="button" class="btn-outline logout-btn" onclick="handleLogout()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-              <span>Encerrar sessão</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Aparência -->
-        <h3 class="settings-section-title">Aparência</h3>
-        <div class="theme-cards-row">
-          <button type="button" class="theme-card-btn" id="themeBtn-light" onclick="setAppTheme('light')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5"/>
-              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-            </svg>
-            <span>Modo Claro</span>
-          </button>
-          <button type="button" class="theme-card-btn" id="themeBtn-dark" onclick="setAppTheme('dark')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-            <span>Modo Escuro</span>
-          </button>
-          <button type="button" class="theme-card-btn" id="themeBtn-auto" onclick="setAppTheme('auto')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-            </svg>
-            <span>Automático</span>
-          </button>
-        </div>
-
-        <!-- Acessibilidade: Tamanho das Letras -->
-        <h3 class="settings-section-title">Acessibilidade · Escala Tipográfica</h3>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="btn-outline" onclick="stepFontSize(-1)">A- Reduzir</button>
-          <button type="button" class="btn-outline" onclick="stepFontSize(1)">A+ Ampliar</button>
-        </div>
-
-        <div class="slider-wrap">
-          <input
-            type="range"
-            id="fontSlider"
-            class="font-range-input"
-            min="0"
-            max="4"
-            step="1"
-            value="1"
-            oninput="applyFontScaleByIndex(this.value)"
-            aria-label="Ajuste do tamanho das letras"
-          />
-        </div>
-
-        <div class="slider-labels">
-          <span id="fontLbl-0" onclick="applyFontScaleByIndex(0)" style="cursor:pointer;">Compacto</span>
-          <span id="fontLbl-1" class="active-label" onclick="applyFontScaleByIndex(1)" style="cursor:pointer;">Padrão</span>
-          <span id="fontLbl-2" onclick="applyFontScaleByIndex(2)" style="cursor:pointer;">Ampliado</span>
-          <span id="fontLbl-3" onclick="applyFontScaleByIndex(3)" style="cursor:pointer;">Grande</span>
-          <span id="fontLbl-4" onclick="applyFontScaleByIndex(4)" style="cursor:pointer;">Máximo</span>
-        </div>
-
-        <button type="button" class="btn-outline" onclick="applyFontScaleByIndex(1); showToast('Escala tipográfica padrão restaurada.');">
-          Restaurar escala padrão
-        </button>
-
-        <div class="text-preview-card">
-          <p id="a11yPreviewSampleText" style="margin:0 0 8px 0;">Exemplo de adaptação dinâmica dos textos da interface para leitura confortável e acessível.</p>
-          <button type="button" class="pill-btn tts-btn" onclick="speakText('Exemplo de adaptação dinâmica dos textos da interface do CuidAção para leitura confortável e acessível.', this)" aria-label="Ouvir texto de exemplo em voz alta">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-            <span>Testar leitura em voz alta</span>
-          </button>
-        </div>
-
-        <!-- Recursos Avançados de Acessibilidade -->
-        <h3 class="settings-section-title" style="margin-top:18px;">Recursos de Acessibilidade</h3>
-        <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
-          <label class="pref-toggle-row">
-            <span>Modo Alto Contraste (bordas e textos reforçados)</span>
-            <input type="checkbox" id="prefHighContrast" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Texto em Negrito (melhor nitidez para leitura)</span>
-            <input type="checkbox" id="prefBoldText" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Espaçamento de Leitura (linhas e letras mais amplas)</span>
-            <input type="checkbox" id="prefReadingSpacing" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Botões Ampliados (área de toque facilitada)</span>
-            <input type="checkbox" id="prefLargeTargets" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Reduzir Animações e Movimentos</span>
-            <input type="checkbox" id="prefReduceMotion" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Intérprete de Libras (VLibras — versão web)</span>
-            <input type="checkbox" id="prefVLibras" onchange="saveAccountAccessibilityPrefs()" />
-          </label>
-        </div>
-
-        <!-- Preferências Gerais -->
-        <h3 class="settings-section-title" style="margin-top:18px;">Notificações do Usuário</h3>
-        <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
-          <label class="pref-toggle-row">
-            <span>Alertas de reposição de estoque de medicamentos</span>
-            <input type="checkbox" id="prefMedAlerts" checked onchange="saveAccountNotificationPrefs()" />
-          </label>
-          <label class="pref-toggle-row">
-            <span>Comunicados de mutirões e ações das ONGs</span>
-            <input type="checkbox" id="prefOngAlerts" checked onchange="saveAccountNotificationPrefs()" />
-          </label>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- ==================== BARRA DE NAVEGAÇÃO INFERIOR FIXA ==================== -->
-    <nav class="app-bottom-nav" aria-label="Navegação do Aplicativo">
+    <!-- ==================== MENU LATERAL DESKTOP / BARRA INFERIOR MOBILE ==================== -->
+    <nav class="app-bottom-nav" aria-label="Navegação principal do portal">
       <button type="button" class="nav-tab active" data-tab="inicio" onclick="openAppScreen('inicio')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span>Início</span>
@@ -1079,22 +254,851 @@
 
       <button type="button" class="nav-tab" data-tab="comunidade" onclick="openAppScreen('comunidade')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-        <span>Comunidade</span>
+        <span>Mural</span>
       </button>
 
       <button type="button" class="nav-tab" data-tab="mapa" onclick="openAppScreen('mapa')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         <span>Mapa</span>
       </button>
+
+      <button type="button" class="nav-tab" data-tab="configuracoes" onclick="openAppScreen('configuracoes')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </button>
     </nav>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL LARGO ==================== -->
+    <main class="app-scroll-content" id="mainScrollArea">
+
+      <!-- ==================== TELA 1: INÍCIO ==================== -->
+      <section id="screen-inicio" class="app-screen active">
+        <div class="screen-bounded">
+          <div class="home-hero-row">
+            <div>
+              <h1 class="welcome-title" id="welcomeHeaderTitle">Olá! Como podemos cuidar de você hoje?</h1>
+              <p class="screen-subtitle">Serviços públicos de saúde, farmácias credenciadas, fiscalização ambiental e rede comunitária de Guarujá.</p>
+            </div>
+            <div class="search-box home-search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                id="homeSearchInput"
+                class="search-input"
+                placeholder="Buscar serviços ou notícias de saúde..."
+                aria-label="Buscar serviços ou notícias de saúde"
+                oninput="filterHomeContent(this.value)"
+              />
+              <button type="button" id="clearSearchBtn" class="clear-search-btn" onclick="clearHomeSearch()" aria-label="Limpar pesquisa">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Atalhos Diretos para Serviços do Cidadão -->
+          <div class="services-grid" id="homeServicesGrid">
+            <div class="service-card priority" data-keywords="farmacia basica medicamentos remedios receita ubs anvisa sus" onclick="openAppScreen('saude'); switchSaudeSubTab('catalogo');">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>
+                </svg>
+              </div>
+              <span class="service-name">Guia de Medicamentos</span>
+            </div>
+
+            <div class="service-card priority" data-keywords="farmacia popular cep proximidade drogaria credenciada guaruja" onclick="openAppScreen('saude'); switchSaudeSubTab('popular');">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M2 12h20"/><rect x="4" y="4" width="16" height="16" rx="3"/>
+                </svg>
+              </div>
+              <span class="service-name">Buscar Farmácia Popular</span>
+            </div>
+
+            <div class="service-card priority" data-keywords="denuncias ambientais poluicao lixo queimadas descarte meio ambiente" onclick="selectDenunciaType('ambiental')">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+              </div>
+              <span class="service-name">Denúncias Ambientais</span>
+            </div>
+
+            <div class="service-card priority" data-keywords="maus-tratos animais protecao animal abandono resgate zoonoses" onclick="selectDenunciaType('animal')">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/>
+                  <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
+                </svg>
+              </div>
+              <span class="service-name">Proteção Animal</span>
+            </div>
+
+            <div class="service-card" data-keywords="comunidade mural mutirao acoes bairro moradores pereque" onclick="openAppScreen('comunidade')">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <span class="service-name">Mural Comunitário</span>
+            </div>
+
+            <div class="service-card" data-keywords="mapa servicos ongs ubs upa farmacias satelite localizacao" onclick="openAppScreen('mapa')">
+              <div class="service-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <span class="service-name">Mapa de Serviços</span>
+            </div>
+          </div>
+
+          <!-- Notícias de Saúde em Tempo Real (Metrópoles Saúde) -->
+          <div class="section-heading" id="homeNewsHeader">
+            <div>
+              <h2>Notícias de Saúde em Tempo Real</h2>
+              <span id="newsSourceBadge" class="section-meta-note">Fonte: Metrópoles Saúde</span>
+            </div>
+            <button type="button" class="pill-btn" onclick="loadLiveHealthNews(true)">Atualizar notícias</button>
+          </div>
+
+          <div class="news-desktop-grid" id="homeNewsList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 2: ASSISTÊNCIA FARMACÊUTICA ==================== -->
+      <section id="screen-saude" class="app-screen">
+        <div class="screen-bounded">
+          <div class="screen-header-bar">
+            <div>
+              <h2>Assistência Farmacêutica</h2>
+              <p class="screen-subtitle">Base completa de medicamentos SUS/ANVISA e consulta de unidades credenciadas do Programa Farmácia Popular em Guarujá.</p>
+            </div>
+          </div>
+
+          <div class="pill-row" style="margin-bottom:16px;">
+            <button type="button" id="subTabMedCatalogo" class="pill-btn active" onclick="switchSaudeSubTab('catalogo')">
+              Medicamentos (SUS / ANVISA)
+            </button>
+            <button type="button" id="subTabFarmaciaPop" class="pill-btn" onclick="switchSaudeSubTab('popular')">
+              Buscar Farmácia Popular
+            </button>
+          </div>
+
+          <!-- SUB-ABA 1: CATÁLOGO COMPLETO (~8.761 MEDICAMENTOS) -->
+          <div id="saudeCatalogoView">
+            <div class="toolbar-card app-card">
+              <div class="search-box" style="margin-bottom:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="search"
+                  id="medSearchInput"
+                  class="search-input"
+                  placeholder="Buscar por nome comercial, princípio ativo ou classe (ex.: Losartana, Dipirona, Amoxicilina...)"
+                  oninput="searchMedicamentos(this.value)"
+                />
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="pill-btn" data-medfilter="favoritos" onclick="filterMedByCategory('favoritos', this)">★ Favoritos</button>
+                <button type="button" class="pill-btn active" data-medfilter="todos" onclick="filterMedByCategory('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" data-medfilter="pressao" data-medtype="Hipertensão" onclick="filterMedByCategory('pressao', this)">Hipertensão</button>
+                <button type="button" class="pill-btn" data-medfilter="diabetes" data-medtype="Diabetes" onclick="filterMedByCategory('diabetes', this)">Diabetes</button>
+                <button type="button" class="pill-btn" data-medfilter="antibiotico" data-medtype="Antibióticos" onclick="filterMedByCategory('antibiotico', this)">Antibióticos</button>
+                <button type="button" class="pill-btn" data-medfilter="dor" data-medtype="Dor e Febre" onclick="filterMedByCategory('dor', this)">Dor e Febre</button>
+                <button type="button" class="pill-btn" data-medfilter="outros" data-medtype="Outros" onclick="filterMedByCategory('outros', this)">Outros</button>
+                <button type="button" class="pill-btn" style="margin-left:auto;" onclick="openNotificationsSheet()">Central de Avisos</button>
+              </div>
+            </div>
+
+            <div class="app-card subtle-banner">
+              <strong style="font-size:calc(0.84rem * var(--font-scale)); color:var(--brand-primary); display:block; margin-bottom:4px;">
+                Documentação para retirada gratuita no SUS e Farmácia Popular
+              </strong>
+              <p style="font-size:calc(0.78rem * var(--font-scale)); color:var(--text-secondary); line-height:1.45;">
+                Apresente documento oficial com foto, CPF / Cartão Nacional de Saúde (SUS) e receita médica válida. Toque em qualquer item para expandir detalhes e ativar alertas de reposição.
+              </p>
+            </div>
+
+            <div id="medicamentosListContainer"></div>
+          </div>
+
+          <!-- SUB-ABA 2: BUSCA POR FARMÁCIA POPULAR (PROXIMIDADE HAVERSINE) -->
+          <div id="saudeFarmaciaPopularView" style="display:none;">
+            <div class="app-card subtle-banner">
+              <span class="badge-pill">Programa Farmácia Popular</span>
+              <h3 style="font-size:calc(0.92rem * var(--font-scale)); font-weight:700; margin-bottom:4px;">
+                Encontre a unidade credenciada mais próxima
+              </h3>
+              <p style="font-size:calc(0.78rem * var(--font-scale)); color:var(--text-secondary); line-height:1.45;">
+                Digite seu CEP (8 dígitos) ou endereço/bairro em Guarujá para localizar e ordenar automaticamente as farmácias mais próximas por distância real.
+              </p>
+            </div>
+
+            <div class="app-card">
+              <form onsubmit="handleFarmaciaPopularSearch(event)">
+                <div class="form-field">
+                  <label for="fpSearchInput">CEP, Endereço ou Bairro</label>
+                  <div style="display:flex; gap:8px;">
+                    <input
+                      type="search"
+                      id="fpSearchInput"
+                      class="form-input"
+                      placeholder="Ex.: 11460-100, Av. Oswaldo Cruz, Perequê, Enseada..."
+                      oninput="searchFarmaciaPopularLive(this.value)"
+                    />
+                    <button type="submit" class="btn-main" style="width:auto; white-space:nowrap; padding:0 18px;">Buscar</button>
+                  </div>
+                </div>
+
+                <div class="pill-row" style="margin-bottom:0; padding-bottom:2px;">
+                  <button type="button" class="pill-btn active" data-fpquick="todos" onclick="quickFilterFarmaciaPopular('', this)">Todas (Guarujá)</button>
+                  <button type="button" class="pill-btn" data-fpquick="Pitangueiras" onclick="quickFilterFarmaciaPopular('Pitangueiras', this)">Pitangueiras / Centro</button>
+                  <button type="button" class="pill-btn" data-fpquick="Enseada" onclick="quickFilterFarmaciaPopular('Enseada', this)">Enseada</button>
+                  <button type="button" class="pill-btn" data-fpquick="Vicente de Carvalho" onclick="quickFilterFarmaciaPopular('Vicente de Carvalho', this)">Vicente de Carvalho</button>
+                  <button type="button" class="pill-btn" data-fpquick="Astúrias" onclick="quickFilterFarmaciaPopular('Astúrias', this)">Astúrias / Tombo</button>
+                  <button type="button" class="pill-btn" data-fpquick="Santa Rosa" onclick="quickFilterFarmaciaPopular('Santa Rosa', this)">Santa Rosa</button>
+                  <button type="button" class="pill-btn" data-fpquick="Morrinhos" onclick="quickFilterFarmaciaPopular('Morrinhos', this)">Morrinhos</button>
+                  <button type="button" class="pill-btn" data-fpquick="Perequê" onclick="quickFilterFarmaciaPopular('Perequê', this)">Perequê</button>
+                  <button type="button" class="pill-btn" data-fpquick="Outros" onclick="quickFilterFarmaciaPopular('Outros', this)">Outros</button>
+                </div>
+                <div id="fpBairroOutroWrap" style="display:none; margin-top:10px;">
+                  <div style="display:flex; gap:8px;">
+                    <input
+                      type="text"
+                      id="fpBairroOutroInput"
+                      class="form-input"
+                      placeholder="Digite o nome do seu bairro"
+                      maxlength="80"
+                      oninput="handleFpBairroOutroInput(this.value)"
+                    />
+                    <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 14px;" onclick="searchFpBairroOutroProximity()">Buscar</button>
+                  </div>
+                </div>
+              </form>
+
+              <div id="fpCepApiStatus" class="cep-status-box" style="display:none;"></div>
+            </div>
+
+            <div class="section-heading">
+              <h2>Estabelecimentos Credenciados</h2>
+              <span id="fpCountLabel" style="font-size:calc(0.8rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);"></span>
+            </div>
+
+            <div id="farmaciaPopularResultsContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 3: DENÚNCIAS ==================== -->
+      <section id="screen-denuncias" class="app-screen">
+        <div class="screen-bounded">
+          <div id="denunciasListView">
+            <div class="screen-header-bar screen-header-split">
+              <div>
+                <h2>Central de Fiscalização e Denúncias</h2>
+                <p class="screen-subtitle">Registre ocorrências ambientais ou de proteção animal e acompanhe protocolos em Guarujá.</p>
+              </div>
+              <button type="button" id="btnOpenDenunciaForm" class="btn-main cta-action-btn" style="width:auto; padding:11px 20px;" onclick="openDenunciaForm()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                </svg>
+                <span>Fazer Denúncia</span>
+              </button>
+            </div>
+
+            <div class="filter-bar-row app-card">
+              <div class="pill-row" style="margin-bottom:0;">
+                <button type="button" class="pill-btn active" data-denfilter="todos" onclick="filterDenunciasHistory('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" data-denfilter="Ambiental" onclick="filterDenunciasHistory('Ambiental', this)">Ambiental</button>
+                <button type="button" class="pill-btn" data-denfilter="Proteção Animal" onclick="filterDenunciasHistory('Proteção Animal', this)">Proteção Animal</button>
+                <button type="button" class="pill-btn" data-denfilter="Outros" onclick="filterDenunciasHistory('Outros', this)">Outros</button>
+              </div>
+              <div class="filter-bairro-inline">
+                <label for="denunciaBairroFilter" class="sr-only-mobile">Bairro</label>
+                <select id="denunciaBairroFilter" class="form-input" onchange="handleDenunciaBairroFilterChange()">
+                  <option value="">Todos os bairros</option>
+                  <option value="Perequê">Perequê</option>
+                  <option value="Pitangueiras">Pitangueiras</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Enseada">Enseada</option>
+                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                  <option value="Paecara">Paecara</option>
+                  <option value="Vila Maia">Vila Maia</option>
+                  <option value="Astúrias">Astúrias</option>
+                  <option value="Tombo">Tombo</option>
+                  <option value="Santa Rosa">Santa Rosa</option>
+                  <option value="Santo Antônio">Santo Antônio</option>
+                  <option value="Morrinhos">Morrinhos</option>
+                  <option value="Pernambuco">Pernambuco</option>
+                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                  <option value="Vila Lígia">Vila Lígia</option>
+                  <option value="Vila Júlia">Vila Júlia</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <div id="denunciaBairroFilterOutroWrap" style="display:none; margin-top:6px;">
+                  <input type="text" id="denunciaBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderDenunciasHistory()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="cards-desktop-grid" id="denunciasHistoryList"></div>
+          </div>
+
+          <div id="denunciaFormView" class="subview-panel form-centered-panel" style="display:none;">
+            <div class="subview-header">
+              <button type="button" class="btn-back-subview" onclick="closeDenunciaForm()" aria-label="Voltar para protocolos registrados">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span>Voltar</span>
+              </button>
+              <h2 id="denunciaFormTitle">Nova Denúncia</h2>
+            </div>
+
+            <div class="app-card">
+              <form id="denunciaForm" onsubmit="handleDenunciaSubmit(event)">
+                <input type="hidden" id="denunciaEditingId" value="" />
+                <div class="form-field">
+                  <label for="denunciaSelectTipo">Natureza da Ocorrência</label>
+                  <select id="denunciaSelectTipo" class="form-input" required onchange="handleDenunciaTipoChange()"></select>
+                </div>
+
+                <div class="form-field" id="denunciaOutroWrap" style="display:none;">
+                  <label for="denunciaOutroInput">Especifique a Ocorrência</label>
+                  <input type="text" id="denunciaOutroInput" class="form-input" placeholder="Descreva qual é a natureza da ocorrência..." maxlength="100" />
+                </div>
+
+                <div class="form-field">
+                  <label for="denunciaLocalInput">Endereço, CEP ou Ponto de Referência</label>
+                  <div class="cep-autocomplete-wrap">
+                    <div style="display:flex; gap:8px;">
+                      <input type="text" id="denunciaLocalInput" class="form-input" placeholder="Digite um CEP (ex.: 11460-100) ou endereço completo" autocomplete="off" required oninput="handleDenunciaLocalCepInput(this.value)" />
+                      <button type="button" class="btn-outline" style="width:auto; white-space:nowrap; padding:0 14px; display:inline-flex; align-items:center; gap:5px;" onclick="useGpsLocation()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                        </svg>
+                        <span>GPS</span>
+                      </button>
+                    </div>
+                    <div id="denunciaCepDropdown" class="cep-autocomplete-dropdown" style="display:none;" role="listbox" aria-label="Sugestões de endereço por CEP"></div>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="denunciaBairroSelect">Bairro da Ocorrência</label>
+                  <select id="denunciaBairroSelect" class="form-input" required onchange="handleBairroSelectChange('denunciaBairroSelect', 'denunciaBairroOutroWrap', 'denunciaBairroOutro')">
+                    <option value="Perequê">Perequê</option>
+                    <option value="Pitangueiras">Pitangueiras</option>
+                    <option value="Centro">Centro</option>
+                    <option value="Enseada">Enseada</option>
+                    <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                    <option value="Paecara">Paecara</option>
+                    <option value="Vila Maia">Vila Maia</option>
+                    <option value="Astúrias">Astúrias</option>
+                    <option value="Tombo">Tombo</option>
+                    <option value="Santa Rosa">Santa Rosa</option>
+                    <option value="Santo Antônio">Santo Antônio</option>
+                    <option value="Morrinhos">Morrinhos</option>
+                    <option value="Pernambuco">Pernambuco</option>
+                    <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                    <option value="Vila Lígia">Vila Lígia</option>
+                    <option value="Vila Júlia">Vila Júlia</option>
+                    <option value="Outros">Outros</option>
+                  </select>
+                  <div id="denunciaBairroOutroWrap" style="display:none; margin-top:6px;">
+                    <input type="text" id="denunciaBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <div class="field-label-row">
+                    <label for="denunciaDescInput">Descrição Técnica do Relato</label>
+                    <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('denunciaDescInput', this)" aria-label="Ditar descrição por voz">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+                      </svg>
+                      <span>Falar</span>
+                    </button>
+                  </div>
+                  <textarea id="denunciaDescInput" rows="4" class="form-input" placeholder="Relate os detalhes observados para orientar a equipe de vistoria..." required maxlength="300"></textarea>
+                  <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                    <span id="contadorCaracteresDenuncia" style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-muted);">0 / 300</span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="denunciaImagemInput">Evidência Fotográfica (Opcional)</label>
+                  <label for="denunciaImagemInput" class="upload-file-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Selecionar imagem do dispositivo</span>
+                  </label>
+                  <input type="file" id="denunciaImagemInput" accept="image/*" class="hidden-file-input" onchange="handleImageFileSelect(this, 'denunciaImgPreviewWrap', 'denunciaImgPreview')" />
+                  <div id="denunciaImgPreviewWrap" class="img-preview-wrap" style="display:none;">
+                    <img id="denunciaImgPreview" src="" alt="Prévia da imagem da denúncia" class="img-preview-thumb" />
+                    <button type="button" class="remove-img-btn" onclick="clearSelectedImage('denunciaImagemInput', 'denunciaImgPreviewWrap', 'denunciaImgPreview')">Remover imagem</button>
+                  </div>
+                </div>
+
+                <button type="submit" id="denunciaSubmitBtn" class="btn-main">Registrar Ocorrência e Gerar Protocolo</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 4: MURAL COMUNITÁRIO ==================== -->
+      <section id="screen-comunidade" class="app-screen">
+        <div class="screen-bounded">
+          <div id="comunidadeListView">
+            <div class="screen-header-bar screen-header-split">
+              <div>
+                <h2>Mural Comunitário</h2>
+                <p class="screen-subtitle">Mutirões, campanhas de vacinação, adoção responsável e avisos dos bairros de Guarujá.</p>
+              </div>
+              <button type="button" id="btnOpenMuralForm" class="btn-main cta-action-btn" style="width:auto; padding:11px 20px;" onclick="openMuralForm()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span>Publicar no Mural</span>
+              </button>
+            </div>
+
+            <div class="filter-bar-row app-card">
+              <span style="font-size:calc(0.8rem * var(--font-scale)); font-weight:700; color:var(--text-secondary);">Iniciativas em destaque (ordenadas por apoios)</span>
+              <div class="filter-bairro-inline">
+                <label for="muralBairroFilter" class="sr-only-mobile">Filtrar por Bairro</label>
+                <select id="muralBairroFilter" class="form-input" onchange="handleMuralBairroFilterChange()">
+                  <option value="">Todos os bairros</option>
+                  <option value="Perequê">Perequê</option>
+                  <option value="Pitangueiras">Pitangueiras</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Enseada">Enseada</option>
+                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                  <option value="Paecara">Paecara</option>
+                  <option value="Vila Maia">Vila Maia</option>
+                  <option value="Astúrias">Astúrias</option>
+                  <option value="Tombo">Tombo</option>
+                  <option value="Santa Rosa">Santa Rosa</option>
+                  <option value="Santo Antônio">Santo Antônio</option>
+                  <option value="Morrinhos">Morrinhos</option>
+                  <option value="Pernambuco">Pernambuco</option>
+                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                  <option value="Vila Lígia">Vila Lígia</option>
+                  <option value="Vila Júlia">Vila Júlia</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <div id="muralBairroFilterOutroWrap" style="display:none; margin-top:6px;">
+                  <input type="text" id="muralBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="renderCommunityFeed()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="cards-desktop-grid" id="communityFeedList"></div>
+          </div>
+
+          <div id="muralFormView" class="subview-panel form-centered-panel" style="display:none;">
+            <div class="subview-header">
+              <button type="button" class="btn-back-subview" onclick="closeMuralForm()" aria-label="Voltar para o mural comunitário">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span>Voltar</span>
+              </button>
+              <h2 id="muralFormTitle">Publicar no Mural</h2>
+            </div>
+
+            <div class="app-card">
+              <form id="muralForm" onsubmit="handlePostSubmit(event)">
+                <input type="hidden" id="muralEditingId" value="" />
+                <div class="form-field">
+                  <label for="postAutor">Responsável ou Coletivo</label>
+                  <input type="text" id="postAutor" class="form-input" placeholder="Seu nome" required disabled />
+                </div>
+
+                <div class="form-two-col">
+                  <div class="form-field">
+                    <label for="postTema">Área Temática</label>
+                    <select id="postTema" class="form-input">
+                      <option value="Ação Comunitária">Ação Comunitária</option>
+                      <option value="Preservação Ambiental">Preservação Ambiental</option>
+                      <option value="Proteção Animal">Proteção Animal</option>
+                      <option value="Saúde Pública">Saúde Pública</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="postBairro">Bairro</label>
+                    <select id="postBairro" class="form-input" required onchange="handleBairroSelectChange('postBairro', 'postBairroOutroWrap', 'postBairroOutro')">
+                      <option value="Perequê">Perequê</option>
+                      <option value="Pitangueiras">Pitangueiras</option>
+                      <option value="Centro">Centro</option>
+                      <option value="Enseada">Enseada</option>
+                      <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                      <option value="Paecara">Paecara</option>
+                      <option value="Vila Maia">Vila Maia</option>
+                      <option value="Astúrias">Astúrias</option>
+                      <option value="Tombo">Tombo</option>
+                      <option value="Santa Rosa">Santa Rosa</option>
+                      <option value="Santo Antônio">Santo Antônio</option>
+                      <option value="Morrinhos">Morrinhos</option>
+                      <option value="Pernambuco">Pernambuco</option>
+                      <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                      <option value="Vila Lígia">Vila Lígia</option>
+                      <option value="Vila Júlia">Vila Júlia</option>
+                      <option value="Outros">Outros</option>
+                    </select>
+                    <div id="postBairroOutroWrap" style="display:none; margin-top:6px;">
+                      <input type="text" id="postBairroOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <div class="field-label-row">
+                    <label for="postTexto">Comunicado para a Comunidade</label>
+                    <button type="button" class="voice-dictate-btn" onclick="startVoiceDictation('postTexto', this)" aria-label="Ditar comunicado por voz">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+                      </svg>
+                      <span>Falar</span>
+                    </button>
+                  </div>
+                  <textarea id="postTexto" rows="4" class="form-input" placeholder="Informe local, data, horário e orientações para participação..." required maxlength="400"></textarea>
+                  <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                    <span id="contadorCaracteresMural" style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-muted);">0 / 400</span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="postImagemInput">Imagem da Ação (Opcional)</label>
+                  <label for="postImagemInput" class="upload-file-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Anexar fotografia da galeria</span>
+                  </label>
+                  <input type="file" id="postImagemInput" accept="image/*" class="hidden-file-input" onchange="handleImageFileSelect(this, 'postImgPreviewWrap', 'postImgPreview')" />
+                  <div id="postImgPreviewWrap" class="img-preview-wrap" style="display:none;">
+                    <img id="postImgPreview" src="" alt="Prévia da imagem da publicação" class="img-preview-thumb" />
+                    <button type="button" class="remove-img-btn" onclick="clearSelectedImage('postImagemInput', 'postImgPreviewWrap', 'postImgPreview')">Remover imagem</button>
+                  </div>
+                </div>
+
+                <button type="submit" id="muralSubmitBtn" class="btn-main">Publicar no Mural</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 5: MAPA DE SERVIÇOS (SATÉLITE ESRI + CLUSTERS) ==================== -->
+      <section id="screen-mapa" class="app-screen">
+        <div class="map-screen-section">
+          <div class="screen-header-bar screen-header-split">
+            <div>
+              <h2>Mapa de Serviços — Guarujá</h2>
+              <p class="screen-subtitle">Unidades de saúde, farmácias populares, ecopontos, ONGs e ocorrências comunitárias em tempo real.</p>
+            </div>
+            <span id="mapVisibleCounter" class="badge-pill" style="margin:0;"></span>
+          </div>
+
+          <div class="map-toolbar-card app-card">
+            <div class="map-top-controls-row">
+              <div class="search-box" style="margin-bottom:0; flex:1; min-width:220px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="search"
+                  id="mapSearchInput"
+                  class="search-input"
+                  placeholder="Buscar UBS, farmácia, ONG ou bairro (ex.: Perequê)..."
+                  aria-label="Buscar no mapa"
+                  oninput="handleMapSearchInput(this.value)"
+                />
+                <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca do mapa">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="map-controls-toolbar" style="margin-bottom:0;">
+                <button type="button" id="btnMapOpenNow" class="map-ctrl-chip" onclick="toggleMapOpenNow()" aria-pressed="false">
+                  <span class="map-ctrl-dot" style="background:#16a34a;"></span>
+                  <span>Aberto agora</span>
+                </button>
+                <button type="button" id="btnMapTogglePharmacies" class="map-ctrl-chip active" onclick="toggleMapPharmaciesVisible()" aria-pressed="true">
+                  <span class="map-ctrl-dot" style="background:#059669;"></span>
+                  <span>Farmácias visíveis</span>
+                </button>
+                <button type="button" id="btnMapMyLocation" class="map-ctrl-chip" onclick="locateUserOnMap()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                  </svg>
+                  <span>Minha localização</span>
+                </button>
+                <button type="button" id="btnMapBaseLayer" class="map-ctrl-chip active" onclick="toggleMapBaseLayer()" title="Alternar entre Satélite Esri e Mapa de Ruas">
+                  <span id="mapBaseLayerLabel">Satélite HD</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pill-row" style="margin-top:10px; margin-bottom:0;">
+              <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todos</button>
+              <button type="button" class="pill-btn" data-mapfilter="saude" onclick="filterMapPoints('saude', this)">Saúde Pública</button>
+              <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
+              <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
+              <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
+              <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Ocorrências</button>
+            </div>
+          </div>
+
+          <div class="map-desktop-split">
+            <div class="map-stage-wrap">
+              <div id="mobile-map"></div>
+              <div class="map-legend-bar" aria-label="Legenda de categorias do mapa">
+                <span><i style="background:#159947;"></i>Saúde</span>
+                <span><i style="background:#059669;"></i>Farmácia Popular</span>
+                <span><i style="background:#0d9488;"></i>Meio Ambiente</span>
+                <span><i style="background:#d97706;"></i>Proteção Animal</span>
+                <span><i style="background:#dc2626;"></i>Ocorrência</span>
+              </div>
+            </div>
+
+            <div class="map-side-list" id="mapLocationsContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 6: PERFIL & CENTRAL DE ACESSIBILIDADE ==================== -->
+      <section id="screen-configuracoes" class="app-screen">
+        <div class="screen-bounded">
+          <div class="screen-header-bar">
+            <div>
+              <h2>Perfil e Acessibilidade</h2>
+              <p class="screen-subtitle">Gerencie os dados da sua conta e personalize a leitura com salvamento automático no servidor.</p>
+            </div>
+          </div>
+
+          <div class="profile-desktop-grid">
+            <!-- COLUNA ESQUERDA: DADOS DA CONTA E NOTIFICAÇÕES -->
+            <div class="profile-column">
+              <h3 class="settings-section-title">Dados da Conta</h3>
+              <div class="app-card user-profile-card">
+                <div class="user-profile-row">
+                  <div class="user-avatar-badge" id="settingsUserAvatar">MC</div>
+                  <div class="user-profile-info">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <strong id="settingsUserName">Morador Conectado</strong>
+                      <span id="settingsAdminBadge" class="badge-pill" style="display:none; margin:0;">Administrador</span>
+                    </div>
+                    <span id="settingsUserMeta">Cadastro verificado</span>
+                    <span class="account-prefs-note">Dados e preferências sincronizados com sua conta</span>
+                  </div>
+                </div>
+
+                <form id="editProfileForm" class="edit-profile-form" style="display:none;" onsubmit="handleProfileSave(event)">
+                  <div class="form-field">
+                    <label for="editProfileName">Nome Completo</label>
+                    <input type="text" id="editProfileName" class="form-input" placeholder="Seu nome" required maxlength="120" />
+                  </div>
+                  <div class="form-field">
+                    <label for="editProfileBairroSelect">Bairro</label>
+                    <select id="editProfileBairroSelect" class="form-input" onchange="handleBairroSelectChange('editProfileBairroSelect', 'editProfileBairroOutroWrap', 'editProfileBairro')">
+                      <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                      <option value="Perequê">Perequê</option>
+                      <option value="Pitangueiras">Pitangueiras</option>
+                      <option value="Centro">Centro</option>
+                      <option value="Enseada">Enseada</option>
+                      <option value="Vila Maia">Vila Maia</option>
+                      <option value="Paecara">Paecara</option>
+                      <option value="Astúrias">Astúrias</option>
+                      <option value="Tombo">Tombo</option>
+                      <option value="Santa Rosa">Santa Rosa</option>
+                      <option value="Santo Antônio">Santo Antônio</option>
+                      <option value="Morrinhos">Morrinhos</option>
+                      <option value="Pernambuco">Pernambuco</option>
+                      <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                      <option value="Vila Lígia">Vila Lígia</option>
+                      <option value="Vila Júlia">Vila Júlia</option>
+                      <option value="Outros">Outros</option>
+                    </select>
+                    <div id="editProfileBairroOutroWrap" style="display:none; margin-top:6px;">
+                      <input type="text" id="editProfileBairro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" />
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button type="submit" class="btn-main" style="flex:1;">Salvar perfil</button>
+                    <button type="button" class="btn-outline" style="width:auto;" onclick="toggleEditProfileForm(false)">Cancelar</button>
+                  </div>
+                </form>
+
+                <div class="profile-card-actions">
+                  <button type="button" class="btn-outline" id="btnToggleEditProfile" onclick="toggleEditProfileForm()">
+                    Editar dados do perfil
+                  </button>
+                  <button type="button" class="btn-outline logout-btn" onclick="handleLogout()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                      <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Sair da conta</span>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="settings-section-title" style="margin-top:20px;">Notificações</h3>
+              <div class="app-card" style="display:flex; flex-direction:column; gap:12px;">
+                <label class="pref-toggle-row">
+                  <span>Alertas de reposição de estoque de medicamentos</span>
+                  <input type="checkbox" id="prefMedAlerts" checked onchange="saveAccountNotificationPrefs()" />
+                </label>
+                <label class="pref-toggle-row">
+                  <span>Comunicados de mutirões e ações comunitárias</span>
+                  <input type="checkbox" id="prefOngAlerts" checked onchange="saveAccountNotificationPrefs()" />
+                </label>
+              </div>
+            </div>
+
+            <!-- COLUNA DIREITA: CENTRAL COMPLETA DE ACESSIBILIDADE (BANCO DE DADOS) -->
+            <div class="profile-column">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <h3 class="settings-section-title" style="margin:0;">Central de Acessibilidade</h3>
+                <span id="a11ySyncStatus" style="font-size:calc(0.72rem * var(--font-scale)); font-weight:600; color:var(--brand-primary);">Sincronizado com sua conta</span>
+              </div>
+
+              <div class="app-card a11y-panel-card">
+                <!-- 1. Tema e Contraste -->
+                <div class="a11y-group">
+                  <span class="a11y-group-label">Tema e Contraste</span>
+                  <div class="theme-cards-row">
+                    <button type="button" class="theme-card-btn" id="themeBtn-light" onclick="setAppTheme('light')">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                      <span>Claro</span>
+                    </button>
+                    <button type="button" class="theme-card-btn" id="themeBtn-dark" onclick="setAppTheme('dark')">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                      <span>Escuro</span>
+                    </button>
+                    <button type="button" class="theme-card-btn" id="themeBtn-high-contrast" onclick="setAppTheme('high-contrast')">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+                      <span>Alto Contraste</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 2. Tamanho da Fonte (pensado para idosos) -->
+                <div class="a11y-group">
+                  <span class="a11y-group-label">Tamanho da Fonte</span>
+                  <div class="a11y-segmented-row" role="group" aria-label="Tamanho da fonte">
+                    <button type="button" class="a11y-opt-btn" data-a11y-fontsize="normal" onclick="setA11yOption('fontSize', 'normal')">Normal</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-fontsize="large" onclick="setA11yOption('fontSize', 'large')">Grande</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-fontsize="xlarge" onclick="setA11yOption('fontSize', 'xlarge')">Muito Grande</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-fontsize="xxlarge" onclick="setA11yOption('fontSize', 'xxlarge')">Extra Grande</button>
+                  </div>
+                </div>
+
+                <!-- 3. Espaçamento entre Letras -->
+                <div class="a11y-group">
+                  <span class="a11y-group-label">Espaçamento entre Letras</span>
+                  <div class="a11y-segmented-row" role="group" aria-label="Espaçamento entre letras">
+                    <button type="button" class="a11y-opt-btn" data-a11y-letter="normal" onclick="setA11yOption('letterSpacing', 'normal')">Normal</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-letter="wide" onclick="setA11yOption('letterSpacing', 'wide')">Amplo</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-letter="xwide" onclick="setA11yOption('letterSpacing', 'xwide')">Extra Amplo</button>
+                  </div>
+                </div>
+
+                <!-- 4. Espaçamento entre Palavras -->
+                <div class="a11y-group">
+                  <span class="a11y-group-label">Espaçamento entre Palavras</span>
+                  <div class="a11y-segmented-row" role="group" aria-label="Espaçamento entre palavras">
+                    <button type="button" class="a11y-opt-btn" data-a11y-word="normal" onclick="setA11yOption('wordSpacing', 'normal')">Normal</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-word="wide" onclick="setA11yOption('wordSpacing', 'wide')">Amplo</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-word="xwide" onclick="setA11yOption('wordSpacing', 'xwide')">Extra Amplo</button>
+                  </div>
+                </div>
+
+                <!-- 5. Altura de Linha -->
+                <div class="a11y-group">
+                  <span class="a11y-group-label">Altura de Linha (Entrelinha)</span>
+                  <div class="a11y-segmented-row" role="group" aria-label="Altura de linha">
+                    <button type="button" class="a11y-opt-btn" data-a11y-line="normal" onclick="setA11yOption('lineHeight', 'normal')">Normal</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-line="comfortable" onclick="setA11yOption('lineHeight', 'comfortable')">Confortável</button>
+                    <button type="button" class="a11y-opt-btn" data-a11y-line="relaxed" onclick="setA11yOption('lineHeight', 'relaxed')">Ampla</button>
+                  </div>
+                </div>
+
+                <!-- 6. Recursos Avançados de Leitura e Navegação -->
+                <div class="a11y-group" style="display:flex; flex-direction:column; gap:11px;">
+                  <span class="a11y-group-label">Leitura, Foco e Assistência</span>
+                  <label class="pref-toggle-row">
+                    <span>Destaque de links e foco no teclado</span>
+                    <input type="checkbox" id="prefHighlightLinks" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                  <label class="pref-toggle-row">
+                    <span>Fonte de leitura facilitada (alta legibilidade)</span>
+                    <input type="checkbox" id="prefReadableFont" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                  <label class="pref-toggle-row">
+                    <span>Texto em negrito reforçado</span>
+                    <input type="checkbox" id="prefBoldText" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                  <label class="pref-toggle-row">
+                    <span>Botões e áreas de clique ampliados</span>
+                    <input type="checkbox" id="prefLargeTargets" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                  <label class="pref-toggle-row">
+                    <span>Reduzir animações e movimentos</span>
+                    <input type="checkbox" id="prefReduceMotion" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                  <label class="pref-toggle-row">
+                    <span>Intérprete de Libras (VLibras)</span>
+                    <input type="checkbox" id="prefVLibras" onchange="saveAccountAccessibilityPrefs()" />
+                  </label>
+                </div>
+
+                <!-- Pré-visualização ao vivo + TTS + Restaurar padrão -->
+                <div class="text-preview-card">
+                  <p id="a11yPreviewSampleText" style="margin:0 0 10px 0;">Exemplo de leitura acessível do portal cuidAÇÃO: ajuste fonte, espaçamento de letras, palavras e contraste conforme o seu conforto visual.</p>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="pill-btn tts-btn" onclick="speakText('Exemplo de leitura acessível do portal cuidAÇÃO em Guarujá.', this)" aria-label="Ouvir texto de exemplo em voz alta">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      </svg>
+                      <span>Ouvir em voz alta</span>
+                    </button>
+                    <button type="button" class="btn-outline" style="width:auto; padding:6px 14px;" onclick="resetAccessibilityPrefs()">
+                      Restaurar padrão
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
 
     <!-- ==================== PAINEL DESLIZANTE DE NOTIFICAÇÕES ==================== -->
     <div id="notificationsSheet" class="inapp-sheet-backdrop" onclick="closeNotificationsSheet()">
       <div class="inapp-sheet" onclick="event.stopPropagation()">
         <div class="sheet-top-bar">
           <div>
-            <h3 style="font-size:calc(0.96rem * var(--font-scale)); font-weight:700;">Central de Notificações</h3>
-            <span id="notifSheetSummary" style="font-size:calc(0.72rem * var(--font-scale)); color:var(--text-secondary);"></span>
+            <h3 style="font-size:calc(0.98rem * var(--font-scale)); font-weight:700;">Central de Notificações</h3>
+            <span id="notifSheetSummary" style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary);"></span>
           </div>
           <button type="button" class="sheet-close-btn" onclick="closeNotificationsSheet()" aria-label="Fechar notificações">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1103,7 +1107,7 @@
           </button>
         </div>
 
-        <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
           <button type="button" class="pill-btn active" id="notifFilterAll" onclick="setNotifFilter('todas')">Todas</button>
           <button type="button" class="pill-btn" id="notifFilterUnread" onclick="setNotifFilter('naolidas')">Não lidas</button>
           <button type="button" class="pill-btn" style="margin-left:auto;" onclick="markAllNotificationsRead()">Marcar todas como lidas</button>
@@ -1113,31 +1117,29 @@
       </div>
     </div>
 
-    <!-- ==================== PAINEL DE LEITURA COMPLETA DE NOTÍCIA ==================== -->
+    <!-- ==================== MODAL DE LEITURA DE NOTÍCIA ==================== -->
     <div id="newsDetailSheet" class="inapp-sheet-backdrop" onclick="closeNewsDetailSheet()">
       <div class="inapp-sheet" onclick="event.stopPropagation()">
         <div class="sheet-top-bar">
-          <span id="detailNewsCat" class="badge-pill" style="margin:0;">Saúde em Foco</span>
+          <span id="detailNewsCat" class="badge-pill" style="margin:0;">Saúde</span>
           <button type="button" class="sheet-close-btn" onclick="closeNewsDetailSheet()" aria-label="Fechar notícia">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
           </button>
         </div>
-        <img id="detailNewsImg" src="" alt="" style="width:100%; height:155px; object-fit:cover; border-radius:12px; margin-bottom:12px;" />
-        <h3 id="detailNewsTitle" style="font-size:calc(0.96rem * var(--font-scale)); font-weight:700; margin-bottom:4px;"></h3>
-        <p id="detailNewsDate" style="font-size:calc(0.70rem * var(--font-scale)); color:var(--text-muted); margin-bottom:10px;"></p>
-        <p id="detailNewsText" style="font-size:calc(0.81rem * var(--font-scale)); color:var(--text-secondary); line-height:1.52; margin-bottom:16px;"></p>
-        <a id="detailNewsSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn active" style="display:none; margin-top:12px; justify-content:center; width:100%; text-decoration:none;">Ler matéria completa no Metrópoles ↗</a>
+        <img id="detailNewsImg" src="" alt="" style="width:100%; height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px;" />
+        <h3 id="detailNewsTitle" style="font-size:calc(1.04rem * var(--font-scale)); font-weight:700; margin-bottom:4px;"></h3>
+        <p id="detailNewsDate" style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-muted); margin-bottom:12px;"></p>
+        <p id="detailNewsText" style="font-size:calc(0.86rem * var(--font-scale)); color:var(--text-secondary); line-height:1.58; margin-bottom:16px;"></p>
         <div style="display:flex; flex-direction:column; gap:8px;">
+          <a id="detailNewsSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-main" style="display:none; text-align:center; text-decoration:none;">Ler matéria original no Metrópoles ↗</a>
           <button type="button" class="btn-outline tts-btn" id="btnSpeakNews" onclick="speakCurrentNews(this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
             </svg>
             <span>Ouvir notícia em voz alta</span>
           </button>
-          <button type="button" class="btn-main" onclick="closeNewsDetailSheet(); openAppScreen('saude');">Consultar Catálogo de Medicamentos</button>
         </div>
       </div>
     </div>
@@ -1159,7 +1161,7 @@
     </div>
   </div>
 
-  <!-- Lógica do Aplicativo (com cache busting e carregamento não bloqueante) -->
-  <script defer src="script.js?v=20261202"></script>
+  <!-- Lógica do Portal Web (cache busting + defer) -->
+  <script defer src="script.js?v=20261202-desktop"></script>
 </body>
 </html>

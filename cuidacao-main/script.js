@@ -204,8 +204,14 @@ function renderStarIcons(count) {
    ========================================================================== */
 const DEFAULT_ACCOUNT_PREFS = {
   theme: "light",
+  fontSize: "normal",
   fontIdx: 1,
+  letterSpacing: "normal",
+  wordSpacing: "normal",
+  lineHeight: "normal",
   highContrast: false,
+  highlightLinks: false,
+  readableFont: false,
   boldText: false,
   readingSpacing: false,
   largeTargets: false,
@@ -215,6 +221,141 @@ const DEFAULT_ACCOUNT_PREFS = {
   prefOngAlerts: true,
   favoriteMeds: []
 };
+
+const FONT_SIZE_STEPS = ["normal", "large", "xlarge", "xxlarge"];
+const FONT_SIZE_LABELS = {
+  normal: "Normal",
+  large: "Grande",
+  xlarge: "Muito Grande",
+  xxlarge: "Extra Grande"
+};
+
+function normalizeFontSizeValue(val, fallbackIdx) {
+  const s = String(val || "").trim().toLowerCase();
+  if (s === "default") return "normal";
+  if (FONT_SIZE_STEPS.includes(s)) return s;
+  if (typeof fallbackIdx === "number") {
+    if (fallbackIdx >= 4) return "xxlarge";
+    if (fallbackIdx === 3) return "xlarge";
+    if (fallbackIdx === 2) return "large";
+  }
+  return "normal";
+}
+
+function fontSizeToIdx(size) {
+  const norm = normalizeFontSizeValue(size);
+  if (norm === "xxlarge") return 4;
+  if (norm === "xlarge") return 3;
+  if (norm === "large") return 2;
+  return 1;
+}
+
+function normalizeServerA11yPrefs(raw) {
+  if (!raw || typeof raw !== "object") return {};
+  const out = {};
+  if (raw.fontSize) {
+    out.fontSize = normalizeFontSizeValue(raw.fontSize);
+    out.fontIdx = fontSizeToIdx(out.fontSize);
+  }
+  if (["normal", "wide", "xwide"].includes(raw.letterSpacing)) out.letterSpacing = raw.letterSpacing;
+  if (["normal", "wide", "xwide"].includes(raw.wordSpacing)) out.wordSpacing = raw.wordSpacing;
+  if (["normal", "comfortable", "relaxed"].includes(raw.lineHeight)) out.lineHeight = raw.lineHeight;
+  if (["light", "dark", "high-contrast"].includes(raw.theme)) {
+    out.theme = raw.theme;
+    out.highContrast = raw.theme === "high-contrast" || Boolean(raw.highContrast);
+  } else if (typeof raw.highContrast === "boolean") {
+    out.highContrast = raw.highContrast;
+    if (raw.highContrast) out.theme = "high-contrast";
+  }
+  if (typeof raw.highlightLinks === "boolean") out.highlightLinks = raw.highlightLinks;
+  if (typeof raw.readableFont === "boolean") out.readableFont = raw.readableFont;
+  if (typeof raw.boldText === "boolean") out.boldText = raw.boldText;
+  if (typeof raw.largeTargets === "boolean") out.largeTargets = raw.largeTargets;
+  if (typeof raw.reduceMotion === "boolean") out.reduceMotion = raw.reduceMotion;
+  if (typeof raw.vlibras === "boolean") out.vlibras = raw.vlibras;
+  return out;
+}
+
+function buildServerAccessibilityPayload(prefs) {
+  const p = Object.assign({}, DEFAULT_ACCOUNT_PREFS, prefs || {});
+  const theme = ["light", "dark", "high-contrast"].includes(p.theme)
+    ? p.theme
+    : (p.highContrast ? "high-contrast" : "light");
+  return {
+    fontSize: normalizeFontSizeValue(p.fontSize, p.fontIdx),
+    letterSpacing: ["normal", "wide", "xwide"].includes(p.letterSpacing) ? p.letterSpacing : "normal",
+    wordSpacing: ["normal", "wide", "xwide"].includes(p.wordSpacing) ? p.wordSpacing : "normal",
+    lineHeight: ["normal", "comfortable", "relaxed"].includes(p.lineHeight) ? p.lineHeight : "normal",
+    theme,
+    highContrast: theme === "high-contrast" || Boolean(p.highContrast),
+    highlightLinks: Boolean(p.highlightLinks),
+    reduceMotion: Boolean(p.reduceMotion),
+    readableFont: Boolean(p.readableFont),
+    boldText: Boolean(p.boldText),
+    largeTargets: Boolean(p.largeTargets),
+    vlibras: Boolean(p.vlibras)
+  };
+}
+
+let a11ySyncTimer = null;
+function setA11ySyncStatus(text, isError = false) {
+  const el = document.getElementById("a11ySyncStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? "#dc2626" : "var(--brand-primary)";
+}
+
+function persistAccessibilityPrefsToServer(prefs, immediate = false) {
+  if (!currentUser || !currentUser.token) {
+    setA11ySyncStatus("Salvo neste dispositivo");
+    return;
+  }
+  const runSave = async () => {
+    setA11ySyncStatus("Salvando na conta...");
+    try {
+      const payload = buildServerAccessibilityPayload(prefs);
+      const res = await apiRequest("/api/v1/auth/preferences", {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+      if (res.ok && res.data && res.data.accessibility_prefs) {
+        saveAccountProfileRecord(currentUser, normalizeServerA11yPrefs(res.data.accessibility_prefs));
+        setA11ySyncStatus("Salvo na sua conta");
+      } else {
+        setA11ySyncStatus("Salvo localmente (sem sincronia)", true);
+      }
+    } catch (_) {
+      setA11ySyncStatus("Salvo localmente (offline)", true);
+    }
+  };
+  clearTimeout(a11ySyncTimer);
+  if (immediate) {
+    runSave();
+  } else {
+    a11ySyncTimer = setTimeout(runSave, 180);
+  }
+}
+
+async function syncProfileFromServer() {
+  if (!currentUser || !currentUser.token) return;
+  try {
+    const res = await apiRequest("/api/v1/auth/me", { method: "GET" });
+    if (res.ok && res.data && res.data.user) {
+      const u = res.data.user;
+      currentUser.id = u.id || currentUser.id;
+      currentUser.nome = u.name || currentUser.nome;
+      currentUser.bairro = u.neighborhood || currentUser.bairro;
+      currentUser.email = u.email || currentUser.email;
+      currentUser.role = u.role || currentUser.role;
+      const serverPrefs = normalizeServerA11yPrefs(u.accessibility_prefs);
+      saveAccountProfileRecord(currentUser, serverPrefs);
+      setJsonStorage("cuidacao_user_session", currentUser);
+      syncUserInterfaceWithSession();
+      applyAccountPreferencesToUI(getCurrentAccountPrefs());
+      setA11ySyncStatus("Sincronizado com sua conta");
+    }
+  } catch (_) {}
+}
 
 let currentUser = getJsonStorage("cuidacao_user_session", null);
 
@@ -239,10 +380,12 @@ function saveAccountProfileRecord(user, prefsOverride) {
     prefsOverride || {}
   );
   profiles[key] = {
+    id: user.id || existing.id || "",
     nome: user.nome,
     documento: user.documento,
     bairro: user.bairro,
     email: user.email,
+    role: user.role || existing.role || "citizen",
     password: user.password || existing.password || "",
     prefs: mergedPrefs
   };
@@ -265,23 +408,56 @@ function updateCurrentAccountPrefs(partialPrefs) {
 
 function applyAccountPreferencesToUI(prefs) {
   const p = Object.assign({}, DEFAULT_ACCOUNT_PREFS, prefs || {});
-  applyAppTheme(p.theme);
-  applyFontScaleByIndex(p.fontIdx, false);
+  const fontSize = normalizeFontSizeValue(p.fontSize, p.fontIdx);
+  const letterSpacing = ["normal", "wide", "xwide"].includes(p.letterSpacing) ? p.letterSpacing : "normal";
+  const wordSpacing = ["normal", "wide", "xwide"].includes(p.wordSpacing) ? p.wordSpacing : "normal";
+  const lineHeight = ["normal", "comfortable", "relaxed"].includes(p.lineHeight) ? p.lineHeight : "normal";
+  const theme = ["light", "dark", "high-contrast"].includes(p.theme)
+    ? p.theme
+    : (p.highContrast ? "high-contrast" : "light");
+
+  applyAppTheme(theme);
 
   const root = document.documentElement;
-  root.setAttribute("data-high-contrast", p.highContrast ? "true" : "false");
+  root.setAttribute("data-font", fontSize);
+  root.setAttribute("data-letter-spacing", letterSpacing);
+  root.setAttribute("data-word-spacing", wordSpacing);
+  root.setAttribute("data-line-height", lineHeight);
+  root.setAttribute("data-high-contrast", theme === "high-contrast" || p.highContrast ? "true" : "false");
+  root.setAttribute("data-highlight-links", p.highlightLinks ? "true" : "false");
+  root.setAttribute("data-readable-font", p.readableFont ? "true" : "false");
   root.setAttribute("data-bold-text", p.boldText ? "true" : "false");
-  root.setAttribute("data-reading-spacing", p.readingSpacing ? "true" : "false");
   root.setAttribute("data-large-targets", p.largeTargets ? "true" : "false");
   root.setAttribute("data-reduce-motion", p.reduceMotion ? "true" : "false");
+
+  document.querySelectorAll("[data-a11y-fontsize]").forEach(btn => {
+    const active = btn.getAttribute("data-a11y-fontsize") === fontSize;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-a11y-letter]").forEach(btn => {
+    const active = btn.getAttribute("data-a11y-letter") === letterSpacing;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-a11y-word]").forEach(btn => {
+    const active = btn.getAttribute("data-a11y-word") === wordSpacing;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-a11y-line]").forEach(btn => {
+    const active = btn.getAttribute("data-a11y-line") === lineHeight;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 
   const bindChk = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.checked = Boolean(val);
   };
-  bindChk("prefHighContrast", p.highContrast);
+  bindChk("prefHighlightLinks", p.highlightLinks);
+  bindChk("prefReadableFont", p.readableFont);
   bindChk("prefBoldText", p.boldText);
-  bindChk("prefReadingSpacing", p.readingSpacing);
   bindChk("prefLargeTargets", p.largeTargets);
   bindChk("prefReduceMotion", p.reduceMotion);
   bindChk("prefVLibras", p.vlibras);
@@ -291,19 +467,59 @@ function applyAccountPreferencesToUI(prefs) {
   toggleVLibrasWidget(Boolean(p.vlibras));
 }
 
+function setA11yOption(key, value) {
+  const patch = {};
+  patch[key] = value;
+  if (key === "fontSize") {
+    patch.fontSize = normalizeFontSizeValue(value);
+    patch.fontIdx = fontSizeToIdx(patch.fontSize);
+  }
+  updateCurrentAccountPrefs(patch);
+  const full = currentUser ? getCurrentAccountPrefs() : Object.assign({}, DEFAULT_ACCOUNT_PREFS, patch);
+  applyAccountPreferencesToUI(full);
+  persistAccessibilityPrefsToServer(full);
+  showToast("Preferência de acessibilidade atualizada.");
+}
+
 function saveAccountAccessibilityPrefs() {
   const readChk = (id) => Boolean(document.getElementById(id)?.checked);
   const next = {
-    highContrast: readChk("prefHighContrast"),
+    highlightLinks: readChk("prefHighlightLinks"),
+    readableFont: readChk("prefReadableFont"),
     boldText: readChk("prefBoldText"),
-    readingSpacing: readChk("prefReadingSpacing"),
     largeTargets: readChk("prefLargeTargets"),
     reduceMotion: readChk("prefReduceMotion"),
     vlibras: readChk("prefVLibras")
   };
   updateCurrentAccountPrefs(next);
-  applyAccountPreferencesToUI(getCurrentAccountPrefs());
+  const full = getCurrentAccountPrefs();
+  applyAccountPreferencesToUI(full);
+  persistAccessibilityPrefsToServer(full);
   showToast("Acessibilidade salva na sua conta.");
+}
+
+function resetAccessibilityPrefs() {
+  const resetPatch = {
+    theme: "light",
+    fontSize: "normal",
+    fontIdx: 1,
+    letterSpacing: "normal",
+    wordSpacing: "normal",
+    lineHeight: "normal",
+    highContrast: false,
+    highlightLinks: false,
+    readableFont: false,
+    boldText: false,
+    readingSpacing: false,
+    largeTargets: false,
+    reduceMotion: false,
+    vlibras: false
+  };
+  updateCurrentAccountPrefs(resetPatch);
+  const full = currentUser ? getCurrentAccountPrefs() : Object.assign({}, DEFAULT_ACCOUNT_PREFS);
+  applyAccountPreferencesToUI(full);
+  persistAccessibilityPrefsToServer(full, true);
+  showToast("Acessibilidade restaurada para o padrão.");
 }
 
 let vlibrasScriptLoaded = false;
@@ -419,7 +635,7 @@ function toggleEditProfileForm(forceState) {
   }
 }
 
-function handleProfileSave(e) {
+async function handleProfileSave(e) {
   e.preventDefault();
   if (!currentUser) return;
   const nome = (document.getElementById("editProfileName")?.value || "").trim();
@@ -432,13 +648,34 @@ function handleProfileSave(e) {
     showToast("Ops! Linguagem inadequada detectada no perfil. Use um nome respeitoso.");
     return;
   }
-  currentUser.nome = nome;
-  currentUser.bairro = bairro;
+
+  if (currentUser.token) {
+    try {
+      const res = await apiRequest("/api/v1/auth/profile", {
+        method: "PUT",
+        body: JSON.stringify({ name: nome, neighborhood: bairro })
+      });
+      if (res.ok && res.data && res.data.user) {
+        currentUser.nome = res.data.user.name || nome;
+        currentUser.bairro = res.data.user.neighborhood || bairro;
+      } else {
+        currentUser.nome = nome;
+        currentUser.bairro = bairro;
+      }
+    } catch (_) {
+      currentUser.nome = nome;
+      currentUser.bairro = bairro;
+    }
+  } else {
+    currentUser.nome = nome;
+    currentUser.bairro = bairro;
+  }
+
   setJsonStorage("cuidacao_user_session", currentUser);
   saveAccountProfileRecord(currentUser);
   syncUserInterfaceWithSession();
   toggleEditProfileForm(false);
-  showToast("Perfil da conta atualizado.");
+  showToast("Perfil da conta salvo no servidor.");
 }
 
 function switchAuthTab(mode) {
@@ -539,7 +776,14 @@ async function apiRequest(path, options = {}) {
   if (currentUser && currentUser.csrfToken) {
     headers["X-CSRF-Token"] = currentUser.csrfToken;
   }
-  const resp = await fetch(`${CUIDACAO_API_BASE}${path}`, Object.assign({}, options, { headers }));
+  const resp = await fetch(
+    `${CUIDACAO_API_BASE}${path}`,
+    Object.assign(
+      { credentials: CUIDACAO_API_BASE === "" ? "same-origin" : "omit" },
+      options,
+      { headers }
+    )
+  );
   let data = null;
   try {
     data = await resp.json();
@@ -958,8 +1202,10 @@ async function handleLoginSubmit(e) {
           csrfToken: data.csrfToken || "",
           password
         };
-        saveAccountProfileRecord(currentUser);
+        const serverPrefs = normalizeServerA11yPrefs(data.user.accessibility_prefs);
+        saveAccountProfileRecord(currentUser, serverPrefs);
         setJsonStorage("cuidacao_user_session", currentUser);
+        setA11ySyncStatus("Sincronizado com sua conta");
         completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
         return;
       }
@@ -1091,8 +1337,14 @@ async function handleRegisterSubmit(e) {
     password: regPass
   };
 
-  saveAccountProfileRecord(currentUser, Object.assign({}, DEFAULT_ACCOUNT_PREFS));
+  const initialPrefs = Object.assign(
+    {},
+    DEFAULT_ACCOUNT_PREFS,
+    normalizeServerA11yPrefs(backendUser && backendUser.accessibility_prefs)
+  );
+  saveAccountProfileRecord(currentUser, initialPrefs);
   setJsonStorage("cuidacao_user_session", currentUser);
+  setA11ySyncStatus(backendToken ? "Sincronizado com sua conta" : "Salvo neste dispositivo");
   completeAuthentication(`Cadastro concluído. Bem-vindo(a), ${currentUser.nome}.`);
 }
 
@@ -1136,7 +1388,7 @@ function syncUserInterfaceWithSession() {
   const firstName = currentUser.nome.split(" ")[0];
   const welcomeEl = document.getElementById("welcomeHeaderTitle");
   if (welcomeEl) {
-    welcomeEl.innerHTML = `Olá, ${firstName}! Como podemos<br>cuidar de você hoje?`;
+    welcomeEl.textContent = `Olá, ${firstName}! Como podemos cuidar de você hoje?`;
   }
 
   const initials = currentUser.nome
@@ -1149,10 +1401,16 @@ function syncUserInterfaceWithSession() {
   const avatarEl = document.getElementById("settingsUserAvatar");
   const nameEl = document.getElementById("settingsUserName");
   const metaEl = document.getElementById("settingsUserMeta");
+  const adminBadgeEl = document.getElementById("settingsAdminBadge");
+  const headerAvatarEl = document.getElementById("headerUserAvatar");
+  const headerNameEl = document.getElementById("headerUserName");
 
   if (avatarEl) avatarEl.textContent = initials || "MC";
   if (nameEl) nameEl.textContent = currentUser.nome;
-  if (metaEl) metaEl.textContent = `${currentUser.bairro} • Doc: ${currentUser.documento}`;
+  if (metaEl) metaEl.textContent = `${currentUser.bairro} • ${currentUser.email || currentUser.documento}`;
+  if (adminBadgeEl) adminBadgeEl.style.display = isCurrentUserAdmin() ? "inline-flex" : "none";
+  if (headerAvatarEl) headerAvatarEl.textContent = initials || "MC";
+  if (headerNameEl) headerNameEl.textContent = firstName || "Perfil";
 
   const postAutorInput = document.getElementById("postAutor");
   if (postAutorInput) {
@@ -1467,7 +1725,8 @@ const medicamentosData = [
 
 let currentMedCat = "todos";
 let currentMedQuery = "";
-let currentMedLimit = 30;
+let currentMedLimit = 36;
+let medSearchDebounceTimer = null;
 const expandedMedIds = new Set();
 let anvisaCatalogLoaded = false;
 let anvisaCatalogLoading = false;
@@ -1529,7 +1788,7 @@ async function loadAnvisaCatalog() {
 }
 
 function loadMoreMedicamentos() {
-  currentMedLimit += 30;
+  currentMedLimit += 36;
   renderMedicamentosList();
 }
 
@@ -1727,23 +1986,28 @@ function renderMedicamentosList() {
 
   const remaining = filtered.length - visibleItems.length;
   const loadMoreBtn = remaining > 0 ? `
-    <button
-      type="button"
-      class="btn-main"
-      style="margin-top:10px;"
-      onclick="loadMoreMedicamentos()"
-    >
-      Carregar mais medicamentos (+${Math.min(30, remaining)} de ${remaining.toLocaleString("pt-BR")} restantes)
-    </button>
+    <div style="margin-top:16px; display:flex; justify-content:center;">
+      <button
+        type="button"
+        class="btn-main"
+        style="max-width:440px;"
+        onclick="loadMoreMedicamentos()"
+      >
+        Carregar mais medicamentos (+${Math.min(36, remaining)} de ${remaining.toLocaleString("pt-BR")} restantes)
+      </button>
+    </div>
   ` : "";
 
-  container.innerHTML = summaryBanner + cardsHtml + loadMoreBtn;
+  container.innerHTML = summaryBanner + `<div class="cards-desktop-grid">${cardsHtml}</div>` + loadMoreBtn;
 }
 
 function searchMedicamentos(query) {
   currentMedQuery = query;
-  currentMedLimit = 30;
-  renderMedicamentosList();
+  currentMedLimit = 36;
+  clearTimeout(medSearchDebounceTimer);
+  medSearchDebounceTimer = setTimeout(() => {
+    renderMedicamentosList();
+  }, 180);
 }
 
 function toggleMedCardExpand(medId) {
@@ -1767,7 +2031,7 @@ function toggleMedTypeMenu(forceState) {
 
 function filterMedByCategory(cat, btnEl) {
   currentMedCat = cat;
-  currentMedLimit = 30;
+  currentMedLimit = 36;
   document.querySelectorAll("[data-medfilter]").forEach(b => b.classList.remove("active"));
   if (btnEl) btnEl.classList.add("active");
 
@@ -2993,7 +3257,7 @@ function renderFarmaciaPopularResults() {
     </div>
   ` : "";
 
-  container.innerHTML = adminFpBar + results.map(({ item: fp, dist }) => {
+  const fpCardsHtml = results.map(({ item: fp, dist }) => {
     const distLabel = Number.isFinite(dist) ? formatEstimatedDistance(dist) : "";
     return `
       <div class="app-card">
@@ -3041,6 +3305,8 @@ function renderFarmaciaPopularResults() {
       </div>
     `;
   }).join("");
+
+  container.innerHTML = adminFpBar + `<div class="cards-desktop-grid">${fpCardsHtml}</div>`;
 }
 
 async function lookupCepViaApi(cepDigits) {
@@ -3607,24 +3873,48 @@ function extractFirstImgFromHtml(htmlStr) {
   return m ? m[1] : "";
 }
 
-async function fetchMetropolesSaudeItems() {
+let liveNewsSourceLabel = "Metrópoles Saúde";
+
+async function fetchMetropolesSaudeItems(forceRefresh = false) {
+  // 1. Proxy oficial em cache no backend (/api/v1/news) — rápido e sem bloqueio CORS
+  try {
+    const proxyUrl = `${CUIDACAO_API_BASE}/api/v1/news${forceRefresh ? "?refresh=1" : ""}`;
+    const data = await fetchJsonWithTimeout(proxyUrl, 9000);
+    if (data && Array.isArray(data.items) && data.items.length > 0) {
+      liveNewsSourceLabel = data.source || "Metrópoles Saúde";
+      return data.items.slice(0, 9).map((it, idx) => ({
+        id: it.id || (5000 + idx),
+        tag: String(it.tag || liveNewsSourceLabel).toUpperCase().slice(0, 28),
+        title: stripHtmlTags(it.title || "Notícia de Saúde"),
+        date: formatPtBrNewsDate(it.pubDate || it.date),
+        desc: stripHtmlTags(it.desc || it.fullText || "").slice(0, 175),
+        img: it.img || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=640&q=80",
+        fullText: stripHtmlTags(it.fullText || it.desc || "Leia a reportagem completa no portal Metrópoles Saúde."),
+        link: it.link || "https://www.metropoles.com/saude"
+      }));
+    }
+  } catch (_) {
+    // Fallback direto via rss2json caso o proxy não responda
+  }
+
   for (const feed of LIVE_HEALTH_FEEDS) {
     try {
       const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
       const data = await fetchJsonWithTimeout(apiUrl, 8000);
       if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
-        return data.items.slice(0, 10).map((it, idx) => {
+        liveNewsSourceLabel = feed.source || "Metrópoles Saúde";
+        return data.items.slice(0, 9).map((it, idx) => {
           const rawDesc = it.description || it.content || "";
           const cleanDesc = stripHtmlTags(rawDesc);
           const cleanFull = stripHtmlTags(it.content || it.description || "");
-          const thumb = it.thumbnail || (it.enclosure && it.enclosure.link) || extractFirstImgFromHtml(it.content || it.description) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=420&q=80";
+          const thumb = it.thumbnail || (it.enclosure && it.enclosure.link) || extractFirstImgFromHtml(it.content || it.description) || "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=640&q=80";
           const cat = Array.isArray(it.categories) && it.categories.length > 0 ? it.categories[0] : feed.source;
           return {
             id: 5000 + idx,
             tag: String(cat).toUpperCase().slice(0, 28),
             title: stripHtmlTags(it.title || "Notícia de Saúde"),
             date: formatPtBrNewsDate(it.pubDate),
-            desc: cleanDesc.slice(0, 160),
+            desc: cleanDesc.slice(0, 175),
             img: thumb,
             fullText: cleanFull || cleanDesc || "Leia a reportagem completa no portal de saúde.",
             link: it.link || "https://www.metropoles.com/saude"
@@ -3655,10 +3945,14 @@ async function loadLiveHealthNews(showFeedback = false) {
   }
 
   try {
-    const fresh = await fetchMetropolesSaudeItems();
+    const fresh = await fetchMetropolesSaudeItems(showFeedback);
     if (Array.isArray(fresh) && fresh.length > 0) {
       newsData = fresh;
       setJsonStorage(NEWS_CACHE_KEY, fresh);
+      const badgeEl = document.getElementById("newsSourceBadge");
+      if (badgeEl) {
+        badgeEl.textContent = `Fonte: ${liveNewsSourceLabel} • Tempo real`;
+      }
       renderNewsCards(document.getElementById("homeSearchInput")?.value || "");
       if (showFeedback && typeof showToast === "function") {
         showToast("Notícias de saúde atualizadas em tempo real!");
@@ -3688,20 +3982,40 @@ function renderNewsCards(searchQuery = "") {
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="app-card" style="text-align:center; color:var(--text-secondary); font-size:calc(0.76rem * var(--font-scale));">Nenhuma notícia correspondente encontrada.</div>`;
+    container.innerHTML = `<div class="app-card grid-span-full" style="text-align:center; color:var(--text-secondary); font-size:calc(0.84rem * var(--font-scale));">Nenhuma notícia correspondente encontrada.</div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(n => `
-    <article class="focus-card" onclick="openNewsDetail(${n.id})">
-      <img class="focus-img" src="${n.img}" alt="${n.title}" onerror="this.src='https://placehold.co/240x200/159947/ffffff?text=cuidACAO'" />
-      <div class="focus-body">
-        <span class="focus-tag">${n.tag}</span>
-        <h3 class="focus-title">${n.title}</h3>
-        <span class="focus-date">${n.date}</span>
-      </div>
-    </article>
-  `).join("");
+  container.innerHTML = filtered.map(n => {
+    const safeTitle = String(n.title || "").replace(/"/g, "&quot;");
+    const safeDesc = String(n.desc || n.fullText || "").slice(0, 175);
+    const extUrl = n.link && /^https?:\/\//i.test(n.link) ? n.link : "https://www.metropoles.com/saude";
+    return `
+      <article class="news-card">
+        <img
+          class="news-card-img"
+          src="${n.img}"
+          alt="${safeTitle}"
+          loading="lazy"
+          onclick="openNewsDetail(${n.id})"
+          style="cursor:pointer;"
+          onerror="this.src='https://placehold.co/640x360/159947/ffffff?text=cuidACAO+Saude'"
+        />
+        <div class="news-card-body">
+          <div class="news-card-top">
+            <span class="focus-tag">${n.tag}</span>
+            <span class="focus-date">${n.date}</span>
+          </div>
+          <h3 class="news-card-title" onclick="openNewsDetail(${n.id})">${n.title}</h3>
+          <p class="news-card-summary">${safeDesc}</p>
+          <div class="news-card-footer">
+            <button type="button" class="pill-btn" onclick="openNewsDetail(${n.id})">Ler resumo</button>
+            <a class="news-ext-link" href="${extUrl}" target="_blank" rel="noopener noreferrer">Metrópoles ↗</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 function openNewsDetail(id) {
@@ -5637,7 +5951,14 @@ function openAppScreen(screenId) {
   });
 
   const scrollBox = document.getElementById("mainScrollArea");
-  if (scrollBox) scrollBox.scrollTo({ top: 0, behavior: "smooth" });
+  if (scrollBox && typeof scrollBox.scrollTo === "function") scrollBox.scrollTo({ top: 0, behavior: "smooth" });
+  if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (screenId === "saude" && !anvisaCatalogLoaded) {
+    loadAnvisaCatalog();
+  }
 
   if (screenId === "mapa") {
     initMobileLeaflet();
@@ -5675,64 +5996,71 @@ function clearHomeSearch() {
 }
 
 /* ==========================================================================
-11. MODO CLARO, MODO ESCURO E MODO AUTOMÁTICO
+11. MODO CLARO, MODO ESCURO E ALTO CONTRASTE
    ========================================================================== */
 const osDarkModeMatcher = window.matchMedia("(prefers-color-scheme: dark)");
 
 function applyAppTheme(mode) {
-  const effective = mode === "auto" ? (osDarkModeMatcher.matches ? "dark" : "light") : mode;
-  document.documentElement.setAttribute("data-theme", effective);
+  const normalized = ["light", "dark", "high-contrast"].includes(mode)
+    ? mode
+    : (mode === "auto" ? (osDarkModeMatcher.matches ? "dark" : "light") : "light");
+  document.documentElement.setAttribute("data-theme", normalized);
 
-  ["light", "dark", "auto"].forEach(m => {
+  ["light", "dark", "high-contrast"].forEach(m => {
     const btn = document.getElementById("themeBtn-" + m);
-    if (btn) btn.classList.toggle("active", mode === m);
+    if (btn) {
+      const active = normalized === m;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
   });
 }
 
 function setAppTheme(mode) {
-  updateCurrentAccountPrefs({ theme: mode });
-  applyAppTheme(mode);
-  const label = mode === "light" ? "Modo Claro salvo na sua conta." : mode === "dark" ? "Modo Escuro salvo na sua conta." : "Tema Automático salvo na sua conta.";
+  const normalized = ["light", "dark", "high-contrast"].includes(mode) ? mode : "light";
+  const patch = {
+    theme: normalized,
+    highContrast: normalized === "high-contrast"
+  };
+  updateCurrentAccountPrefs(patch);
+  const full = currentUser ? getCurrentAccountPrefs() : Object.assign({}, DEFAULT_ACCOUNT_PREFS, patch);
+  applyAccountPreferencesToUI(full);
+  persistAccessibilityPrefsToServer(full);
+  const label = normalized === "light"
+    ? "Modo Claro salvo na sua conta."
+    : normalized === "dark"
+      ? "Modo Escuro salvo na sua conta."
+      : "Alto Contraste salvo na sua conta.";
   showToast(label);
 }
-
-osDarkModeMatcher.addEventListener("change", () => {
-  const prefs = getCurrentAccountPrefs();
-  if (prefs.theme === "auto") applyAppTheme("auto");
-});
 
 /* ==========================================================================
 12. ACESSIBILIDADE: ESCALA TIPOGRÁFICA
    ========================================================================== */
-const fontLevels = ["small", "default", "large", "xlarge", "xxlarge"];
-const fontNames = ["Compacto", "Padrão", "Ampliado", "Grande", "Máximo"];
+const fontLevels = ["small", "normal", "large", "xlarge", "xxlarge"];
+const fontNames = ["Compacto", "Normal", "Grande", "Muito Grande", "Extra Grande"];
 
 function applyFontScaleByIndex(indexValue, persist = true) {
   const maxIdx = fontLevels.length - 1;
   const parsed = parseInt(indexValue, 10);
   const idx = Math.max(0, Math.min(maxIdx, Number.isNaN(parsed) ? 1 : parsed));
-  document.documentElement.setAttribute("data-font", fontLevels[idx]);
-
-  const slider = document.getElementById("fontSlider");
-  if (slider) slider.value = String(idx);
-
-  fontLevels.forEach((_, i) => {
-    const lbl = document.getElementById("fontLbl-" + i);
-    if (lbl) lbl.classList.toggle("active-label", i === idx);
-  });
+  const sizeKey = normalizeFontSizeValue(fontLevels[idx], idx);
+  document.documentElement.setAttribute("data-font", sizeKey);
 
   if (persist) {
-    updateCurrentAccountPrefs({ fontIdx: idx });
+    setA11yOption("fontSize", sizeKey);
   }
 }
 
 function stepFontSize(delta) {
-  const maxIdx = fontLevels.length - 1;
-  const cur = parseInt(getCurrentAccountPrefs().fontIdx, 10);
-  const base = Number.isNaN(cur) ? 1 : cur;
-  const next = Math.max(0, Math.min(maxIdx, base + delta));
-  applyFontScaleByIndex(next, true);
-  showToast("Escala tipográfica salva na conta: " + fontNames[next]);
+  const currentSize = normalizeFontSizeValue(
+    document.documentElement.getAttribute("data-font") || getCurrentAccountPrefs().fontSize
+  );
+  const curIdx = Math.max(0, FONT_SIZE_STEPS.indexOf(currentSize));
+  const nextIdx = (curIdx + (delta >= 0 ? 1 : -1) + FONT_SIZE_STEPS.length) % FONT_SIZE_STEPS.length;
+  const nextSize = FONT_SIZE_STEPS[nextIdx];
+  setA11yOption("fontSize", nextSize);
+  showToast("Tamanho da fonte: " + (FONT_SIZE_LABELS[nextSize] || nextSize));
 }
 
 /* ==========================================================================
@@ -5767,12 +6095,14 @@ window.addEventListener("DOMContentLoaded", () => {
   fetch(`${CUIDACAO_API_BASE}/api/health`).catch(() => {});
   applyAdminMedsState();
   loadAdminFarmaciasOverrides();
-  loadAnvisaCatalog();
+  // Carrega catálogo completo ANVISA (~8.753 itens) de forma assíncrona sem travar o primeiro render
+  setTimeout(() => loadAnvisaCatalog(), 120);
   loadLiveHealthNews(false);
   setInterval(() => loadLiveHealthNews(false), 5 * 60 * 1000);
   if (currentUser) {
     saveAccountProfileRecord(currentUser);
     applyAccountPreferencesToUI(getCurrentAccountPrefs());
+    syncProfileFromServer();
   } else {
     applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
   }
@@ -5789,7 +6119,6 @@ window.addEventListener("DOMContentLoaded", () => {
   renderMapPoints("todos");
   setupCharacterCounters();
 
-  // Garante retorno à tela de Início após inicializar o seletor de denúncias
   if (currentUser) {
     openAppScreen("inicio");
   }

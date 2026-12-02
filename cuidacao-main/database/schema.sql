@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'citizen' CHECK (role IN ('citizen', 'admin')),
   avatar_storage_key TEXT,
   avatar_content_type TEXT CHECK (avatar_content_type IS NULL OR avatar_content_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  accessibility_prefs TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL
 );
 
