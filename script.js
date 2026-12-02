@@ -800,6 +800,12 @@ function mapBackendReportToLocal(item) {
     em_atendimento: "Em atendimento",
     concluida: "Concluído"
   };
+  const latNum = item.latitude !== null && item.latitude !== undefined ? Number(item.latitude) : NaN;
+  const lngNum = item.longitude !== null && item.longitude !== undefined ? Number(item.longitude) : NaN;
+  let coords = (Number.isFinite(latNum) && Number.isFinite(lngNum)) ? [latNum, lngNum] : null;
+  if (!coords && typeof resolveBairroFallbackCoords === "function") {
+    coords = resolveBairroFallbackCoords(item.neighborhood || item.location || "") || [-23.9932, -46.2564];
+  }
   return {
     id: item.id || Date.now(),
     backendId: item.id,
@@ -808,9 +814,7 @@ function mapBackendReportToLocal(item) {
     tipo: item.incident_type || "Ocorrência",
     local: item.location || "",
     bairro: item.neighborhood || "",
-    coords: (Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)))
-      ? [Number(item.latitude), Number(item.longitude)]
-      : null,
+    coords,
     descricao: item.description || "",
     imagem: "",
     status: item.status_label || statusMap[item.status] || item.status || "Protocolo Registrado",
@@ -825,20 +829,25 @@ async function syncBackendDenuncias() {
   try {
     const { ok, data } = await apiRequest("/api/v1/reports", { method: "GET" });
     if (!ok || !data || !Array.isArray(data.data)) return;
-    const remoteItems = data.data.map(mapBackendReportToLocal);
-    const byProto = new Map();
-    remoteItems.forEach(r => byProto.set(r.protocolo, r));
+    const prevImgByProto = new Map();
     denunciasHistory.forEach(local => {
-      if (!byProto.has(local.protocolo)) {
-        byProto.set(local.protocolo, local);
-      } else {
-        const merged = byProto.get(local.protocolo);
-        if (!merged.imagem && local.imagem) merged.imagem = local.imagem;
+      if (local && local.protocolo && local.imagem) {
+        prevImgByProto.set(local.protocolo, local.imagem);
       }
     });
-    denunciasHistory = Array.from(byProto.values());
+    // Fonte única de verdade: SQLite via /api/v1/reports (remove itens estáticos locais órfãos)
+    denunciasHistory = data.data.map(item => {
+      const mapped = mapBackendReportToLocal(item);
+      if (!mapped.imagem && prevImgByProto.has(mapped.protocolo)) {
+        mapped.imagem = prevImgByProto.get(mapped.protocolo);
+      }
+      return mapped;
+    });
     setJsonStorage("cuidacao_denuncias", denunciasHistory);
     renderDenunciasHistory();
+    if (typeof renderMapPoints === "function") {
+      renderMapPoints(currentMapFilter);
+    }
   } catch (_) {}
 }
 
@@ -1367,6 +1376,8 @@ function handleLogout() {
   currentUser = null;
   setStorage("cuidacao_user_session", "");
   toggleEditProfileForm(false);
+  const navAdmin = document.getElementById("navAdminUsers");
+  if (navAdmin) navAdmin.style.display = "none";
   applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
   if (typeof renderDenunciasHistory === "function") renderDenunciasHistory();
   if (typeof renderCommunityFeed === "function") renderCommunityFeed();
@@ -1378,12 +1389,15 @@ function handleLogout() {
 
 function syncUserInterfaceWithSession() {
   const overlay = document.getElementById("loginScreenOverlay");
+  const navAdmin = document.getElementById("navAdminUsers");
   if (!currentUser) {
     if (overlay) overlay.classList.remove("hidden");
+    if (navAdmin) navAdmin.style.display = "none";
     return;
   }
 
   if (overlay) overlay.classList.add("hidden");
+  if (navAdmin) navAdmin.style.display = isCurrentUserAdmin() ? "flex" : "none";
 
   const firstName = currentUser.nome.split(" ")[0];
   const welcomeEl = document.getElementById("welcomeHeaderTitle");
@@ -1792,6 +1806,7 @@ function loadMoreMedicamentos() {
   renderMedicamentosList();
 }
 
+
 function renderMedicamentosList() {
   const container = document.getElementById("medicamentosListContainer");
   if (!container) return;
@@ -2019,6 +2034,7 @@ function toggleMedCardExpand(medId) {
   renderMedicamentosList();
 }
 
+
 function toggleMedTypeMenu(forceState) {
   const menu = document.getElementById("medTypeDropdownMenu");
   const btn = document.getElementById("medTypeDropdownBtn");
@@ -2049,6 +2065,7 @@ function filterMedByCategory(cat, btnEl) {
   toggleMedTypeMenu(false);
   renderMedicamentosList();
 }
+
 
 function switchSaudeSubTab(tab) {
   const catView = document.getElementById("saudeCatalogoView");
@@ -4628,7 +4645,10 @@ const defaultDenunciasHistory = [
   }
 ];
 
-let denunciasHistory = getJsonStorage("cuidacao_denuncias", defaultDenunciasHistory);
+let denunciasHistory = (function () {
+  const stored = getJsonStorage("cuidacao_denuncias", []);
+  return Array.isArray(stored) ? stored.filter(d => d && d.autor_id !== "sistema") : [];
+})();
 
 function populateDenunciaOptions(preferredGroup) {
   const select = document.getElementById("denunciaSelectTipo");
@@ -5098,7 +5118,7 @@ async function deleteDenuncia(id) {
         denunciasHistory.splice(index, 1);
         setJsonStorage("cuidacao_denuncias", denunciasHistory);
         renderDenunciasHistory();
-        if (leafletMapInstance) renderMapPoints(currentMapFilter);
+        renderMapPoints(currentMapFilter);
         showToast("Denúncia excluída com sucesso.");
     }
 }
@@ -5210,7 +5230,7 @@ async function handleDenunciaSubmit(e) {
 
     setJsonStorage("cuidacao_denuncias", denunciasHistory);
     renderDenunciasHistory();
-    if (leafletMapInstance) renderMapPoints(currentMapFilter);
+    renderMapPoints(currentMapFilter);
     closeDenunciaForm();
     showToast(`Protocolo #${existing.protocolo} atualizado com sucesso!`);
     return;
@@ -5218,6 +5238,7 @@ async function handleDenunciaSubmit(e) {
 
   let protocolo = `DEN-${Math.floor(100000 + Math.random() * 900000)}`;
   let backendId = null;
+  let serverCoords = parsedCoords;
 
   if (currentUser.token) {
     try {
@@ -5236,8 +5257,15 @@ async function handleDenunciaSubmit(e) {
       if (ok && data && data.data) {
         if (data.data.protocol) protocolo = data.data.protocol;
         if (data.data.id) backendId = data.data.id;
+        if (Number.isFinite(Number(data.data.latitude)) && Number.isFinite(Number(data.data.longitude))) {
+          serverCoords = [Number(data.data.latitude), Number(data.data.longitude)];
+        }
       }
     } catch (_) {}
+  }
+
+  if (!serverCoords) {
+    serverCoords = resolveBairroFallbackCoords(bairro || local) || [-23.9932, -46.2564];
   }
 
   denunciasHistory.unshift({
@@ -5248,7 +5276,7 @@ async function handleDenunciaSubmit(e) {
     tipo,
     local,
     bairro,
-    coords: parsedCoords || null,
+    coords: serverCoords,
     descricao,
     imagem,
     status: "Protocolo Registrado",
@@ -5259,7 +5287,7 @@ async function handleDenunciaSubmit(e) {
 
   setJsonStorage("cuidacao_denuncias", denunciasHistory);
   renderDenunciasHistory();
-  if (leafletMapInstance) renderMapPoints(currentMapFilter);
+  renderMapPoints(currentMapFilter);
   document.getElementById("denunciaLocalInput").value = "";
   document.getElementById("denunciaDescInput").value = "";
   const outroInput = document.getElementById("denunciaOutroInput");
@@ -5625,25 +5653,55 @@ function initMobileLeaflet() {
   invalidateMapSizeSafe();
 }
 
+let mapProximityRef = null;
+let mapProximityRadius = 2000;
+let mapProximityTimer = null;
+let mapProximitySuggestions = [];
+let mapProximityReqId = 0;
+
+function applyCoordinateMicroJitter(points) {
+  const bucketCounts = new Map();
+  return points.map(pt => {
+    const lat = Number(pt.coords[0]);
+    const lng = Number(pt.coords[1]);
+    const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+    const idx = bucketCounts.get(key) || 0;
+    bucketCounts.set(key, idx + 1);
+    if (idx === 0) return pt;
+    const angle = (idx * 2.399963229728653); // golden angle spiral
+    const radius = 0.00025 * Math.ceil(idx / 6);
+    const jLat = Number((lat + Math.sin(angle) * radius).toFixed(6));
+    const jLng = Number((lng + Math.cos(angle) * radius).toFixed(6));
+    return Object.assign({}, pt, { coords: [jLat, jLng], _originalCoords: [lat, lng] });
+  });
+}
+
 function buildAllMapDataset() {
-  const seenNames = new Set();
+  const seenKeys = new Set();
   const points = [];
 
-  const pushUnique = (pt) => {
+  const pushUnique = (pt, customKey) => {
     if (!pt || !Array.isArray(pt.coords) || pt.coords.length !== 2) return;
-    const key = normalizeSearchText(`${pt.name}|${pt.type}`);
-    if (seenNames.has(key)) return;
-    seenNames.add(key);
-    points.push(pt);
+    const lat = Number(pt.coords[0]);
+    const lng = Number(pt.coords[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const key = customKey || normalizeSearchText(`${pt.name}|${pt.type}`);
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+    points.push(Object.assign({}, pt, { coords: [lat, lng] }));
   };
 
   // 1) Pontos verificados do backend (UBS, UPA, Perequê, Ecopontos, etc.)
-  backendMapLocations.forEach(pushUnique);
+  backendMapLocations.forEach(loc => {
+    pushUnique(Object.assign({}, loc, { neighborhood: loc.neighborhood || loc.address || "" }));
+  });
 
   // 2) ONGs locais (Saúde, Meio Ambiente e Proteção Animal)
-  ongsLocations.filter(loc => loc.type !== "popular").forEach(pushUnique);
+  ongsLocations.filter(loc => loc.type !== "popular").forEach(loc => {
+    pushUnique(Object.assign({}, loc, { neighborhood: loc.neighborhood || loc.address || "" }));
+  });
 
-  // 3) Todas as 52 unidades de Farmácia Popular credenciadas
+  // 3) Todas as unidades de Farmácia Popular credenciadas
   farmaciaPopularData.forEach(fp => {
     pushUnique({
       id: `fp-${fp.id}`,
@@ -5652,6 +5710,7 @@ function buildAllMapDataset() {
       badge: "Farmácia Popular Credenciada",
       color: "#059669",
       coords: getPharmacyCoords(fp),
+      neighborhood: fp.bairro || "",
       atuacao: fp.beneficios || "Programa Farmácia Popular — Guarujá/SP",
       address: `${fp.endereco} — ${fp.bairro}, ${fp.cidade}/${fp.uf}`,
       contact: fp.telefone || "Disque Saúde 136",
@@ -5659,28 +5718,60 @@ function buildAllMapDataset() {
     });
   });
 
-  // 4) Denúncias / Ocorrências com coordenadas
-  denunciasHistory
-    .filter(d => Array.isArray(d.coords) && d.coords.length === 2)
-    .forEach(d => {
-      pushUnique({
-        id: `den-${d.id}`,
-        name: d.tipo,
-        type: "ocorrencias",
-        badge: `Ocorrência • #${d.protocolo} (${d.categoria})`,
-        color: "#dc2626",
-        coords: d.coords,
-        atuacao: d.descricao || "Ocorrência registrada pela comunidade.",
-        address: d.local + (d.bairro && !normalizeSearchText(d.local).includes(normalizeSearchText(d.bairro)) ? ` — ${d.bairro}` : ""),
-        contact: `Status: ${d.status}`,
-        hours: "Atendimento 24h • Registro comunitário"
-      });
-    });
+  // 4) TODAS as Denúncias ativas (dedup por protocolo/id, NUNCA por tipo, sempre com coords válidas)
+  denunciasHistory.forEach(d => {
+    const validCoords = (Array.isArray(d.coords) && d.coords.length === 2 && Number.isFinite(Number(d.coords[0])) && Number.isFinite(Number(d.coords[1])))
+      ? [Number(d.coords[0]), Number(d.coords[1])]
+      : (resolveBairroFallbackCoords(d.bairro || d.local) || [-23.9932, -46.2564]);
+    const uniqueKey = `den:${d.protocolo || d.id}`;
+    pushUnique({
+      id: `den-${d.protocolo || d.id}`,
+      protocolo: d.protocolo || "",
+      name: d.tipo || "Denúncia registrada",
+      type: "ocorrencias",
+      badge: `Denúncia • #${d.protocolo} (${d.categoria})`,
+      color: "#dc2626",
+      coords: validCoords,
+      neighborhood: d.bairro || "",
+      atuacao: d.descricao || "Ocorrência registrada pela comunidade.",
+      address: d.local + (d.bairro && !normalizeSearchText(d.local).includes(normalizeSearchText(d.bairro)) ? ` — ${d.bairro}` : ""),
+      contact: `Status: ${d.status}`,
+      hours: "Atendimento 24h • Registro comunitário"
+    }, uniqueKey);
+  });
 
-  return points;
+  return applyCoordinateMicroJitter(points);
 }
 
-function renderMapPoints(filterType) {
+function fitMapToPoints(points, includeRef = true) {
+  if (!leafletMapInstance || typeof L === "undefined") return;
+  const latLngs = [];
+  if (includeRef && mapProximityRef && Array.isArray(mapProximityRef.coords)) {
+    latLngs.push(mapProximityRef.coords);
+  }
+  points.slice(0, 40).forEach(pt => {
+    if (Array.isArray(pt.coords) && pt.coords.length === 2) latLngs.push(pt.coords);
+  });
+  if (latLngs.length === 1) {
+    leafletMapInstance.setView(latLngs[0], 15, { animate: true });
+  } else if (latLngs.length > 1) {
+    try {
+      const bounds = L.latLngBounds(latLngs);
+      leafletMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 16, animate: true });
+    } catch (_) {}
+  }
+}
+
+function handleMapBairroFilterChange() {
+  handleBairroSelectChange("mapBairroFilter", "mapBairroFilterOutroWrap", "mapBairroFilterOutro");
+  renderMapPoints(currentMapFilter, { fitBounds: true });
+}
+
+function handleMapBairroOutroInput() {
+  renderMapPoints(currentMapFilter, { fitBounds: true });
+}
+
+function renderMapPoints(filterType, options = {}) {
   currentMapFilter = filterType || "todos";
   const container = document.getElementById("mapLocationsContainer");
   const counterEl = document.getElementById("mapVisibleCounter");
@@ -5691,13 +5782,19 @@ function renderMapPoints(filterType) {
 
   const allPoints = buildAllMapDataset();
   const qNorm = normalizeSearchText(mapSearchQuery);
+  const bairroFilterVal = getBairroSelectValue("mapBairroFilter", "mapBairroFilterOutro");
+  const bairroNorm = normalizeSearchText(bairroFilterVal);
 
   let filtered = allPoints.filter(loc => {
     if (currentMapFilter !== "todos" && loc.type !== currentMapFilter) return false;
     if (currentMapFilter === "todos" && !mapShowPharmacies && loc.type === "popular") return false;
     if (currentMapFilter === "popular" && !mapShowPharmacies) return false;
+    if (bairroNorm) {
+      const bHay = normalizeSearchText(`${loc.neighborhood || ""} ${loc.address || ""} ${loc.name || ""}`);
+      if (!bHay.includes(bairroNorm)) return false;
+    }
     if (qNorm) {
-      const hay = normalizeSearchText(`${loc.name} ${loc.badge} ${loc.atuacao} ${loc.address}`);
+      const hay = normalizeSearchText(`${loc.name} ${loc.badge} ${loc.atuacao} ${loc.address} ${loc.neighborhood || ""}`);
       if (!hay.includes(qNorm)) return false;
     }
     if (mapOnlyOpenNow) {
@@ -5707,26 +5804,53 @@ function renderMapPoints(filterType) {
     return true;
   });
 
-  // Se usuário compartilhou localização GPS, ordena lista pela distância real
-  if (mapUserCoords) {
-    filtered = filtered.map(loc => Object.assign({}, loc, {
-      _dist: haversineDistanceMeters(mapUserCoords[0], mapUserCoords[1], loc.coords[0], loc.coords[1])
-    })).sort((a, b) => a._dist - b._dist);
+  // Distância real (Haversine) + filtro de raio quando houver ponto de referência (Barra 2 ou GPS)
+  let proximityFallbackUsed = false;
+  const activeRefCoords = (mapProximityRef && mapProximityRef.coords) || mapUserCoords;
+  if (activeRefCoords) {
+    const withDist = filtered.map(loc => {
+      const base = loc._originalCoords || loc.coords;
+      return Object.assign({}, loc, {
+        _dist: haversineDistanceMeters(activeRefCoords[0], activeRefCoords[1], base[0], base[1])
+      });
+    }).sort((a, b) => a._dist - b._dist);
+
+    if (mapProximityRef && mapProximityRadius > 0) {
+      const withinRadius = withDist.filter(loc => loc._dist <= mapProximityRadius);
+      if (withinRadius.length > 0) {
+        filtered = withinRadius;
+      } else {
+        filtered = withDist.slice(0, 8);
+        proximityFallbackUsed = withDist.length > 0;
+      }
+    } else {
+      filtered = withDist;
+    }
   }
 
   if (counterEl) {
-    counterEl.textContent = `${filtered.length} ponto(s)`;
+    const labelSuffix = mapProximityRef && mapProximityRadius > 0 && !proximityFallbackUsed
+      ? ` até ${(mapProximityRadius / 1000).toFixed(0)} km`
+      : "";
+    counterEl.textContent = `${filtered.length} ponto(s)${labelSuffix}`;
   }
 
   if (filtered.length === 0) {
     container.innerHTML = `
       <div class="app-card" style="text-align:center; padding:18px 14px;">
-        <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">
+        <p style="font-size:calc(0.82rem * var(--font-scale)); color:var(--text-muted);">
           Nenhum ponto encontrado para os filtros ativos no mapa.
         </p>
       </div>
     `;
     return;
+  }
+
+  if (proximityFallbackUsed) {
+    const infoCard = document.createElement("div");
+    infoCard.className = "app-card subtle-banner";
+    infoCard.innerHTML = `<span style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-secondary);">Nenhum ponto encontrado dentro de ${(mapProximityRadius / 1000).toFixed(0)} km. Exibindo os ${filtered.length} mais próximos por distância.</span>`;
+    container.appendChild(infoCard);
   }
 
   const markerMap = new Map();
@@ -5744,7 +5868,8 @@ function renderMapPoints(filterType) {
         popupAnchor: [0, -28]
       });
 
-      const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.coords[0]},${loc.coords[1]}`;
+      const routeCoords = loc._originalCoords || loc.coords;
+      const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${routeCoords[0]},${routeCoords[1]}`;
       const popupHtml = `
         <div style="min-width:190px; font-family:Inter,sans-serif;">
           <div style="font-size:11px; font-weight:700; color:${loc.color || meta.color}; margin-bottom:2px;">${loc.badge}</div>
@@ -5763,12 +5888,16 @@ function renderMapPoints(filterType) {
     }
   });
 
-  // Limita a renderização da lista abaixo do mapa a 30 cards mais relevantes para manter fluidez no celular/APK
-  const cardsToShow = filtered.slice(0, 30);
+  if (options.fitBounds || bairroNorm) {
+    fitMapToPoints(filtered, Boolean(mapProximityRef));
+  }
+
+  const cardsToShow = filtered.slice(0, 40);
   cardsToShow.forEach(loc => {
     const status = checkLocationOpenNow(loc);
     const distBadge = Number.isFinite(loc._dist) ? formatEstimatedDistance(loc._dist) : "";
-    const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${loc.coords[0]},${loc.coords[1]}`;
+    const routeCoords = loc._originalCoords || loc.coords;
+    const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${routeCoords[0]},${routeCoords[1]}`;
     const card = document.createElement("div");
     card.className = "app-card";
     card.style.cursor = "pointer";
@@ -5815,13 +5944,198 @@ function renderMapPoints(filterType) {
     container.appendChild(card);
   });
 
-  if (filtered.length > 30) {
+  if (filtered.length > 40) {
     const note = document.createElement("div");
     note.className = "app-card";
     note.style.textAlign = "center";
-    note.innerHTML = `<span style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted);">Todos os ${filtered.length} pontos estão agrupados no mapa acima. Use a busca para filtrar a lista.</span>`;
+    note.innerHTML = `<span style="font-size:calc(0.73rem * var(--font-scale)); color:var(--text-muted);">Todos os ${filtered.length} pontos estão agrupados no mapa acima. Use as barras de busca ou o filtro de bairro para refinar.</span>`;
     container.appendChild(note);
   }
+}
+
+/* ---------- BARRA 2 DO MAPA: BUSCA DE PROXIMIDADE (ENDEREÇO/CEP OU GPS) ---------- */
+function closeMapProximityDropdown() {
+  const dd = document.getElementById("mapProximityDropdown");
+  if (dd) {
+    dd.style.display = "none";
+    dd.innerHTML = "";
+  }
+}
+
+function renderMapProximityDropdown(items) {
+  const dd = document.getElementById("mapProximityDropdown");
+  if (!dd) return;
+  mapProximitySuggestions = items || [];
+  if (!items || items.length === 0) {
+    closeMapProximityDropdown();
+    return;
+  }
+  dd.innerHTML = items.map((s, idx) => `
+    <button type="button" class="cep-suggestion-item" role="option" onclick="selectMapProximitySuggestion(${idx})">
+      <span class="cep-suggestion-pin" aria-hidden="true">${ICONS.pin}</span>
+      <span>
+        <span class="cep-suggestion-title">${s.label}</span>
+        <span class="cep-suggestion-sub">${s.sub || "Guarujá / Baixada Santista, SP"}</span>
+      </span>
+    </button>
+  `).join("");
+  dd.style.display = "block";
+}
+
+async function fetchMapAddressSuggestions(rawText) {
+  const reqId = ++mapProximityReqId;
+  const text = String(rawText || "").trim();
+  const digits = text.replace(/\D/g, "");
+  const suggestions = [];
+
+  // 1) CEP de 8 dígitos -> ViaCEP/BrasilAPI + Nominatim
+  if (digits.length === 8) {
+    const cepData = await fetchCepDetails(digits);
+    if (reqId !== mapProximityReqId) return;
+    if (cepData && !cepData.notFound) {
+      const label = formatGoogleMapsCepAddress(cepData);
+      let coords = await geocodeAddressWithNominatim(`${cepData.logradouro || ""}, ${cepData.bairro || ""}, ${cepData.localidade || "Guarujá"}, SP`);
+      if (!coords) coords = resolveBairroFallbackCoords(cepData.bairro || cepData.logradouro) || [-23.9932, -46.2564];
+      if (reqId !== mapProximityReqId) return;
+      suggestions.push({
+        label,
+        sub: `CEP ${formatCepDigits(digits)} • Clique para ver locais mais próximos`,
+        coords
+      });
+    }
+  } else if (text.length >= 3) {
+    // 2) Sugestões locais de bairros de Guarujá
+    const qNorm = normalizeSearchText(text);
+    const knownBairros = [
+      "Perequê", "Parque Estuário", "Vicente de Carvalho", "Paecara", "Pitangueiras",
+      "Centro", "Enseada", "Vila Maia", "Astúrias", "Tombo", "Santa Rosa",
+      "Santo Antônio", "Morrinhos", "Pernambuco", "Jardim Boa Esperança", "Vila Lígia", "Vila Júlia"
+    ];
+    knownBairros.forEach(b => {
+      if (normalizeSearchText(b).includes(qNorm)) {
+        const fb = resolveBairroFallbackCoords(b);
+        if (fb) {
+          suggestions.push({
+            label: `${b}, Guarujá/SP`,
+            sub: "Bairro em Guarujá • Ver locais próximos",
+            coords: fb
+          });
+        }
+      }
+    });
+
+    // 3) Nominatim restrito à Baixada Santista / Guarujá
+    try {
+      const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=br&bounded=1&viewbox=-46.42,-23.82,-46.08,-24.08&q=${encodeURIComponent(text + ", Guarujá, SP")}`;
+      const resp = await fetchJsonWithTimeout(nomUrl, 6000);
+      if (reqId !== mapProximityReqId) return;
+      if (Array.isArray(resp)) {
+        resp.forEach(it => {
+          const lat = parseFloat(it.lat);
+          const lng = parseFloat(it.lon);
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            const cleanName = String(it.display_name || "").split(",").slice(0, 3).join(", ").trim();
+            if (cleanName && !suggestions.some(s => normalizeSearchText(s.label) === normalizeSearchText(cleanName))) {
+              suggestions.push({
+                label: cleanName,
+                sub: "Endereço em Guarujá / Baixada Santista",
+                coords: [lat, lng]
+              });
+            }
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  if (reqId !== mapProximityReqId) return;
+  renderMapProximityDropdown(suggestions.slice(0, 5));
+}
+
+function handleMapProximityInput(val) {
+  clearTimeout(mapProximityTimer);
+  const text = String(val || "").trim();
+  if (text.length < 3) {
+    closeMapProximityDropdown();
+    return;
+  }
+  mapProximityTimer = setTimeout(() => {
+    fetchMapAddressSuggestions(text);
+  }, 300);
+}
+
+async function handleMapProximityKeydown(e) {
+  if (e.key === "Escape") {
+    closeMapProximityDropdown();
+    return;
+  }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (mapProximitySuggestions.length > 0) {
+      selectMapProximitySuggestion(0);
+    } else {
+      const val = (document.getElementById("mapProximityInput")?.value || "").trim();
+      if (val.length >= 3) {
+        await fetchMapAddressSuggestions(val);
+        if (mapProximitySuggestions.length > 0) {
+          selectMapProximitySuggestion(0);
+        } else {
+          showToast("Endereço não encontrado em Guarujá. Tente outro endereço ou CEP.");
+        }
+      }
+    }
+  }
+}
+
+function selectMapProximitySuggestion(idx) {
+  const item = mapProximitySuggestions[idx];
+  if (!item || !Array.isArray(item.coords)) return;
+  closeMapProximityDropdown();
+  const input = document.getElementById("mapProximityInput");
+  if (input) input.value = item.label;
+  selectMapProximityPoint(item.coords[0], item.coords[1], item.label, false, 0);
+}
+
+function selectMapProximityPoint(lat, lng, label, isGps = false, accuracy = 80) {
+  if (!leafletMapInstance) initMobileLeaflet();
+  mapProximityRef = { coords: [lat, lng], label, isGps };
+  mapUserCoords = [lat, lng];
+
+  const bar = document.getElementById("mapProximityBar");
+  const refLbl = document.getElementById("mapProximityRefLabel");
+  const clearBtn = document.getElementById("btnMapClearProximity");
+  if (bar) bar.style.display = "flex";
+  if (refLbl) refLbl.textContent = isGps ? `Sua localização: ${label}` : `Ponto de referência: ${label}`;
+  if (clearBtn) clearBtn.style.display = "inline-flex";
+
+  showUserMarkerOnMap(lat, lng, accuracy, isGps ? "Sua localização" : `Ponto de referência: ${label}`);
+  renderMapPoints(currentMapFilter, { fitBounds: true });
+}
+
+function setMapProximityRadius(meters, btnEl) {
+  mapProximityRadius = Number(meters) || 0;
+  document.querySelectorAll("[data-mapradius]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderMapPoints(currentMapFilter, { fitBounds: true });
+}
+
+function clearMapProximity() {
+  mapProximityRef = null;
+  mapUserCoords = null;
+  closeMapProximityDropdown();
+  const input = document.getElementById("mapProximityInput");
+  if (input) input.value = "";
+  const bar = document.getElementById("mapProximityBar");
+  if (bar) bar.style.display = "none";
+  const clearBtn = document.getElementById("btnMapClearProximity");
+  if (clearBtn) clearBtn.style.display = "none";
+  if (leafletMapInstance) {
+    if (mapUserMarker) { leafletMapInstance.removeLayer(mapUserMarker); mapUserMarker = null; }
+    if (mapUserCircle) { leafletMapInstance.removeLayer(mapUserCircle); mapUserCircle = null; }
+    leafletMapInstance.setView([-23.9680, -46.2400], 12, { animate: true });
+  }
+  renderMapPoints(currentMapFilter);
+  showToast("Ponto de referência removido do mapa.");
 }
 
 function filterMapPoints(type, btnEl) {
@@ -5889,16 +6203,19 @@ function showUserMarkerOnMap(lat, lng, accuracy = 80, label = "Sua localização
     zIndexOffset: 1000
   }).bindPopup(`<strong>${label}</strong>`).addTo(leafletMapInstance);
 
-  mapUserCircle = L.circle([lat, lng], {
-    radius: Math.min(Math.max(accuracy || 60, 30), 600),
-    color: "#60a5fa",
-    weight: 1.5,
-    fillColor: "#3b82f6",
-    fillOpacity: 0.16
-  }).addTo(leafletMapInstance);
+  if (accuracy > 0) {
+    mapUserCircle = L.circle([lat, lng], {
+      radius: Math.min(Math.max(accuracy || 60, 30), 600),
+      color: "#60a5fa",
+      weight: 1.5,
+      fillColor: "#3b82f6",
+      fillOpacity: 0.16
+    }).addTo(leafletMapInstance);
+  } else {
+    mapUserCircle = null;
+  }
 
   leafletMapInstance.setView([lat, lng], 15, { animate: true });
-  renderMapPoints(currentMapFilter);
 }
 
 function locateUserOnMap() {
@@ -5906,7 +6223,7 @@ function locateUserOnMap() {
   const fallbackToNeighborhood = (reason) => {
     const userBairro = (currentUser && currentUser.bairro) || "Perequê";
     const fb = resolveBairroFallbackCoords(userBairro) || [-23.9362, -46.1835];
-    showUserMarkerOnMap(fb[0], fb[1], 250, `Referência aproximada (${userBairro}, Guarujá)`);
+    selectMapProximityPoint(fb[0], fb[1], `${userBairro}, Guarujá (aproximado)`, true, 250);
     showToast(reason || `GPS indisponível — mapa centralizado em ${userBairro}, Guarujá.`);
   };
 
@@ -5918,7 +6235,7 @@ function locateUserOnMap() {
   showToast("Localizando sua posição via GPS...");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      showUserMarkerOnMap(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "Sua localização atual (GPS)");
+      selectMapProximityPoint(pos.coords.latitude, pos.coords.longitude, "Posição atual (GPS)", true, pos.coords.accuracy || 80);
       showToast("Mapa centralizado na sua localização!");
     },
     () => {
@@ -5942,6 +6259,11 @@ function openAppScreen(screenId) {
     return;
   }
 
+  if (screenId === "admin-usuarios" && !isCurrentUserAdmin()) {
+    showToast("Acesso restrito a contas administrativas.");
+    screenId = "inicio";
+  }
+
   document.querySelectorAll(".app-screen").forEach(s => s.classList.remove("active"));
   const target = document.getElementById("screen-" + screenId);
   if (target) target.classList.add("active");
@@ -5960,11 +6282,20 @@ function openAppScreen(screenId) {
     loadAnvisaCatalog();
   }
 
+  if (screenId === "denuncias") {
+    syncBackendDenuncias();
+  }
+
   if (screenId === "mapa") {
     initMobileLeaflet();
+    syncBackendDenuncias();
     invalidateMapSizeSafe();
     setTimeout(invalidateMapSizeSafe, 150);
     setTimeout(invalidateMapSizeSafe, 380);
+  }
+
+  if (screenId === "admin-usuarios") {
+    loadAdminUsers(false);
   }
 }
 
@@ -6103,6 +6434,8 @@ window.addEventListener("DOMContentLoaded", () => {
     saveAccountProfileRecord(currentUser);
     applyAccountPreferencesToUI(getCurrentAccountPrefs());
     syncProfileFromServer();
+    syncBackendDenuncias();
+    syncBackendMural();
   } else {
     applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
   }
@@ -6124,8 +6457,18 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+document.addEventListener("click", (e) => {
+  const proxWrap = document.getElementById("mapProximityInput")?.closest(".cep-autocomplete-wrap");
+  if (proxWrap && !proxWrap.contains(e.target)) {
+    closeMapProximityDropdown();
+  }
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    closeMapProximityDropdown();
+    closeAdminMonitorSheet();
+    closeAdminEditUserSheet();
     const denForm = document.getElementById("denunciaFormView");
     if (denForm && denForm.style.display !== "none") {
       closeDenunciaForm();
@@ -6277,4 +6620,386 @@ function toggleFavoriteMed(medId) {
     showToast("Salvo em Meus Remédios na sua conta.");
   }
   renderMedicamentosList();
+}
+
+/* ==========================================================================
+16. PAINEL ADMIN — MONITORAMENTO E GESTÃO DE USUÁRIOS
+   ========================================================================== */
+let adminUsersCache = [];
+let adminUsersRoleFilter = "todos";
+let adminMonitoredUserId = null;
+
+function escapeHtmlSafe(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatAdminDatePtBr(isoStr) {
+  if (!isoStr) return "—";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function summarizeAccessibilityPrefs(prefs) {
+  if (!prefs || typeof prefs !== "object") return "Padrão";
+  const parts = [];
+  const fontMap = { normal: "Normal", large: "Grande", xlarge: "Muito Grande", xxlarge: "Extra Grande" };
+  if (prefs.fontSize && prefs.fontSize !== "normal") parts.push(`Fonte ${fontMap[prefs.fontSize] || prefs.fontSize}`);
+  if (prefs.theme && prefs.theme !== "light") parts.push(prefs.theme === "dark" ? "Tema Escuro" : "Alto Contraste");
+  if (prefs.letterSpacing && prefs.letterSpacing !== "normal") parts.push("Esp. letras");
+  if (prefs.wordSpacing && prefs.wordSpacing !== "normal") parts.push("Esp. palavras");
+  if (prefs.lineHeight && prefs.lineHeight !== "normal") parts.push("Entrelinha");
+  if (prefs.readableFont) parts.push("Fonte legível");
+  if (prefs.highlightLinks) parts.push("Destaque links");
+  if (prefs.boldText) parts.push("Negrito");
+  if (prefs.largeTargets) parts.push("Alvos grandes");
+  if (prefs.vlibras) parts.push("VLibras");
+  return parts.length > 0 ? parts.join(" • ") : "Padrão";
+}
+
+function setAdminUsersRoleFilter(role, btnEl) {
+  adminUsersRoleFilter = role || "todos";
+  document.querySelectorAll("[data-adminrole]").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderAdminUsersList();
+}
+
+async function loadAdminUsers(showFeedback = false) {
+  if (!isCurrentUserAdmin()) return;
+  const container = document.getElementById("adminUsersListContainer");
+  if (container && adminUsersCache.length === 0) {
+    container.innerHTML = `<div class="app-card" style="text-align:center; padding:24px;">Carregando usuários cadastrados...</div>`;
+  }
+  try {
+    const res = await apiRequest("/api/v1/admin/users", { method: "GET" });
+    if (!res.ok || !res.data) {
+      if (container) {
+        container.innerHTML = `<div class="app-card" style="text-align:center; color:#dc2626;">${escapeHtmlSafe((res.data && res.data.message) || "Não foi possível carregar os usuários.")}</div>`;
+      }
+      return;
+    }
+    adminUsersCache = Array.isArray(res.data.users) ? res.data.users : (Array.isArray(res.data.data) ? res.data.data : []);
+    const s = res.data.summary || {};
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+    setTxt("adminStatTotalUsers", s.total_users ?? adminUsersCache.length);
+    setTxt("adminStatAdmins", s.admins_count ?? adminUsersCache.filter(u => u.role === "admin").length);
+    setTxt("adminStatCitizens", s.citizens_count ?? adminUsersCache.filter(u => u.role !== "admin").length);
+    setTxt("adminStatReports", s.total_reports ?? denunciasHistory.length);
+    setTxt("adminStatMural", s.total_mural_posts ?? communityData.length);
+
+    renderAdminUsersList();
+    if (showFeedback) showToast("Lista de usuários atualizada.");
+  } catch (_) {
+    if (container) {
+      container.innerHTML = `<div class="app-card" style="text-align:center; color:#dc2626;">Erro de conexão ao consultar usuários.</div>`;
+    }
+  }
+}
+
+function renderAdminUsersList() {
+  const container = document.getElementById("adminUsersListContainer");
+  if (!container) return;
+
+  const qRaw = (document.getElementById("adminUsersSearchInput")?.value || "").trim();
+  const qNorm = normalizeSearchText(qRaw);
+  const myId = getCurrentUserId();
+
+  const filtered = adminUsersCache.filter(u => {
+    if (adminUsersRoleFilter !== "todos" && u.role !== adminUsersRoleFilter) return false;
+    if (!qNorm) return true;
+    const hay = normalizeSearchText(`${u.name} ${u.email} ${u.neighborhood}`);
+    return hay.includes(qNorm);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="app-card" style="text-align:center; padding:22px;">
+        <p style="font-size:calc(0.84rem * var(--font-scale)); color:var(--text-muted);">
+          Nenhum usuário encontrado para os filtros aplicados.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const rowsHtml = filtered.map(u => {
+    const isSelf = String(u.id) === String(myId);
+    const safeId = escapeHtmlSafe(u.id).replace(/'/g, "\\'");
+    const roleLabel = u.role === "admin" ? "Admin" : "Morador";
+    const roleCls = u.role === "admin" ? "admin" : "citizen";
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHtmlSafe(u.name)}</strong>${isSelf ? ' <span class="badge-pill" style="margin:0 0 0 4px;">Você</span>' : ""}
+          <div style="font-size:calc(0.71rem * var(--font-scale)); color:var(--text-muted); margin-top:2px;">
+            Acessibilidade: ${escapeHtmlSafe(summarizeAccessibilityPrefs(u.accessibility_prefs))}
+          </div>
+        </td>
+        <td>${escapeHtmlSafe(u.email)}</td>
+        <td>${escapeHtmlSafe(u.neighborhood || "Não informado")}</td>
+        <td><span class="admin-role-badge ${roleCls}">${roleLabel}</span></td>
+        <td>${formatAdminDatePtBr(u.created_at)}</td>
+        <td>
+          <span style="white-space:nowrap;">${Number(u.reports_count || 0)} denúncia(s) • ${Number(u.mural_count || 0)} post(s)</span>
+        </td>
+        <td>
+          <div class="admin-action-group">
+            <button type="button" class="pill-btn" onclick="openAdminMonitorUser('${safeId}')">Monitorar</button>
+            <button type="button" class="card-action-edit-btn" onclick="openAdminEditUser('${safeId}')">Editar</button>
+            <button
+              type="button"
+              class="pill-btn admin-btn-danger"
+              onclick="deleteAdminUser('${safeId}')"
+              ${isSelf ? 'disabled title="Você não pode excluir a própria conta logada"' : 'title="Excluir usuário"'}
+            >Excluir</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="admin-users-table-wrap">
+      <table class="admin-users-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Bairro</th>
+            <th>Perfil</th>
+            <th>Cadastro</th>
+            <th>Atividade</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function openAdminMonitorUser(userId) {
+  if (!isCurrentUserAdmin()) return;
+  adminMonitoredUserId = userId;
+  const sheet = document.getElementById("adminUserMonitorSheet");
+  const titleEl = document.getElementById("adminMonitorTitle");
+  const subEl = document.getElementById("adminMonitorSubtitle");
+  const contentEl = document.getElementById("adminMonitorContent");
+  if (!sheet || !contentEl) return;
+
+  if (titleEl) titleEl.textContent = "Monitoramento da Conta";
+  if (subEl) subEl.textContent = "Carregando histórico de denúncias e mural...";
+  contentEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-secondary);">Carregando...</div>`;
+  sheet.classList.add("open");
+
+  try {
+    const res = await apiRequest(`/api/v1/admin/users/${encodeURIComponent(userId)}`, { method: "GET" });
+    if (!res.ok || !res.data || !res.data.user) {
+      contentEl.innerHTML = `<div style="padding:16px; color:#dc2626;">${escapeHtmlSafe((res.data && res.data.message) || "Usuário não encontrado.")}</div>`;
+      return;
+    }
+    const u = res.data.user;
+    const reports = Array.isArray(res.data.reports) ? res.data.reports : [];
+    const posts = Array.isArray(res.data.mural_posts) ? res.data.mural_posts : [];
+    if (titleEl) titleEl.textContent = u.name;
+    if (subEl) subEl.textContent = `${u.email} • ${u.role === "admin" ? "Administrador" : "Morador"} • Cadastro em ${formatAdminDatePtBr(u.created_at)}`;
+
+    const reportsHtml = reports.length === 0
+      ? `<p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">Nenhuma denúncia registrada por este usuário.</p>`
+      : reports.map(r => `
+          <div class="app-card" style="padding:12px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="badge-pill" style="margin:0;">#${escapeHtmlSafe(r.protocol)} • ${escapeHtmlSafe(r.status_label || r.status)}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="card-action-edit-btn" onclick="adminJumpEditReport('${escapeHtmlSafe(r.protocol)}')">Editar</button>
+                <button type="button" class="pill-btn admin-btn-danger" style="padding:3px 8px;" onclick="adminDeleteReportFromMonitor('${escapeHtmlSafe(r.protocol)}')">Excluir</button>
+              </div>
+            </div>
+            <strong style="font-size:calc(0.84rem * var(--font-scale)); display:block;">${escapeHtmlSafe(r.incident_type)}</strong>
+            <span style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-secondary); display:block;">${escapeHtmlSafe(r.location)}${r.neighborhood ? ` — ${escapeHtmlSafe(r.neighborhood)}` : ""}</span>
+            <p style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-muted); margin-top:4px;">${escapeHtmlSafe(r.description)}</p>
+          </div>
+        `).join("");
+
+    const postsHtml = posts.length === 0
+      ? `<p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-muted);">Nenhuma publicação no mural feita por este usuário.</p>`
+      : posts.map(p => `
+          <div class="app-card" style="padding:12px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="badge-pill" style="margin:0;">${escapeHtmlSafe(p.tema)} • ${escapeHtmlSafe(p.bairro || "Guarujá")}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="card-action-edit-btn" onclick="adminJumpEditMural(${Number(p.id)})">Editar</button>
+                <button type="button" class="pill-btn admin-btn-danger" style="padding:3px 8px;" onclick="adminDeleteMuralFromMonitor(${Number(p.id)})">Excluir</button>
+              </div>
+            </div>
+            <p style="font-size:calc(0.8rem * var(--font-scale)); color:var(--text-secondary);">${escapeHtmlSafe(p.texto)}</p>
+          </div>
+        `).join("");
+
+    contentEl.innerHTML = `
+      <div class="admin-monitor-grid">
+        <div class="admin-monitor-stat"><span>Bairro</span><strong>${escapeHtmlSafe(u.neighborhood || "Não informado")}</strong></div>
+        <div class="admin-monitor-stat"><span>Perfil</span><strong>${u.role === "admin" ? "Administrador" : "Morador"}</strong></div>
+        <div class="admin-monitor-stat"><span>Acessibilidade</span><strong>${escapeHtmlSafe(summarizeAccessibilityPrefs(u.accessibility_prefs))}</strong></div>
+        <div class="admin-monitor-stat"><span>Atividade</span><strong>${reports.length} denúncia(s) • ${posts.length} post(s)</strong></div>
+      </div>
+
+      <div class="admin-monitor-section">
+        <h4>Denúncias registradas (${reports.length})</h4>
+        ${reportsHtml}
+      </div>
+
+      <div class="admin-monitor-section">
+        <h4>Publicações no Mural (${posts.length})</h4>
+        ${postsHtml}
+      </div>
+    `;
+  } catch (_) {
+    contentEl.innerHTML = `<div style="padding:16px; color:#dc2626;">Erro de rede ao carregar detalhes da conta.</div>`;
+  }
+}
+
+function closeAdminMonitorSheet() {
+  const sheet = document.getElementById("adminUserMonitorSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+async function adminJumpEditReport(protocol) {
+  closeAdminMonitorSheet();
+  await syncBackendDenuncias();
+  const target = denunciasHistory.find(d => d.protocolo === protocol);
+  if (target) {
+    openAppScreen("denuncias");
+    setTimeout(() => editDenuncia(target.id), 120);
+  } else {
+    showToast("Protocolo não encontrado na listagem atual.");
+  }
+}
+
+async function adminDeleteReportFromMonitor(protocol) {
+  if (!confirm(`Excluir definitivamente a denúncia #${protocol}?`)) return;
+  const res = await apiRequest(`/api/v1/reports/${encodeURIComponent(protocol)}`, { method: "DELETE" });
+  if (res.ok) {
+    showToast(`Denúncia #${protocol} excluída.`);
+    await syncBackendDenuncias();
+    await loadAdminUsers(false);
+    if (adminMonitoredUserId) openAdminMonitorUser(adminMonitoredUserId);
+  } else {
+    showToast((res.data && res.data.message) || "Não foi possível excluir a denúncia.");
+  }
+}
+
+async function adminJumpEditMural(postId) {
+  closeAdminMonitorSheet();
+  await syncBackendMural();
+  const target = communityData.find(p => Number(p.id) === Number(postId) || Number(p.backendId) === Number(postId));
+  if (target) {
+    openAppScreen("comunidade");
+    setTimeout(() => editCommunityPost(target.id), 120);
+  } else {
+    showToast("Publicação não encontrada no mural.");
+  }
+}
+
+async function adminDeleteMuralFromMonitor(postId) {
+  if (!confirm("Excluir definitivamente esta publicação do Mural?")) return;
+  const res = await apiRequest(`/api/v1/mural/${encodeURIComponent(postId)}`, { method: "DELETE" });
+  if (res.ok) {
+    showToast("Publicação removida do mural.");
+    await syncBackendMural();
+    await loadAdminUsers(false);
+    if (adminMonitoredUserId) openAdminMonitorUser(adminMonitoredUserId);
+  } else {
+    showToast((res.data && res.data.message) || "Não foi possível excluir a publicação.");
+  }
+}
+
+function openAdminEditUser(userId) {
+  if (!isCurrentUserAdmin()) return;
+  const u = adminUsersCache.find(item => String(item.id) === String(userId));
+  if (!u) return;
+  document.getElementById("adminEditUserId").value = u.id;
+  document.getElementById("adminEditUserName").value = u.name || "";
+  document.getElementById("adminEditUserEmail").value = u.email || "";
+  setBairroSelectValue("adminEditUserBairroSelect", "adminEditUserBairroOutroWrap", "adminEditUserBairroOutro", u.neighborhood || "Centro");
+  document.getElementById("adminEditUserRole").value = u.role === "admin" ? "admin" : "citizen";
+  document.getElementById("adminUserEditSheet").classList.add("open");
+}
+
+function closeAdminEditUserSheet() {
+  const sheet = document.getElementById("adminUserEditSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+async function handleAdminEditUserSubmit(e) {
+  e.preventDefault();
+  if (!isCurrentUserAdmin()) return;
+  const userId = document.getElementById("adminEditUserId").value;
+  const name = (document.getElementById("adminEditUserName").value || "").trim();
+  const email = (document.getElementById("adminEditUserEmail").value || "").trim();
+  const neighborhood = getBairroSelectValue("adminEditUserBairroSelect", "adminEditUserBairroOutro");
+  const role = document.getElementById("adminEditUserRole").value;
+
+  if (!userId || !name || !email || !neighborhood) {
+    showToast("Preencha nome, e-mail e bairro.");
+    return;
+  }
+
+  const res = await apiRequest(`/api/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    body: JSON.stringify({ name, email, neighborhood, role })
+  });
+  if (!res.ok) {
+    showToast((res.data && res.data.message) || "Não foi possível atualizar o usuário.");
+    return;
+  }
+
+  if (currentUser && String(currentUser.id) === String(userId) && res.data && res.data.user) {
+    currentUser.nome = res.data.user.name;
+    currentUser.email = res.data.user.email;
+    currentUser.documento = res.data.user.email;
+    currentUser.bairro = res.data.user.neighborhood;
+    currentUser.role = res.data.user.role;
+    setJsonStorage("cuidacao_user_session", currentUser);
+    syncUserInterfaceWithSession();
+  }
+
+  closeAdminEditUserSheet();
+  showToast("Dados do usuário atualizados com sucesso.");
+  await loadAdminUsers(false);
+}
+
+async function deleteAdminUser(userId) {
+  if (!isCurrentUserAdmin()) return;
+  const u = adminUsersCache.find(item => String(item.id) === String(userId));
+  if (!u) return;
+  if (String(u.id) === String(getCurrentUserId())) {
+    showToast("Você não pode excluir a própria conta administrativa logada.");
+    return;
+  }
+  const confirmed = confirm(
+    `Tem certeza que deseja excluir o usuário "${u.name}" (${u.email})?\n\nTodas as sessões, denúncias e publicações vinculadas a esta conta também serão removidas.`
+  );
+  if (!confirmed) return;
+
+  const res = await apiRequest(`/api/v1/admin/users/${encodeURIComponent(userId)}`, { method: "DELETE" });
+  if (!res.ok) {
+    showToast((res.data && res.data.message) || "Não foi possível excluir o usuário.");
+    return;
+  }
+  showToast(`Usuário "${u.name}" excluído com sucesso.`);
+  await loadAdminUsers(false);
+  await syncBackendDenuncias();
+  await syncBackendMural();
 }

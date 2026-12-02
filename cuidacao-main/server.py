@@ -10,6 +10,7 @@ import secrets
 import sqlite3
 import sys
 import time
+import unicodedata
 import warnings
 import xml.etree.ElementTree as ET
 from io import BytesIO
@@ -388,6 +389,59 @@ def demo_photo_bytes():
     buffer = BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+GUARUJA_NEIGHBORHOOD_COORDS = (
+    ("parque estuario", (-23.9372, -46.2778)),
+    ("estuario", (-23.9372, -46.2778)),
+    ("pereque", (-23.9364, -46.1836)),
+    ("vicente de carvalho", (-23.9401, -46.2882)),
+    ("paecara", (-23.9438, -46.2865)),
+    ("pitangueiras", (-23.9936, -46.2564)),
+    ("centro", (-23.9932, -46.2568)),
+    ("enseada", (-23.9828, -46.2294)),
+    ("vila maia", (-23.9895, -46.2635)),
+    ("asturias", (-24.0068, -46.2645)),
+    ("tombo", (-24.0145, -46.2738)),
+    ("santa rosa", (-23.9852, -46.2764)),
+    ("santo antonio", (-23.9869, -46.2695)),
+    ("morrinhos", (-23.9628, -46.2590)),
+    ("pernambuco", (-23.9634, -46.1889)),
+    ("jardim boa esperanca", (-23.9462, -46.2748)),
+    ("boa esperanca", (-23.9462, -46.2748)),
+    ("vila ligia", (-23.9794, -46.2722)),
+    ("vila julia", (-23.9721, -46.2455)),
+    ("vila baiana", (-23.9756, -46.2408)),
+    ("jardim virginia", (-23.9788, -46.2192)),
+    ("jardim tejereba", (-23.9859, -46.2368)),
+    ("conceicaozinha", (-23.9312, -46.2924)),
+    ("mar e ceu", (-23.9542, -46.1972)),
+    ("praia branca", (-23.8648, -46.1496)),
+)
+
+
+def _normalize_ascii_lower(value):
+    text = str(value or "").strip().lower()
+    normalized = unicodedata.normalize("NFD", text)
+    return "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+
+
+def resolve_guaruja_neighborhood_coords(neighborhood="", location=""):
+    combined = f"{neighborhood or ''} {location or ''}"
+    lat_lng_match = re.search(r"lat:\s*(-?\d+\.\d+)\s*,\s*lng:\s*(-?\d+\.\d+)", combined, re.I)
+    if lat_lng_match:
+        try:
+            lat = float(lat_lng_match.group(1))
+            lng = float(lat_lng_match.group(2))
+            if -90 <= lat <= 90 and -180 <= lng <= 180:
+                return round(lat, 6), round(lng, 6)
+        except ValueError:
+            pass
+    haystack = _normalize_ascii_lower(combined)
+    for key, coords in GUARUJA_NEIGHBORHOOD_COORDS:
+        if key in haystack:
+            return coords
+    return (-23.9932, -46.2564)
 
 
 def distance_meters(latitude_a, longitude_a, latitude_b, longitude_b):
@@ -860,6 +914,13 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             (report["user_id"],),
         ).fetchone()
         result = dict(report)
+        if result.get("latitude") is None or result.get("longitude") is None:
+            fb_lat, fb_lng = resolve_guaruja_neighborhood_coords(
+                result.get("neighborhood", ""),
+                result.get("location", ""),
+            )
+            result["latitude"] = fb_lat
+            result["longitude"] = fb_lng
         result["autor_id"] = report["user_id"]
         result["author_name"] = author["name"] if author else ""
         result["author_email"] = author["email"] if author else ""
@@ -1176,6 +1237,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
                 self.error_json(400, "As coordenadas informadas são inválidas.")
                 return
+        else:
+            latitude, longitude = resolve_guaruja_neighborhood_coords(neighborhood, location)
         if photo and len(photo[0]) > MAX_PHOTO_SIZE:
             self.error_json(413, "A fotografia deve ter no máximo 5 MB.")
             return
@@ -1392,6 +1455,9 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if not 3 <= len(description) <= 2000:
                 self.error_json(400, "A descrição deve ter de 3 a 2000 caracteres.")
                 return
+
+            if latitude is None or longitude is None:
+                latitude, longitude = resolve_guaruja_neighborhood_coords(neighborhood, location)
 
             new_status = report["status"]
             if "status" in payload and session["role"] == "admin":
@@ -1722,6 +1788,214 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             },
         )
 
+    def admin_user_payload(self, row, reports_count=0, mural_count=0):
+        prefs = parse_accessibility_prefs(row["accessibility_prefs"] if "accessibility_prefs" in row.keys() else "{}")
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "email": row["email"],
+            "neighborhood": row["neighborhood"],
+            "role": row["role"],
+            "created_at": row["created_at"],
+            "accessibility_prefs": prefs,
+            "reports_count": int(reports_count or 0),
+            "mural_count": int(mural_count or 0),
+        }
+
+    def handle_admin_list_users(self, session):
+        with database_connection(DATABASE_PATH) as connection:
+            rows = connection.execute(
+                """
+                SELECT
+                  u.id,
+                  u.name,
+                  u.email,
+                  u.neighborhood,
+                  u.role,
+                  u.accessibility_prefs,
+                  u.created_at,
+                  (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id) AS reports_count,
+                  (SELECT COUNT(*) FROM community_posts p WHERE p.user_id = u.id) AS mural_count
+                FROM users u
+                ORDER BY u.created_at DESC, u.name ASC
+                """
+            ).fetchall()
+            total_reports = connection.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
+            total_mural = connection.execute("SELECT COUNT(*) FROM community_posts").fetchone()[0]
+            users = [
+                self.admin_user_payload(row, row["reports_count"], row["mural_count"])
+                for row in rows
+            ]
+        admins_count = sum(1 for u in users if u["role"] == "admin")
+        citizens_count = len(users) - admins_count
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "count": len(users),
+                "summary": {
+                    "total_users": len(users),
+                    "admins_count": admins_count,
+                    "citizens_count": citizens_count,
+                    "total_reports": int(total_reports),
+                    "total_mural_posts": int(total_mural),
+                },
+                "data": users,
+                "users": users,
+            },
+        )
+
+    def handle_admin_get_user(self, user_id, session):
+        with database_connection(DATABASE_PATH) as connection:
+            user_row = connection.execute(
+                """
+                SELECT id, name, email, neighborhood, role, accessibility_prefs, created_at
+                FROM users
+                WHERE id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            if not user_row:
+                self.error_json(404, "Usuário não encontrado.")
+                return
+            report_rows = connection.execute(
+                "SELECT * FROM reports WHERE user_id = ? ORDER BY created_at DESC",
+                (user_id,),
+            ).fetchall()
+            reports = [self.report_payload(connection, r) for r in report_rows]
+            mural_rows = connection.execute(
+                "SELECT * FROM community_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+                (user_id,),
+            ).fetchall()
+            mural_posts = [self.mural_payload(p) for p in mural_rows]
+            user_data = self.admin_user_payload(user_row, len(reports), len(mural_posts))
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "user": user_data,
+                "reports": reports,
+                "mural_posts": mural_posts,
+            },
+        )
+
+    def handle_admin_update_user(self, user_id, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json()
+        if payload is None:
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            existing = connection.execute(
+                "SELECT id, name, email, neighborhood, role, accessibility_prefs, created_at FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+            if not existing:
+                self.error_json(404, "Usuário não encontrado.")
+                return
+
+            name = str(payload.get("name", existing["name"])).strip()
+            email = normalized_email(str(payload.get("email", existing["email"])))
+            neighborhood = str(payload.get("neighborhood", existing["neighborhood"])).strip()
+            role = str(payload.get("role", existing["role"])).strip().lower()
+
+            if not 2 <= len(name) <= 120:
+                self.error_json(400, "O nome deve ter entre 2 e 120 caracteres.")
+                return
+            if not valid_email(email):
+                self.error_json(400, "Informe um e-mail válido.")
+                return
+            if len(neighborhood) > 100:
+                self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
+                return
+            if role not in {"citizen", "admin"}:
+                self.error_json(400, "Perfil inválido. Use 'citizen' ou 'admin'.")
+                return
+
+            if user_id == session["id"] and role != "admin":
+                admin_count = connection.execute(
+                    "SELECT COUNT(*) FROM users WHERE role = 'admin'"
+                ).fetchone()[0]
+                if admin_count <= 1:
+                    self.error_json(400, "Não é possível rebaixar o único administrador do sistema.")
+                    return
+
+            duplicate = connection.execute(
+                "SELECT id FROM users WHERE email = ? COLLATE NOCASE AND id != ?",
+                (email, user_id),
+            ).fetchone()
+            if duplicate:
+                self.error_json(409, "Já existe outro usuário cadastrado com este e-mail.")
+                return
+
+            connection.execute(
+                """
+                UPDATE users
+                SET name = ?, email = ?, neighborhood = ?, role = ?
+                WHERE id = ?
+                """,
+                (name, email, neighborhood, role, user_id),
+            )
+            updated = connection.execute(
+                """
+                SELECT
+                  u.id, u.name, u.email, u.neighborhood, u.role, u.accessibility_prefs, u.created_at,
+                  (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id) AS reports_count,
+                  (SELECT COUNT(*) FROM community_posts p WHERE p.user_id = u.id) AS mural_count
+                FROM users u WHERE u.id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+            user_data = self.admin_user_payload(updated, updated["reports_count"], updated["mural_count"])
+        self.send_json(200, {"status": "success", "user": user_data})
+
+    def handle_admin_delete_user(self, user_id, session):
+        if not self.require_csrf(session):
+            return
+        if user_id == session["id"]:
+            self.error_json(400, "Você não pode excluir a própria conta administrativa logada.")
+            return
+        files_to_remove = []
+        with database_connection(DATABASE_PATH) as connection:
+            existing = connection.execute(
+                "SELECT id, email, role, avatar_storage_key FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+            if not existing:
+                self.error_json(404, "Usuário não encontrado.")
+                return
+            if existing["role"] == "admin":
+                admin_count = connection.execute(
+                    "SELECT COUNT(*) FROM users WHERE role = 'admin'"
+                ).fetchone()[0]
+                if admin_count <= 1:
+                    self.error_json(400, "Não é possível excluir o único administrador do sistema.")
+                    return
+            if existing["avatar_storage_key"]:
+                files_to_remove.append(existing["avatar_storage_key"])
+            photo_rows = connection.execute(
+                """
+                SELECT rp.storage_key
+                FROM report_photos rp
+                JOIN reports r ON r.id = rp.report_id
+                WHERE r.user_id = ?
+                """,
+                (user_id,),
+            ).fetchall()
+            for prow in photo_rows:
+                if prow["storage_key"]:
+                    files_to_remove.append(prow["storage_key"])
+            # Remove denúncias do usuário antes para respeitar ON DELETE RESTRICT
+            connection.execute("DELETE FROM reports WHERE user_id = ?", (user_id,))
+            connection.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+            connection.execute("DELETE FROM community_posts WHERE user_id = ?", (user_id,))
+            connection.execute("DELETE FROM notifications WHERE user_id = ?", (user_id,))
+            connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        for storage_key in files_to_remove:
+            if storage_key and storage_key != DEMO_PHOTO_KEY:
+                (UPLOAD_ROOT / storage_key).unlink(missing_ok=True)
+        self.send_json(200, {"status": "success", "deleted": user_id})
+
     def do_OPTIONS(self):
         path = unquote(urlsplit(self.path).path)
         origin = self.headers.get("Origin", "").rstrip("/")
@@ -1892,6 +2166,17 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 result = [self.report_payload(connection, report) for report in reports]
             self.send_json(200, {"status": "success", "count": len(result), "data": result})
             return
+        if path == "/api/v1/admin/users":
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_list_users(session)
+            return
+        admin_user_match = re.fullmatch(r"/api/v1/admin/users/([^/]+)", path)
+        if admin_user_match:
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_get_user(admin_user_match.group(1), session)
+            return
         if path == "/api/v1/notifications":
             session = self.require_session()
             if not session:
@@ -2003,6 +2288,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if session:
                 self.handle_update_mural(mural_match.group(1), session)
             return
+        admin_user_match = re.fullmatch(r"/api/v1/admin/users/([^/]+)", path)
+        if admin_user_match:
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_update_user(admin_user_match.group(1), session)
+            return
         match = re.fullmatch(r"/api/v1/admin/reports/([A-Z0-9-]+)/status", path)
         if not match:
             self.error_json(404, "Endpoint não encontrado.")
@@ -2035,6 +2326,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if session:
                 self.handle_update_mural(mural_match.group(1), session)
             return
+        admin_user_match = re.fullmatch(r"/api/v1/admin/users/([^/]+)", path)
+        if admin_user_match:
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_update_user(admin_user_match.group(1), session)
+            return
         self.error_json(404, "Endpoint não encontrado.")
 
     def do_DELETE(self):
@@ -2050,6 +2347,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             session = self.require_session()
             if session:
                 self.handle_delete_mural(mural_match.group(1), session)
+            return
+        admin_user_match = re.fullmatch(r"/api/v1/admin/users/([^/]+)", path)
+        if admin_user_match:
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_delete_user(admin_user_match.group(1), session)
             return
         self.error_json(404, "Endpoint não encontrado.")
 

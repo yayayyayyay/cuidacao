@@ -308,12 +308,16 @@ class ApiTests(unittest.TestCase):
         self.assertIn('id="headerProfileBtn"', page)
         self.assertIn('id="a11ySyncStatus"', page)
         self.assertIn('id="mobile-map"', page)
+        self.assertIn('id="mapProximityInput"', page)
+        self.assertIn('id="mapBairroFilter"', page)
+        self.assertIn('id="navAdminUsers"', page)
+        self.assertIn('id="screen-admin-usuarios"', page)
         self.assertIn('id="btnMapBaseLayer"', page)
         self.assertIn('href="manifest.json"', page)
         self.assertIn('id="denunciaCepDropdown"', page)
         self.assertIn("Perequê", page)
-        self.assertIn('style.css?v=20261202-desktop', page)
-        self.assertIn('script.js?v=20261202-desktop', page)
+        self.assertIn('style.css?v=20261202-v3', page)
+        self.assertIn('script.js?v=20261202-v3', page)
         self.assertNotIn('id="kaue-map-frame"', page)
         self.assertNotIn("Ecossistema Integrado", page)
         self.assertNotIn("mobile-device", page)
@@ -1116,6 +1120,186 @@ class ApiTests(unittest.TestCase):
                 second = json.load(resp2)
             self.assertTrue(second["cached"])
             self.assertEqual(mocked.call_count, 1)
+
+    def test_report_creation_always_persists_valid_coordinates_for_map(self):
+        reg = self.register_user(email="mapreport@example.test", name="Morador Pereque")
+        headers = {
+            "Authorization": f"Bearer {reg['token']}",
+            "X-CSRF-Token": reg["csrfToken"],
+        }
+        status, created, _ = self.request(
+            self.make_opener(),
+            "/api/v1/reports",
+            method="POST",
+            headers=headers,
+            payload={
+                "category": "ambiental",
+                "incident_type": "Descarte irregular de resíduos sólidos ou entulho",
+                "location": "Av. Rio Amazonas, 200",
+                "neighborhood": "Perequê",
+                "description": "Entulho obstruindo a calçada próximo à esquina principal.",
+            },
+        )
+        self.assertEqual(status, 201, created)
+        rep = created["data"]
+        self.assertIsNotNone(rep["latitude"])
+        self.assertIsNotNone(rep["longitude"])
+        self.assertAlmostEqual(rep["latitude"], -23.9364, places=3)
+        self.assertAlmostEqual(rep["longitude"], -46.1836, places=3)
+
+        # GET /api/v1/reports returns valid coordinates for all reports
+        status, listed, _ = self.request(
+            self.make_opener(),
+            "/api/v1/reports",
+            headers={"Authorization": f"Bearer {reg['token']}"},
+        )
+        self.assertEqual(status, 200, listed)
+        self.assertEqual(listed["count"], 1)
+        for item in listed["data"]:
+            self.assertIsInstance(item["latitude"], (int, float))
+            self.assertIsInstance(item["longitude"], (int, float))
+
+    def test_admin_users_crud_permissions_and_self_protection(self):
+        # Temp DBs are not seeded by default; seed the startup admin/morador accounts explicitly.
+        database.initialize_database(self.db_path, seed_defaults=True)
+
+        # 1. Unauthenticated -> 401
+        status, _, _ = self.request(self.make_opener(), "/api/v1/admin/users")
+        self.assertEqual(status, 401)
+
+        # 2. Citizen -> 403
+        cit = self.register_user(email="cidadao.teste@example.test", name="Cidadão Teste")
+        cit_headers = {
+            "Authorization": f"Bearer {cit['token']}",
+            "X-CSRF-Token": cit["csrfToken"],
+        }
+        status, _, _ = self.request(self.make_opener(), "/api/v1/admin/users", headers=cit_headers)
+        self.assertEqual(status, 403)
+        status, _, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{cit['user']['id']}",
+            method="DELETE",
+            headers=cit_headers,
+        )
+        self.assertEqual(status, 403)
+
+        # Create a report and a mural post owned by citizen so we verify FK-safe user deletion
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/reports",
+            method="POST",
+            headers=cit_headers,
+            payload={
+                "category": "ambiental",
+                "incident_type": "Descarte irregular de resíduos sólidos ou entulho",
+                "location": "Rua Teste 100",
+                "neighborhood": "Perequê",
+                "description": "Relato criado para validar monitoramento e exclusão segura.",
+            },
+        )
+        self.assertEqual(status, 201)
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/mural",
+            method="POST",
+            headers=cit_headers,
+            payload={
+                "tema": "Ação Comunitária",
+                "bairro": "Perequê",
+                "texto": "Postagem de teste para monitoramento do administrador.",
+            },
+        )
+        self.assertEqual(status, 201)
+
+        # 3. Login as seeded Admin
+        status, admin_login, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/login",
+            method="POST",
+            payload={"email": "admin@cuidacao.org.br", "password": "cuidacao2026"},
+        )
+        self.assertEqual(status, 200, admin_login)
+        admin_id = admin_login["user"]["id"]
+        admin_headers = {
+            "Authorization": f"Bearer {admin_login['token']}",
+            "X-CSRF-Token": admin_login["csrfToken"],
+        }
+
+        # 4. List users (no password_hash exposed, counts accurate)
+        status, users_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/admin/users",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 200, users_body)
+        self.assertGreaterEqual(users_body["count"], 3)
+        found_cit = next(u for u in users_body["users"] if u["id"] == cit["user"]["id"])
+        self.assertNotIn("password_hash", found_cit)
+        self.assertEqual(found_cit["reports_count"], 1)
+        self.assertEqual(found_cit["mural_count"], 1)
+
+        # 5. Monitor user detail endpoint returns reports and mural posts
+        status, detail, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{cit['user']['id']}",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 200, detail)
+        self.assertEqual(len(detail["reports"]), 1)
+        self.assertEqual(len(detail["mural_posts"]), 1)
+
+        # 6. Edit citizen via Admin
+        status, updated, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{cit['user']['id']}",
+            method="PUT",
+            headers=admin_headers,
+            payload={
+                "name": "Cidadão Editado",
+                "email": "cidadao.editado@example.test",
+                "neighborhood": "Perequê",
+                "role": "citizen",
+            },
+        )
+        self.assertEqual(status, 200, updated)
+        self.assertEqual(updated["user"]["name"], "Cidadão Editado")
+        self.assertEqual(updated["user"]["neighborhood"], "Perequê")
+
+        # 7. Admin cannot demote self when last admin, nor delete self
+        status, _, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{admin_id}",
+            method="PATCH",
+            headers=admin_headers,
+            payload={"role": "citizen"},
+        )
+        self.assertEqual(status, 400)
+
+        status, _, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{admin_id}",
+            method="DELETE",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 400)
+
+        # 8. Admin deletes citizen cleanly (with reports + mural posts linked -> no FK error)
+        status, deleted, _ = self.request(
+            self.make_opener(),
+            f"/api/v1/admin/users/{cit['user']['id']}",
+            method="DELETE",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 200, deleted)
+        self.assertEqual(deleted["deleted"], cit["user"]["id"])
+
+        status, after_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/admin/users",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 200)
+        self.assertFalse(any(u["id"] == cit["user"]["id"] for u in after_body["users"]))
 
 
 class ImageValidationTests(unittest.TestCase):

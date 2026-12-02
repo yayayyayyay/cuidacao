@@ -29,7 +29,7 @@
   <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <!-- Estilos do Portal Web (cache busting) -->
-  <link rel="stylesheet" href="style.css?v=20261202-desktop" />
+  <link rel="stylesheet" href="style.css?v=20261202-v3" />
 </head>
 <body>
 
@@ -265,6 +265,11 @@
       <button type="button" class="nav-tab" data-tab="configuracoes" onclick="openAppScreen('configuracoes')">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Perfil</span>
+      </button>
+
+      <button type="button" id="navAdminUsers" class="nav-tab nav-tab-admin" data-tab="admin-usuarios" onclick="openAppScreen('admin-usuarios')" style="display:none;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="nav-admin-label">Usuários <em class="nav-admin-pill">Admin</em></span>
       </button>
     </nav>
 
@@ -814,24 +819,108 @@
           </div>
 
           <div class="map-toolbar-card app-card">
-            <div class="map-top-controls-row">
-              <div class="search-box" style="margin-bottom:0; flex:1; min-width:220px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input
-                  type="search"
-                  id="mapSearchInput"
-                  class="search-input"
-                  placeholder="Buscar UBS, farmácia, ONG ou bairro (ex.: Perequê)..."
-                  aria-label="Buscar no mapa"
-                  oninput="handleMapSearchInput(this.value)"
-                />
-                <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca do mapa">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            <!-- DUAS BARRAS DE PESQUISA LADO A LADO NO DESKTOP -->
+            <div class="map-dual-search-grid">
+              <!-- Barra 1: Buscar local específico -->
+              <div class="map-search-field">
+                <label for="mapSearchInput" class="map-search-label">Buscar local específico</label>
+                <div class="search-box" style="margin-bottom:0;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                   </svg>
-                </button>
+                  <input
+                    type="search"
+                    id="mapSearchInput"
+                    class="search-input"
+                    placeholder="Buscar farmácia, ONG, UBS ou serviço específico..."
+                    aria-label="Buscar farmácia, ONG, UBS ou serviço específico"
+                    oninput="handleMapSearchInput(this.value)"
+                  />
+                  <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca de local">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Barra 2: Perto de um endereço ou CEP (+ GPS) -->
+              <div class="map-search-field">
+                <label for="mapProximityInput" class="map-search-label">Perto de um endereço ou CEP</label>
+                <div class="map-proximity-row">
+                  <div class="cep-autocomplete-wrap" style="flex:1; min-width:0;">
+                    <div class="search-box" style="margin-bottom:0;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                      </svg>
+                      <input
+                        type="search"
+                        id="mapProximityInput"
+                        class="search-input"
+                        placeholder="Seu endereço ou CEP (casa, trabalho...) para ver os mais próximos"
+                        aria-label="Seu endereço ou CEP para ver os locais mais próximos"
+                        autocomplete="off"
+                        oninput="handleMapProximityInput(this.value)"
+                        onkeydown="handleMapProximityKeydown(event)"
+                      />
+                    </div>
+                    <div id="mapProximityDropdown" class="cep-autocomplete-dropdown" style="display:none;" role="listbox" aria-label="Sugestões de endereço ou CEP no mapa"></div>
+                  </div>
+                  <button type="button" id="btnMapMyLocation" class="btn-main map-gps-btn" onclick="locateUserOnMap()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                    </svg>
+                    <span>Usar meu GPS</span>
+                  </button>
+                  <button type="button" id="btnMapClearProximity" class="btn-outline map-clear-prox-btn" onclick="clearMapProximity()" style="display:none;">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra ativa de proximidade (Raio + Ponto de referência) -->
+            <div id="mapProximityBar" class="map-proximity-active-bar" style="display:none;">
+              <div class="map-proximity-ref-text">
+                <span class="map-ref-dot"></span>
+                <span id="mapProximityRefLabel">Ponto de referência ativo</span>
+              </div>
+              <div class="map-radius-pills" role="group" aria-label="Raio de proximidade no mapa">
+                <span style="font-size:calc(0.72rem * var(--font-scale)); font-weight:700; color:var(--text-secondary);">Raio:</span>
+                <button type="button" class="pill-btn active" data-mapradius="2000" onclick="setMapProximityRadius(2000, this)">2 km</button>
+                <button type="button" class="pill-btn" data-mapradius="5000" onclick="setMapProximityRadius(5000, this)">5 km</button>
+                <button type="button" class="pill-btn" data-mapradius="0" onclick="setMapProximityRadius(0, this)">Todos por distância</button>
+              </div>
+            </div>
+
+            <!-- Filtros: Bairro + Controles rápidos + Categorias -->
+            <div class="map-filters-bar">
+              <div class="map-bairro-filter-wrap">
+                <label for="mapBairroFilter" class="map-search-label" style="margin-bottom:0;">Bairro:</label>
+                <select id="mapBairroFilter" class="form-input map-bairro-select" onchange="handleMapBairroFilterChange()">
+                  <option value="">Todos os bairros</option>
+                  <option value="Perequê">Perequê</option>
+                  <option value="Parque Estuário">Parque Estuário</option>
+                  <option value="Pitangueiras">Pitangueiras</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Enseada">Enseada</option>
+                  <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+                  <option value="Paecara">Paecara</option>
+                  <option value="Vila Maia">Vila Maia</option>
+                  <option value="Astúrias">Astúrias</option>
+                  <option value="Tombo">Tombo</option>
+                  <option value="Santa Rosa">Santa Rosa</option>
+                  <option value="Santo Antônio">Santo Antônio</option>
+                  <option value="Morrinhos">Morrinhos</option>
+                  <option value="Pernambuco">Pernambuco</option>
+                  <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+                  <option value="Vila Lígia">Vila Lígia</option>
+                  <option value="Vila Júlia">Vila Júlia</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <div id="mapBairroFilterOutroWrap" style="display:none;">
+                  <input type="text" id="mapBairroFilterOutro" class="form-input map-bairro-select" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="handleMapBairroOutroInput()" />
+                </div>
               </div>
 
               <div class="map-controls-toolbar" style="margin-bottom:0;">
@@ -842,12 +931,6 @@
                 <button type="button" id="btnMapTogglePharmacies" class="map-ctrl-chip active" onclick="toggleMapPharmaciesVisible()" aria-pressed="true">
                   <span class="map-ctrl-dot" style="background:#059669;"></span>
                   <span>Farmácias visíveis</span>
-                </button>
-                <button type="button" id="btnMapMyLocation" class="map-ctrl-chip" onclick="locateUserOnMap()">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-                  </svg>
-                  <span>Minha localização</span>
                 </button>
                 <button type="button" id="btnMapBaseLayer" class="map-ctrl-chip active" onclick="toggleMapBaseLayer()" title="Alternar entre Satélite Esri e Mapa de Ruas">
                   <span id="mapBaseLayerLabel">Satélite HD</span>
@@ -861,7 +944,7 @@
               <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
               <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
               <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
-              <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Ocorrências</button>
+              <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Denúncias</button>
             </div>
           </div>
 
@@ -873,7 +956,7 @@
                 <span><i style="background:#059669;"></i>Farmácia Popular</span>
                 <span><i style="background:#0d9488;"></i>Meio Ambiente</span>
                 <span><i style="background:#d97706;"></i>Proteção Animal</span>
-                <span><i style="background:#dc2626;"></i>Ocorrência</span>
+                <span><i style="background:#dc2626;"></i>Denúncias</span>
               </div>
             </div>
 
@@ -1090,7 +1173,152 @@
         </div>
       </section>
 
+      <!-- ==================== TELA 7: PAINEL ADMIN — GESTÃO E MONITORAMENTO DE USUÁRIOS ==================== -->
+      <section id="screen-admin-usuarios" class="app-screen">
+        <div class="screen-bounded">
+          <div class="screen-header-bar screen-header-split">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2>Gestão e Monitoramento de Usuários</h2>
+                <span class="badge-pill" style="margin:0;">Área Administrativa</span>
+              </div>
+              <p class="screen-subtitle">Consulte contas cadastradas no SQLite, monitore denúncias e publicações no mural, edite perfis ou remova usuários.</p>
+            </div>
+            <button type="button" class="btn-outline" style="width:auto;" onclick="loadAdminUsers(true)">Atualizar lista</button>
+          </div>
+
+          <!-- Cards de Resumo KPI -->
+          <div class="admin-kpi-grid">
+            <div class="app-card admin-kpi-card">
+              <span class="admin-kpi-label">Total de Usuários</span>
+              <strong id="adminStatTotalUsers" class="admin-kpi-value">—</strong>
+            </div>
+            <div class="app-card admin-kpi-card">
+              <span class="admin-kpi-label">Administradores</span>
+              <strong id="adminStatAdmins" class="admin-kpi-value">—</strong>
+            </div>
+            <div class="app-card admin-kpi-card">
+              <span class="admin-kpi-label">Moradores</span>
+              <strong id="adminStatCitizens" class="admin-kpi-value">—</strong>
+            </div>
+            <div class="app-card admin-kpi-card">
+              <span class="admin-kpi-label">Denúncias Ativas</span>
+              <strong id="adminStatReports" class="admin-kpi-value">—</strong>
+            </div>
+            <div class="app-card admin-kpi-card">
+              <span class="admin-kpi-label">Posts no Mural</span>
+              <strong id="adminStatMural" class="admin-kpi-value">—</strong>
+            </div>
+          </div>
+
+          <!-- Barra de Busca e Filtro por Perfil -->
+          <div class="app-card filter-bar-row">
+            <div class="search-box" style="margin-bottom:0; flex:1; min-width:240px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                id="adminUsersSearchInput"
+                class="search-input"
+                placeholder="Buscar por nome, e-mail ou bairro..."
+                aria-label="Buscar usuários por nome, e-mail ou bairro"
+                oninput="renderAdminUsersList()"
+              />
+            </div>
+            <div class="pill-row" style="margin-bottom:0;">
+              <button type="button" class="pill-btn active" data-adminrole="todos" onclick="setAdminUsersRoleFilter('todos', this)">Todos</button>
+              <button type="button" class="pill-btn" data-adminrole="admin" onclick="setAdminUsersRoleFilter('admin', this)">Administradores</button>
+              <button type="button" class="pill-btn" data-adminrole="citizen" onclick="setAdminUsersRoleFilter('citizen', this)">Moradores</button>
+            </div>
+          </div>
+
+          <!-- Lista / Tabela Desktop de Usuários -->
+          <div id="adminUsersListContainer"></div>
+        </div>
+      </section>
+
     </main>
+
+    <!-- ==================== MODAL ADMIN: MONITORAR USUÁRIO ==================== -->
+    <div id="adminUserMonitorSheet" class="inapp-sheet-backdrop" onclick="closeAdminMonitorSheet()">
+      <div class="inapp-sheet admin-modal-wide" onclick="event.stopPropagation()">
+        <div class="sheet-top-bar">
+          <div>
+            <h3 id="adminMonitorTitle" style="font-size:calc(1.02rem * var(--font-scale)); font-weight:800;">Monitoramento da Conta</h3>
+            <span id="adminMonitorSubtitle" style="font-size:calc(0.76rem * var(--font-scale)); color:var(--text-secondary);"></span>
+          </div>
+          <button type="button" class="sheet-close-btn" onclick="closeAdminMonitorSheet()" aria-label="Fechar monitoramento">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="adminMonitorContent"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL ADMIN: EDITAR USUÁRIO ==================== -->
+    <div id="adminUserEditSheet" class="inapp-sheet-backdrop" onclick="closeAdminEditUserSheet()">
+      <div class="inapp-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-top-bar">
+          <h3 style="font-size:calc(1.02rem * var(--font-scale)); font-weight:800;">Editar Usuário</h3>
+          <button type="button" class="sheet-close-btn" onclick="closeAdminEditUserSheet()" aria-label="Fechar edição">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <form id="adminEditUserForm" onsubmit="handleAdminEditUserSubmit(event)">
+          <input type="hidden" id="adminEditUserId" value="" />
+          <div class="form-field">
+            <label for="adminEditUserName">Nome Completo</label>
+            <input type="text" id="adminEditUserName" class="form-input" required minlength="2" maxlength="120" />
+          </div>
+          <div class="form-field">
+            <label for="adminEditUserEmail">E-mail</label>
+            <input type="email" id="adminEditUserEmail" class="form-input" required maxlength="160" />
+          </div>
+          <div class="form-field">
+            <label for="adminEditUserBairroSelect">Bairro</label>
+            <select id="adminEditUserBairroSelect" class="form-input" onchange="handleBairroSelectChange('adminEditUserBairroSelect', 'adminEditUserBairroOutroWrap', 'adminEditUserBairroOutro')">
+              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
+              <option value="Perequê">Perequê</option>
+              <option value="Parque Estuário">Parque Estuário</option>
+              <option value="Pitangueiras">Pitangueiras</option>
+              <option value="Centro">Centro</option>
+              <option value="Enseada">Enseada</option>
+              <option value="Vila Maia">Vila Maia</option>
+              <option value="Paecara">Paecara</option>
+              <option value="Astúrias">Astúrias</option>
+              <option value="Tombo">Tombo</option>
+              <option value="Santa Rosa">Santa Rosa</option>
+              <option value="Santo Antônio">Santo Antônio</option>
+              <option value="Morrinhos">Morrinhos</option>
+              <option value="Pernambuco">Pernambuco</option>
+              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
+              <option value="Vila Lígia">Vila Lígia</option>
+              <option value="Vila Júlia">Vila Júlia</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <div id="adminEditUserBairroOutroWrap" style="display:none; margin-top:6px;">
+              <input type="text" id="adminEditUserBairroOutro" class="form-input" placeholder="Digite o nome do bairro" maxlength="80" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="adminEditUserRole">Perfil de Acesso</label>
+            <select id="adminEditUserRole" class="form-input">
+              <option value="citizen">Morador (Padrão)</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="submit" class="btn-main" style="flex:1;">Salvar alterações</button>
+            <button type="button" class="btn-outline" style="width:auto;" onclick="closeAdminEditUserSheet()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- ==================== PAINEL DESLIZANTE DE NOTIFICAÇÕES ==================== -->
     <div id="notificationsSheet" class="inapp-sheet-backdrop" onclick="closeNotificationsSheet()">
@@ -1162,6 +1390,6 @@
   </div>
 
   <!-- Lógica do Portal Web (cache busting + defer) -->
-  <script defer src="script.js?v=20261202-desktop"></script>
+  <script defer src="script.js?v=20261202-v3"></script>
 </body>
 </html>

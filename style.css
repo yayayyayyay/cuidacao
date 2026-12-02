@@ -726,7 +726,8 @@ html[data-theme="high-contrast"] .profile-access-avatar {
   background: var(--nav-bg);
   border-top: 1px solid var(--border-color);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -2323,3 +2324,304 @@ html[data-theme="dark"] .a11y-opt-btn.active {
 .inapp-toast.show {
   display: flex;
 }
+
+/* ==========================================================================
+   13. MAPA: DUAS BARRAS DE PESQUISA, PROXIMIDADE E FILTRO DE BAIRRO
+   ========================================================================== */
+.map-dual-search-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 900px) {
+  .map-dual-search-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px;
+  }
+}
+
+.map-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.map-search-label {
+  font-size: calc(0.75rem * var(--font-scale));
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.map-proximity-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-gps-btn {
+  width: auto !important;
+  white-space: nowrap;
+  padding: 0 14px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  font-size: calc(0.8rem * var(--font-scale));
+}
+
+.map-clear-prox-btn {
+  width: auto !important;
+  white-space: nowrap;
+  padding: 0 12px !important;
+  min-height: 42px;
+}
+
+.map-proximity-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: rgba(37, 99, 235, 0.09);
+  border: 1px solid rgba(37, 99, 235, 0.30);
+}
+
+.map-proximity-ref-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(0.8rem * var(--font-scale));
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.map-ref-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+  flex-shrink: 0;
+}
+
+.map-radius-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.map-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.map-bairro-filter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-bairro-select {
+  width: auto !important;
+  min-width: 190px;
+  padding: 7px 10px !important;
+  font-size: calc(0.8rem * var(--font-scale)) !important;
+}
+
+/* ==========================================================================
+   14. PAINEL ADMIN — MONITORAMENTO E GESTÃO DE USUÁRIOS
+   ========================================================================== */
+.nav-admin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-admin-pill {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+@media (max-width: 1023px) {
+  .nav-admin-pill {
+    display: none;
+  }
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 760px) {
+  .admin-kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.admin-kpi-card {
+  margin-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.admin-kpi-label {
+  font-size: calc(0.73rem * var(--font-scale));
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.admin-kpi-value {
+  font-size: calc(1.5rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--brand-primary);
+  line-height: 1.15;
+}
+
+.admin-users-table-wrap {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.admin-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+}
+
+.admin-users-table th,
+.admin-users-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  font-size: calc(0.81rem * var(--font-scale));
+  vertical-align: middle;
+}
+
+.admin-users-table th {
+  background: var(--card-secondary);
+  color: var(--text-secondary);
+  font-size: calc(0.73rem * var(--font-scale));
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+}
+
+.admin-users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-users-table tbody tr:hover {
+  background: var(--card-bg-hover);
+}
+
+.admin-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: calc(0.7rem * var(--font-scale));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-role-badge.admin {
+  background: rgba(21, 153, 71, 0.16);
+  color: var(--brand-primary);
+  border: 1px solid rgba(21, 153, 71, 0.35);
+}
+
+.admin-role-badge.citizen {
+  background: var(--card-secondary);
+  color: var(--text-secondary);
+}
+
+.admin-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-btn-danger {
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.38) !important;
+}
+
+.admin-btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-modal-wide {
+  max-width: 780px !important;
+}
+
+.admin-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.admin-monitor-stat {
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.admin-monitor-stat span {
+  display: block;
+  font-size: calc(0.71rem * var(--font-scale));
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.admin-monitor-stat strong {
+  display: block;
+  font-size: calc(0.84rem * var(--font-scale));
+  color: var(--text-primary);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.admin-monitor-section {
+  margin-top: 14px;
+}
+
+.admin-monitor-section h4 {
+  font-size: calc(0.86rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
