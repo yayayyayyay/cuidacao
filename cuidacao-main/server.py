@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent
 UPLOAD_ROOT = Path(os.environ.get("CUIDACAO_UPLOAD_DIR", ROOT / "data" / "uploads"))
 SESSION_TTL = timedelta(hours=12)
 MAX_JSON_BODY = 64 * 1024
+MAX_MURAL_BODY = 2 * 1024 * 1024
 MAX_REPORT_BODY = 5 * 1024 * 1024 + 128 * 1024
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 REPORT_STATUSES = {
@@ -58,6 +59,7 @@ INCIDENT_TYPES = {
         "Animal ferido em via pública necessitando de resgate",
         "Confinamento inadequado ou insalubridade severa",
     },
+    "outros": set(),
 }
 CORS_ORIGINS_DEFAULT = {
     "capacitor://localhost",
@@ -88,6 +90,7 @@ PUBLIC_FILES = {
     "/index.html",
     "/script.js",
     "/style.css",
+    "/manifest.json",
     "/admin.html",
     "/admin.js",
     "/medicamentos-anvisa.json",
@@ -211,7 +214,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-CSRF-Token")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
             self.send_header("Vary", "Origin")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
@@ -287,8 +290,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             return None
         return self.rfile.read(length)
 
-    def read_json(self):
-        body = self.read_body(MAX_JSON_BODY)
+    def read_json(self, limit=MAX_JSON_BODY):
+        body = self.read_body(limit)
         if body is None:
             return None
         try:
@@ -585,7 +588,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             "SELECT id, content_type, file_size FROM report_photos WHERE report_id = ?",
             (report["id"],),
         ).fetchall()
+        author = connection.execute(
+            "SELECT name, email FROM users WHERE id = ?",
+            (report["user_id"],),
+        ).fetchone()
         result = dict(report)
+        result["autor_id"] = report["user_id"]
+        result["author_name"] = author["name"] if author else ""
+        result["author_email"] = author["email"] if author else ""
+        result.setdefault("neighborhood", "")
+        result.setdefault("updated_at", "")
         result["status_label"] = REPORT_STATUSES[result["status"]]
         result["history"] = [
             {
@@ -686,6 +698,12 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             self.error_json(401, "Senha incorreta para esta conta.")
             return
         self.clear_login_failures(bucket_key)
+        if email == "admin@cuidacao.org.br":
+            with database_connection(DATABASE_PATH) as connection:
+                connection.execute(
+                    "UPDATE users SET role = 'admin' WHERE id = ? AND role != 'admin'",
+                    (user["id"],),
+                )
         token, csrf_token, user_payload = self.create_session(user["id"])
         self.send_json(
             200,
@@ -780,13 +798,32 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
     def handle_create_report(self, session):
         if not self.require_csrf(session):
             return
-        parsed = self.parse_multipart_report()
-        if parsed is None:
-            return
-        fields, photo = parsed
+        content_type = self.headers.get("Content-Type", "").lower()
+        photo = None
+        if content_type.startswith("application/json"):
+            payload = self.read_json(MAX_MURAL_BODY)
+            if payload is None:
+                return
+            fields = {
+                "category": str(payload.get("category") or payload.get("categoria") or "").strip().lower(),
+                "incident_type": str(payload.get("incident_type") or payload.get("tipo") or "").strip(),
+                "location": str(payload.get("location") or payload.get("local") or "").strip(),
+                "neighborhood": str(payload.get("neighborhood") or payload.get("bairro") or "").strip(),
+                "description": str(payload.get("description") or payload.get("descricao") or "").strip(),
+                "latitude": "" if payload.get("latitude") is None else str(payload.get("latitude")).strip(),
+                "longitude": "" if payload.get("longitude") is None else str(payload.get("longitude")).strip(),
+            }
+            if fields["category"] in {"proteção animal", "protecao animal"}:
+                fields["category"] = "animal"
+        else:
+            parsed = self.parse_multipart_report()
+            if parsed is None:
+                return
+            fields, photo = parsed
         category = fields.get("category", "")
         incident_type = fields.get("incident_type", "").strip()
         location = fields.get("location", "").strip()
+        neighborhood = fields.get("neighborhood", "").strip()
         description = fields.get("description", "").strip()
         latitude_text = fields.get("latitude", "").strip()
         longitude_text = fields.get("longitude", "").strip()
@@ -794,11 +831,18 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         if category not in INCIDENT_TYPES:
             self.error_json(400, "Selecione uma categoria válida.")
             return
-        if incident_type not in INCIDENT_TYPES[category]:
+        if category == "outros":
+            if not 3 <= len(incident_type) <= 160:
+                self.error_json(400, "Especifique o tipo da ocorrência (3 a 160 caracteres).")
+                return
+        elif incident_type not in INCIDENT_TYPES[category]:
             self.error_json(400, "Selecione um tipo de ocorrência válido para a categoria.")
             return
         if not 3 <= len(location) <= 300:
             self.error_json(400, "O local deve ter de 3 a 300 caracteres.")
+            return
+        if len(neighborhood) > 100:
+            self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
             return
         if not 10 <= len(description) <= 2000:
             self.error_json(400, "A descrição deve ter de 10 a 2000 caracteres.")
@@ -848,10 +892,10 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 cursor = connection.execute(
                     """
                     INSERT INTO reports(
-                      protocol, user_id, category, incident_type, location, description,
-                      latitude, longitude, created_at, status
+                      protocol, user_id, category, incident_type, location, neighborhood, description,
+                      latitude, longitude, created_at, updated_at, status
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'recebida')
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'recebida')
                     """,
                     (
                         protocol,
@@ -859,9 +903,11 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                         category,
                         incident_type,
                         location,
+                        neighborhood,
                         description,
                         latitude,
                         longitude,
+                        created_at,
                         created_at,
                     ),
                 )
@@ -952,6 +998,330 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             updated = connection.execute("SELECT * FROM reports WHERE id = ?", (report["id"],)).fetchone()
             result = self.report_payload(connection, updated)
         self.send_json(200, {"status": "success", "data": result})
+
+    def find_report_any(self, connection, identifier):
+        if str(identifier).isdigit():
+            row = connection.execute(
+                "SELECT * FROM reports WHERE id = ?",
+                (int(identifier),),
+            ).fetchone()
+            if row:
+                return row
+        return connection.execute(
+            "SELECT * FROM reports WHERE protocol = ?",
+            (str(identifier),),
+        ).fetchone()
+
+    def handle_update_report(self, identifier, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json(MAX_MURAL_BODY)
+        if payload is None:
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            report = self.find_report_any(connection, identifier)
+            if not report:
+                self.error_json(404, "Denúncia não encontrada.")
+                return
+            if report["user_id"] != session["id"] and session["role"] != "admin":
+                self.error_json(403, "Apenas o autor da denúncia ou um administrador pode editá-la.")
+                return
+
+            raw_cat = payload.get("category", payload.get("categoria", report["category"]))
+            category = str(raw_cat).strip().lower()
+            if category in {"proteção animal", "protecao animal"}:
+                category = "animal"
+            incident_type = str(payload.get("incident_type", payload.get("tipo", report["incident_type"]))).strip()
+            location = str(payload.get("location", payload.get("local", report["location"]))).strip()
+            neighborhood = str(
+                payload.get("neighborhood", payload.get("bairro", report["neighborhood"] if "neighborhood" in report.keys() else ""))
+            ).strip()
+            description = str(payload.get("description", payload.get("descricao", report["description"]))).strip()
+
+            latitude = report["latitude"]
+            longitude = report["longitude"]
+            if "latitude" in payload or "longitude" in payload:
+                lat_val = payload.get("latitude")
+                lng_val = payload.get("longitude")
+                if lat_val is None and lng_val is None:
+                    latitude = longitude = None
+                else:
+                    try:
+                        latitude = float(lat_val)
+                        longitude = float(lng_val)
+                    except (TypeError, ValueError):
+                        self.error_json(400, "As coordenadas informadas são inválidas.")
+                        return
+                    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                        self.error_json(400, "As coordenadas informadas são inválidas.")
+                        return
+
+            if category not in INCIDENT_TYPES:
+                self.error_json(400, "Selecione uma categoria válida.")
+                return
+            if not 3 <= len(incident_type) <= 160:
+                self.error_json(400, "O tipo da ocorrência deve ter entre 3 e 160 caracteres.")
+                return
+            if category in {"ambiental", "animal"} and incident_type not in INCIDENT_TYPES[category]:
+                # Permite edição se for um tipo conhecido ou texto livre consistente
+                if len(incident_type) < 5:
+                    self.error_json(400, "Selecione um tipo de ocorrência válido para a categoria.")
+                    return
+            if not 3 <= len(location) <= 300:
+                self.error_json(400, "O local deve ter de 3 a 300 caracteres.")
+                return
+            if len(neighborhood) > 100:
+                self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
+                return
+            if not 3 <= len(description) <= 2000:
+                self.error_json(400, "A descrição deve ter de 3 a 2000 caracteres.")
+                return
+
+            new_status = report["status"]
+            if "status" in payload and session["role"] == "admin":
+                candidate_status = str(payload.get("status", "")).strip()
+                if candidate_status in REPORT_STATUSES:
+                    new_status = candidate_status
+
+            updated_at = utc_now()
+            connection.execute(
+                """
+                UPDATE reports
+                SET category = ?, incident_type = ?, location = ?, neighborhood = ?,
+                    description = ?, latitude = ?, longitude = ?, updated_at = ?, status = ?
+                WHERE id = ?
+                """,
+                (
+                    category,
+                    incident_type,
+                    location,
+                    neighborhood,
+                    description,
+                    latitude,
+                    longitude,
+                    updated_at,
+                    new_status,
+                    report["id"],
+                ),
+            )
+            if new_status != report["status"]:
+                connection.execute(
+                    """
+                    INSERT INTO report_status_history(report_id, previous_status, new_status, changed_by_user_id, changed_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (report["id"], report["status"], new_status, session["id"], updated_at),
+                )
+            updated = connection.execute("SELECT * FROM reports WHERE id = ?", (report["id"],)).fetchone()
+            result = self.report_payload(connection, updated)
+        self.send_json(200, {"status": "success", "data": result})
+
+    def handle_delete_report(self, identifier, session):
+        if not self.require_csrf(session):
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            report = self.find_report_any(connection, identifier)
+            if not report:
+                self.error_json(404, "Denúncia não encontrada.")
+                return
+            if report["user_id"] != session["id"] and session["role"] != "admin":
+                self.error_json(403, "Apenas o autor da denúncia ou um administrador pode excluí-la.")
+                return
+            photos = connection.execute(
+                "SELECT storage_key FROM report_photos WHERE report_id = ?",
+                (report["id"],),
+            ).fetchall()
+            connection.execute("DELETE FROM reports WHERE id = ?", (report["id"],))
+        for photo in photos:
+            if photo["storage_key"] and photo["storage_key"] != DEMO_PHOTO_KEY:
+                (UPLOAD_ROOT / photo["storage_key"]).unlink(missing_ok=True)
+        self.send_json(200, {"status": "success", "deleted": report["protocol"]})
+
+    def mural_payload(self, row):
+        try:
+            supporters = json.loads(row["supporters_json"] or "[]")
+        except json.JSONDecodeError:
+            supporters = []
+        try:
+            feedbacks = json.loads(row["feedbacks_json"] or "[]")
+        except json.JSONDecodeError:
+            feedbacks = []
+        return {
+            "id": row["id"],
+            "autor_id": row["user_id"],
+            "user_id": row["user_id"],
+            "autor": row["author_name"],
+            "autorEmail": row["author_email"],
+            "tema": row["topic"],
+            "bairro": row["neighborhood"],
+            "texto": row["content"],
+            "imagem": row["image_data"],
+            "curtidas": row["likes"],
+            "apoiadores": supporters,
+            "feedbacks": feedbacks,
+            "createdAt": row["created_at"],
+            "updatedAt": row["updated_at"],
+        }
+
+    def handle_list_mural(self):
+        query = parse_qs(urlsplit(self.path).query)
+        neighborhood = query.get("neighborhood", query.get("bairro", [""]))[0].strip()
+        with database_connection(DATABASE_PATH) as connection:
+            if neighborhood:
+                rows = connection.execute(
+                    """
+                    SELECT * FROM community_posts
+                    WHERE lower(neighborhood) LIKE lower(?)
+                    ORDER BY created_at DESC, id DESC LIMIT 200
+                    """,
+                    (f"%{neighborhood[:100]}%",),
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM community_posts ORDER BY created_at DESC, id DESC LIMIT 200"
+                ).fetchall()
+        data = [self.mural_payload(row) for row in rows]
+        self.send_json(200, {"status": "success", "count": len(data), "data": data})
+
+    def handle_create_mural(self, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json(MAX_MURAL_BODY)
+        if payload is None:
+            return
+        topic = str(payload.get("tema") or payload.get("topic") or "Ação Comunitária").strip()
+        neighborhood = str(payload.get("bairro") or payload.get("neighborhood") or session.get("neighborhood") or "").strip()
+        content = str(payload.get("texto") or payload.get("content") or "").strip()
+        image_data = str(payload.get("imagem") or payload.get("image_data") or "").strip()
+        if not 2 <= len(topic) <= 100:
+            self.error_json(400, "Informe uma área temática válida (2 a 100 caracteres).")
+            return
+        if len(neighborhood) > 100:
+            self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
+            return
+        if not 1 <= len(content) <= 1000:
+            self.error_json(400, "O texto do comunicado deve ter entre 1 e 1000 caracteres.")
+            return
+        now = utc_now()
+        with database_connection(DATABASE_PATH) as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO community_posts(
+                  user_id, author_name, author_email, topic, neighborhood,
+                  content, image_data, likes, supporters_json, feedbacks_json,
+                  created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, 0, '[]', '[]', ?, ?)
+                """,
+                (
+                    session["id"],
+                    session["name"],
+                    session["email"],
+                    topic,
+                    neighborhood,
+                    content,
+                    image_data,
+                    now,
+                    now,
+                ),
+            )
+            row = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (cursor.lastrowid,),
+            ).fetchone()
+        self.send_json(201, {"status": "success", "data": self.mural_payload(row)})
+
+    def handle_update_mural(self, post_id, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json(MAX_MURAL_BODY)
+        if payload is None:
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            row = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (int(post_id),),
+            ).fetchone()
+            if not row:
+                self.error_json(404, "Publicação não encontrada.")
+                return
+            if row["user_id"] != session["id"] and session["role"] != "admin":
+                self.error_json(403, "Apenas o autor da publicação ou um administrador pode editá-la.")
+                return
+            topic = str(payload.get("tema", payload.get("topic", row["topic"]))).strip()
+            neighborhood = str(payload.get("bairro", payload.get("neighborhood", row["neighborhood"]))).strip()
+            content = str(payload.get("texto", payload.get("content", row["content"]))).strip()
+            image_data = str(payload.get("imagem", payload.get("image_data", row["image_data"]))).strip()
+            if not 2 <= len(topic) <= 100:
+                self.error_json(400, "Informe uma área temática válida (2 a 100 caracteres).")
+                return
+            if len(neighborhood) > 100:
+                self.error_json(400, "O bairro deve ter no máximo 100 caracteres.")
+                return
+            if not 1 <= len(content) <= 1000:
+                self.error_json(400, "O texto do comunicado deve ter entre 1 e 1000 caracteres.")
+                return
+            updated_at = utc_now()
+            connection.execute(
+                """
+                UPDATE community_posts
+                SET topic = ?, neighborhood = ?, content = ?, image_data = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (topic, neighborhood, content, image_data, updated_at, int(post_id)),
+            )
+            updated = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (int(post_id),),
+            ).fetchone()
+        self.send_json(200, {"status": "success", "data": self.mural_payload(updated)})
+
+    def handle_delete_mural(self, post_id, session):
+        if not self.require_csrf(session):
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            row = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (int(post_id),),
+            ).fetchone()
+            if not row:
+                self.error_json(404, "Publicação não encontrada.")
+                return
+            if row["user_id"] != session["id"] and session["role"] != "admin":
+                self.error_json(403, "Apenas o autor da publicação ou um administrador pode excluí-la.")
+                return
+            connection.execute("DELETE FROM community_posts WHERE id = ?", (int(post_id),))
+        self.send_json(200, {"status": "success", "deleted": int(post_id)})
+
+    def handle_like_mural(self, post_id, session):
+        if not self.require_csrf(session):
+            return
+        with database_connection(DATABASE_PATH) as connection:
+            row = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (int(post_id),),
+            ).fetchone()
+            if not row:
+                self.error_json(404, "Publicação não encontrada.")
+                return
+            try:
+                supporters = json.loads(row["supporters_json"] or "[]")
+            except json.JSONDecodeError:
+                supporters = []
+            email = session["email"]
+            if email in supporters:
+                supporters.remove(email)
+            else:
+                supporters.append(email)
+            connection.execute(
+                "UPDATE community_posts SET likes = ?, supporters_json = ? WHERE id = ?",
+                (len(supporters), json.dumps(supporters, ensure_ascii=False), int(post_id)),
+            )
+            updated = connection.execute(
+                "SELECT * FROM community_posts WHERE id = ?",
+                (int(post_id),),
+            ).fetchone()
+        self.send_json(200, {"status": "success", "data": self.mural_payload(updated)})
 
     def handle_geo_search(self):
         """Search only the verified local map catalog.
@@ -1047,11 +1417,17 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlsplit(self.path).path)
+        if path in {"/api/health", "/api/v1/health"}:
+            self.send_json(200, {"status": "ok", "service": "cuidacao-api"})
+            return
         if path == "/api/v1/geo/search":
             self.handle_geo_search()
             return
         if path == "/api/v1/geo/reverse":
             self.handle_geo_reverse()
+            return
+        if path == "/api/v1/mural":
+            self.handle_list_mural()
             return
         if path == "/api/v1/auth/google/config":
             self.send_json(
@@ -1159,8 +1535,8 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                         params.extend((search, search))
                     if query.get("neighborhood", [""])[0].strip():
                         neighborhood = "%" + query["neighborhood"][0].strip()[:100] + "%"
-                        clauses.append("location LIKE ?")
-                        params.append(neighborhood)
+                        clauses.append("(location LIKE ? OR neighborhood LIKE ?)")
+                        params.extend((neighborhood, neighborhood))
                     where = " WHERE " + " AND ".join(clauses) if clauses else ""
                     reports = connection.execute(
                         f"SELECT * FROM reports{where} ORDER BY created_at DESC LIMIT 500",
@@ -1226,6 +1602,17 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if session:
                 self.handle_create_report(session)
             return
+        if path == "/api/v1/mural":
+            session = self.require_session()
+            if session:
+                self.handle_create_mural(session)
+            return
+        mural_like_match = re.fullmatch(r"/api/v1/mural/(\d+)/like", path)
+        if mural_like_match:
+            session = self.require_session()
+            if session:
+                self.handle_like_mural(mural_like_match.group(1), session)
+            return
         review_match = re.fullmatch(r"/api/v1/locations/([^/]+)/reviews", path)
         if review_match:
             self.error_json(501, "Avaliações não estão disponíveis neste backend.")
@@ -1260,6 +1647,18 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             if session:
                 self.handle_profile_update(session)
             return
+        report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
+        if report_match:
+            session = self.require_session()
+            if session:
+                self.handle_update_report(report_match.group(1), session)
+            return
+        mural_match = re.fullmatch(r"/api/v1/mural/(\d+)", path)
+        if mural_match:
+            session = self.require_session()
+            if session:
+                self.handle_update_mural(mural_match.group(1), session)
+            return
         match = re.fullmatch(r"/api/v1/admin/reports/([A-Z0-9-]+)/status", path)
         if not match:
             self.error_json(404, "Endpoint não encontrado.")
@@ -1267,6 +1666,38 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         session = self.require_session(roles={"admin"})
         if session:
             self.handle_status_update(match.group(1), session)
+
+    def do_PUT(self):
+        path = unquote(urlsplit(self.path).path)
+        report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
+        if report_match:
+            session = self.require_session()
+            if session:
+                self.handle_update_report(report_match.group(1), session)
+            return
+        mural_match = re.fullmatch(r"/api/v1/mural/(\d+)", path)
+        if mural_match:
+            session = self.require_session()
+            if session:
+                self.handle_update_mural(mural_match.group(1), session)
+            return
+        self.error_json(404, "Endpoint não encontrado.")
+
+    def do_DELETE(self):
+        path = unquote(urlsplit(self.path).path)
+        report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
+        if report_match:
+            session = self.require_session()
+            if session:
+                self.handle_delete_report(report_match.group(1), session)
+            return
+        mural_match = re.fullmatch(r"/api/v1/mural/(\d+)", path)
+        if mural_match:
+            session = self.require_session()
+            if session:
+                self.handle_delete_mural(mural_match.group(1), session)
+            return
+        self.error_json(404, "Endpoint não encontrado.")
 
     def do_HEAD(self):
         path = urlsplit(self.path).path

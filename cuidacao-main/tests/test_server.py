@@ -697,6 +697,181 @@ class ApiTests(unittest.TestCase):
             )
         self.assertFalse((server.UPLOAD_ROOT / server.DEMO_PHOTO_KEY).exists())
 
+    def test_report_edit_and_delete_permissions_author_other_and_admin(self):
+        author_opener = self.make_opener()
+        author_data = self.register_user(author_opener, email="autor@example.test")
+        author_csrf = author_data["csrfToken"]
+
+        other_opener = self.make_opener()
+        other_data = self.register_user(other_opener, email="outro@example.test")
+        other_csrf = other_data["csrfToken"]
+
+        server.create_admin("admin@cuidacao.org.br", "AdminSeguro2026!")
+        admin_opener = self.make_opener()
+        status, admin_login, _ = self.request(
+            admin_opener,
+            "/api/v1/auth/login",
+            method="POST",
+            payload={"email": "admin@cuidacao.org.br", "password": "AdminSeguro2026!"},
+        )
+        self.assertEqual(status, 200)
+        admin_csrf = admin_login["csrfToken"]
+
+        status, created, _ = self.request(
+            author_opener,
+            "/api/v1/reports",
+            method="POST",
+            headers={"X-CSRF-Token": author_csrf},
+            payload={
+                "category": "ambiental",
+                "incident_type": "Descarte irregular de resíduos sólidos ou entulho",
+                "location": "11460-100 Avenida Oswaldo Cruz - Parque Estuário, Guarujá/SP",
+                "neighborhood": "Parque Estuário",
+                "description": "Entulho acumulado na esquina da avenida principal.",
+            },
+        )
+        self.assertEqual(status, 201, created)
+        protocol = created["data"]["protocol"]
+
+        # Author can edit via PUT without duplicating protocol
+        status, updated, _ = self.request(
+            author_opener,
+            f"/api/v1/reports/{protocol}",
+            method="PUT",
+            headers={"X-CSRF-Token": author_csrf},
+            payload={
+                "description": "Descrição atualizada pelo autor sem duplicar protocolo.",
+                "neighborhood": "Perequê",
+            },
+        )
+        self.assertEqual(status, 200, updated)
+        self.assertEqual(updated["data"]["protocol"], protocol)
+        self.assertEqual(updated["data"]["neighborhood"], "Perequê")
+
+        # Another non-admin user gets 403 on PUT, PATCH, and DELETE
+        for verb in ("PUT", "PATCH"):
+            status, _, _ = self.request(
+                other_opener,
+                f"/api/v1/reports/{protocol}",
+                method=verb,
+                headers={"X-CSRF-Token": other_csrf},
+                payload={"description": "Tentativa indevida de edição."},
+            )
+            self.assertEqual(status, 403)
+        status, _, _ = self.request(
+            other_opener,
+            f"/api/v1/reports/{protocol}",
+            method="DELETE",
+            headers={"X-CSRF-Token": other_csrf},
+        )
+        self.assertEqual(status, 403)
+
+        # Admin can edit and delete ANY report
+        status, admin_edited, _ = self.request(
+            admin_opener,
+            f"/api/v1/reports/{protocol}",
+            method="PATCH",
+            headers={"X-CSRF-Token": admin_csrf},
+            payload={"description": "Ajustado pela moderação administrativa.", "status": "em_analise"},
+        )
+        self.assertEqual(status, 200, admin_edited)
+        self.assertEqual(admin_edited["data"]["status"], "em_analise")
+
+        status, _, _ = self.request(
+            admin_opener,
+            f"/api/v1/reports/{protocol}",
+            method="DELETE",
+            headers={"X-CSRF-Token": admin_csrf},
+        )
+        self.assertEqual(status, 200)
+
+    def test_mural_crud_and_permissions_author_other_and_admin(self):
+        author_opener = self.make_opener()
+        author_data = self.register_user(author_opener, email="muralautor@example.test")
+        author_csrf = author_data["csrfToken"]
+
+        other_opener = self.make_opener()
+        other_data = self.register_user(other_opener, email="muraloutro@example.test")
+        other_csrf = other_data["csrfToken"]
+
+        server.create_admin("admin@cuidacao.org.br", "AdminSeguro2026!")
+        admin_opener = self.make_opener()
+        status, admin_login, _ = self.request(
+            admin_opener,
+            "/api/v1/auth/login",
+            method="POST",
+            payload={"email": "admin@cuidacao.org.br", "password": "AdminSeguro2026!"},
+        )
+        self.assertEqual(status, 200)
+        admin_csrf = admin_login["csrfToken"]
+
+        status, created, _ = self.request(
+            author_opener,
+            "/api/v1/mural",
+            method="POST",
+            headers={"X-CSRF-Token": author_csrf},
+            payload={
+                "tema": "Preservação Ambiental",
+                "bairro": "Perequê",
+                "texto": "Mutirão de limpeza da praia do Perequê neste sábado às 9h.",
+            },
+        )
+        self.assertEqual(status, 201, created)
+        post_id = created["data"]["id"]
+
+        # Author edits own post via PUT without duplicating
+        status, edited, _ = self.request(
+            author_opener,
+            f"/api/v1/mural/{post_id}",
+            method="PUT",
+            headers={"X-CSRF-Token": author_csrf},
+            payload={"texto": "Mutirão atualizado para domingo às 8h30.", "bairro": "Perequê"},
+        )
+        self.assertEqual(status, 200, edited)
+        self.assertEqual(edited["data"]["id"], post_id)
+        self.assertIn("domingo", edited["data"]["texto"])
+
+        # Non-author non-admin gets 403 on PUT, PATCH, DELETE
+        for verb in ("PUT", "PATCH"):
+            status, _, _ = self.request(
+                other_opener,
+                f"/api/v1/mural/{post_id}",
+                method=verb,
+                headers={"X-CSRF-Token": other_csrf},
+                payload={"texto": "Alteração não autorizada"},
+            )
+            self.assertEqual(status, 403)
+        status, _, _ = self.request(
+            other_opener,
+            f"/api/v1/mural/{post_id}",
+            method="DELETE",
+            headers={"X-CSRF-Token": other_csrf},
+        )
+        self.assertEqual(status, 403)
+
+        # Admin edits and deletes ANY post
+        status, admin_edited, _ = self.request(
+            admin_opener,
+            f"/api/v1/mural/{post_id}",
+            method="PATCH",
+            headers={"X-CSRF-Token": admin_csrf},
+            payload={"texto": "Revisado pela conta Admin."},
+        )
+        self.assertEqual(status, 200, admin_edited)
+        self.assertEqual(admin_edited["data"]["texto"], "Revisado pela conta Admin.")
+
+        status, listed, _ = self.request(admin_opener, "/api/v1/mural")
+        self.assertEqual(status, 200)
+        self.assertEqual(listed["count"], 1)
+
+        status, _, _ = self.request(
+            admin_opener,
+            f"/api/v1/mural/{post_id}",
+            method="DELETE",
+            headers={"X-CSRF-Token": admin_csrf},
+        )
+        self.assertEqual(status, 200)
+
 
 class ImageValidationTests(unittest.TestCase):
     def test_valid_image_and_dimensions(self):

@@ -59,13 +59,15 @@ CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   protocol TEXT NOT NULL UNIQUE,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal')),
-  incident_type TEXT NOT NULL CHECK (length(incident_type) BETWEEN 5 AND 160),
+  category TEXT NOT NULL CHECK (category IN ('ambiental', 'animal', 'outros')),
+  incident_type TEXT NOT NULL CHECK (length(incident_type) BETWEEN 3 AND 160),
   location TEXT NOT NULL CHECK (length(location) BETWEEN 3 AND 300),
-  description TEXT NOT NULL CHECK (length(description) BETWEEN 10 AND 2000),
+  neighborhood TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL CHECK (length(description) BETWEEN 3 AND 2000),
   latitude REAL CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
   longitude REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
   created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
 );
 CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports(user_id, created_at DESC);
@@ -147,3 +149,20 @@ CREATE TABLE IF NOT EXISTS pharmacy_units (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_pharmacy_units_active_neighborhood ON pharmacy_units(active, neighborhood);
+
+CREATE TABLE IF NOT EXISTS community_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  author_name TEXT NOT NULL,
+  author_email TEXT NOT NULL DEFAULT '',
+  topic TEXT NOT NULL CHECK (length(topic) BETWEEN 2 AND 100),
+  neighborhood TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL CHECK (length(content) BETWEEN 1 AND 1000),
+  image_data TEXT NOT NULL DEFAULT '',
+  likes INTEGER NOT NULL DEFAULT 0,
+  supporters_json TEXT NOT NULL DEFAULT '[]',
+  feedbacks_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_community_posts_created ON community_posts(created_at DESC, id DESC);
