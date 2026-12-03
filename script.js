@@ -217,6 +217,7 @@ const DEFAULT_ACCOUNT_PREFS = {
   largeTargets: false,
   reduceMotion: false,
   vlibras: false,
+  syncAccessibilityOptIn: false,
   prefMedAlerts: true,
   prefOngAlerts: true,
   favoriteMeds: []
@@ -305,22 +306,35 @@ function setA11ySyncStatus(text, isError = false) {
   el.style.color = isError ? "#dc2626" : "var(--brand-primary)";
 }
 
-function persistAccessibilityPrefsToServer(prefs, immediate = false) {
+function persistAccessibilityPrefsToServer(prefs, immediate = false, forceOptOutSync = false) {
+  const optIn = Boolean(prefs && prefs.syncAccessibilityOptIn);
   if (!currentUser || !currentUser.token) {
     setA11ySyncStatus("Salvo neste dispositivo");
     return;
   }
+  if (!optIn && !forceOptOutSync) {
+    setA11ySyncStatus("Salvo apenas neste dispositivo (LGPD)");
+    return;
+  }
   const runSave = async () => {
-    setA11ySyncStatus("Salvando na conta...");
+    setA11ySyncStatus(optIn ? "Salvando na conta..." : "Removendo sincronia na nuvem...");
     try {
-      const payload = buildServerAccessibilityPayload(prefs);
+      const payload = optIn
+        ? Object.assign(buildServerAccessibilityPayload(prefs), { syncAccessibilityOptIn: true })
+        : { syncAccessibilityOptIn: false };
       const res = await apiRequest("/api/v1/auth/preferences", {
         method: "PUT",
         body: JSON.stringify(payload)
       });
-      if (res.ok && res.data && res.data.accessibility_prefs) {
-        saveAccountProfileRecord(currentUser, normalizeServerA11yPrefs(res.data.accessibility_prefs));
-        setA11ySyncStatus("Salvo na sua conta");
+      if (res.ok && res.data) {
+        currentUser.sync_accessibility_opt_in = optIn;
+        setJsonStorage("cuidacao_user_session", currentUser);
+        if (optIn && res.data.accessibility_prefs) {
+          saveAccountProfileRecord(currentUser, Object.assign(normalizeServerA11yPrefs(res.data.accessibility_prefs), { syncAccessibilityOptIn: true }));
+          setA11ySyncStatus("Sincronizado na sua conta");
+        } else {
+          setA11ySyncStatus("Salvo apenas neste dispositivo (LGPD)");
+        }
       } else {
         setA11ySyncStatus("Salvo localmente (sem sincronia)", true);
       }
@@ -336,6 +350,20 @@ function persistAccessibilityPrefsToServer(prefs, immediate = false) {
   }
 }
 
+function handleSyncA11yOptInChange(enabled) {
+  const nextOptIn = Boolean(enabled);
+  updateCurrentAccountPrefs({ syncAccessibilityOptIn: nextOptIn });
+  const full = currentUser ? getCurrentAccountPrefs() : Object.assign({}, DEFAULT_ACCOUNT_PREFS, { syncAccessibilityOptIn: nextOptIn });
+  full.syncAccessibilityOptIn = nextOptIn;
+  applyAccountPreferencesToUI(full);
+  persistAccessibilityPrefsToServer(full, true, !nextOptIn);
+  showToast(
+    nextOptIn
+      ? "Sincronização de acessibilidade na nuvem ativada (Art. 11 LGPD)."
+      : "Sincronização na nuvem desativada. Preferências mantidas apenas neste dispositivo."
+  );
+}
+
 async function syncProfileFromServer() {
   if (!currentUser || !currentUser.token) return;
   try {
@@ -347,12 +375,22 @@ async function syncProfileFromServer() {
       currentUser.bairro = u.neighborhood || currentUser.bairro;
       currentUser.email = u.email || currentUser.email;
       currentUser.role = u.role || currentUser.role;
-      const serverPrefs = normalizeServerA11yPrefs(u.accessibility_prefs);
-      saveAccountProfileRecord(currentUser, serverPrefs);
+      currentUser.privacy_consent_version = u.privacy_consent_version || currentUser.privacy_consent_version || "2026-12-lgpd-v1";
+      currentUser.privacy_consent_at = u.privacy_consent_at || currentUser.privacy_consent_at || "";
+      currentUser.adult_declared = Boolean(u.adult_declared);
+      const serverOptIn = Boolean(u.sync_accessibility_opt_in || u.syncAccessibilityOptIn);
+      currentUser.sync_accessibility_opt_in = serverOptIn;
+      if (serverOptIn) {
+        const serverPrefs = Object.assign(normalizeServerA11yPrefs(u.accessibility_prefs), { syncAccessibilityOptIn: true });
+        saveAccountProfileRecord(currentUser, serverPrefs);
+        setA11ySyncStatus("Sincronizado na sua conta");
+      } else {
+        saveAccountProfileRecord(currentUser, { syncAccessibilityOptIn: false });
+        setA11ySyncStatus("Salvo apenas neste dispositivo (LGPD)");
+      }
       setJsonStorage("cuidacao_user_session", currentUser);
       syncUserInterfaceWithSession();
       applyAccountPreferencesToUI(getCurrentAccountPrefs());
-      setA11ySyncStatus("Sincronizado com sua conta");
     }
   } catch (_) {}
 }
@@ -461,6 +499,7 @@ function applyAccountPreferencesToUI(prefs) {
   bindChk("prefLargeTargets", p.largeTargets);
   bindChk("prefReduceMotion", p.reduceMotion);
   bindChk("prefVLibras", p.vlibras);
+  bindChk("prefSyncA11yCloud", Boolean(p.syncAccessibilityOptIn));
   bindChk("prefMedAlerts", p.prefMedAlerts);
   bindChk("prefOngAlerts", p.prefOngAlerts);
 
@@ -793,6 +832,7 @@ function mapBackendReportToLocal(item) {
     coords,
     descricao: item.description || "",
     imagem: "",
+    isAnonymous: Boolean(item.is_anonymous || item.isAnonymous),
     status: item.status_label || statusMap[item.status] || item.status || "Protocolo Registrado",
     autor_id: item.autor_id || item.user_id || "",
     autorEmail: item.author_email || "",
@@ -1183,12 +1223,19 @@ async function handleLoginSubmit(e) {
           role: isAdminRole ? "admin" : (data.user.role || "citizen"),
           token: data.token || "",
           csrfToken: data.csrfToken || "",
+          privacy_consent_version: data.user.privacy_consent_version || "2026-12-lgpd-v1",
+          privacy_consent_at: data.user.privacy_consent_at || "",
+          adult_declared: Boolean(data.user.adult_declared),
+          sync_accessibility_opt_in: Boolean(data.user.sync_accessibility_opt_in || data.user.syncAccessibilityOptIn),
           password
         };
-        const serverPrefs = normalizeServerA11yPrefs(data.user.accessibility_prefs);
+        const loginOptIn = Boolean(currentUser.sync_accessibility_opt_in);
+        const serverPrefs = loginOptIn
+          ? Object.assign(normalizeServerA11yPrefs(data.user.accessibility_prefs), { syncAccessibilityOptIn: true })
+          : { syncAccessibilityOptIn: false };
         saveAccountProfileRecord(currentUser, serverPrefs);
         setJsonStorage("cuidacao_user_session", currentUser);
-        setA11ySyncStatus("Sincronizado com sua conta");
+        setA11ySyncStatus(loginOptIn ? "Sincronizado na sua conta" : "Salvo apenas neste dispositivo (LGPD)");
         completeAuthentication(`Bem-vindo(a), ${currentUser.nome}.`);
         return;
       }
@@ -1245,9 +1292,21 @@ async function handleRegisterSubmit(e) {
   const doc = document.getElementById("regDoc").value.trim();
   const bairro = getBairroSelectValue("regBairro", "regBairroOutro");
   const regPass = (document.getElementById("regPassword")?.value || "").trim();
+  const privacyConsent = Boolean(document.getElementById("regPrivacyConsent")?.checked);
+  const adultDeclared = Boolean(document.getElementById("regAdultDeclared")?.checked);
 
   if (!nome || !doc || !bairro || regPass.length < 6) {
     showToast("Preencha todos os campos (incluindo bairro) e use uma senha de pelo menos 6 caracteres.");
+    return;
+  }
+  if (!privacyConsent) {
+    showToast("É necessário ler e aceitar a Política de Privacidade (LGPD) para criar sua conta.");
+    document.getElementById("regPrivacyConsent")?.focus();
+    return;
+  }
+  if (!adultDeclared) {
+    showToast("Declare ter 18 anos ou mais, ou possuir autorização legal (Art. 14 da LGPD).");
+    document.getElementById("regAdultDeclared")?.focus();
     return;
   }
   if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(doc) || contemLinguagemInadequada(bairro)) {
@@ -1271,7 +1330,7 @@ async function handleRegisterSubmit(e) {
   try {
     const resp = await fetchAuthWithTimeout(
       `${CUIDACAO_API_BASE}/api/v1/auth/register`,
-      { name: nome, email: doc, neighborhood: bairro, password: regPass },
+      { name: nome, email: doc, neighborhood: bairro, password: regPass, privacyConsent: true, adultDeclared: true },
       25000
     );
     const ct = resp.headers.get("content-type") || "";
@@ -1317,17 +1376,21 @@ async function handleRegisterSubmit(e) {
     role: (backendUser && backendUser.role) || (isAdminEmail ? "admin" : "citizen"),
     token: backendToken,
     csrfToken: backendCsrf,
+    privacy_consent_version: (backendUser && backendUser.privacy_consent_version) || "2026-12-lgpd-v1",
+    privacy_consent_at: (backendUser && backendUser.privacy_consent_at) || new Date().toISOString(),
+    adult_declared: true,
+    sync_accessibility_opt_in: false,
     password: regPass
   };
 
   const initialPrefs = Object.assign(
     {},
     DEFAULT_ACCOUNT_PREFS,
-    normalizeServerA11yPrefs(backendUser && backendUser.accessibility_prefs)
+    { syncAccessibilityOptIn: false }
   );
   saveAccountProfileRecord(currentUser, initialPrefs);
   setJsonStorage("cuidacao_user_session", currentUser);
-  setA11ySyncStatus(backendToken ? "Sincronizado com sua conta" : "Salvo neste dispositivo");
+  setA11ySyncStatus("Salvo apenas neste dispositivo (LGPD)");
   completeAuthentication(`Cadastro concluído. Bem-vindo(a), ${currentUser.nome}.`);
 }
 
@@ -1393,6 +1456,13 @@ function syncUserInterfaceWithSession() {
   if (avatarEl) avatarEl.textContent = initials || "MC";
   if (nameEl) nameEl.textContent = currentUser.nome;
   if (metaEl) metaEl.textContent = `${currentUser.bairro} • Doc: ${currentUser.documento}`;
+
+  const consentMetaEl = document.getElementById("lgpdConsentMeta");
+  if (consentMetaEl) {
+    const ver = currentUser.privacy_consent_version || "2026-12-lgpd-v1";
+    const dt = currentUser.privacy_consent_at ? formatAdminDatePtBr(currentUser.privacy_consent_at) : "registrado";
+    consentMetaEl.textContent = `Versão ${ver} (${dt}) • DPO: privacidade@cuidacao.org.br`;
+  }
 
   const postAutorInput = document.getElementById("postAutor");
   if (postAutorInput) {
@@ -4907,6 +4977,8 @@ function openDenunciaForm(preferredGroup, isEditMode = false) {
     if (locEl) locEl.value = "";
     if (descEl) descEl.value = "";
     if (outroEl) outroEl.value = "";
+    const anonEl = document.getElementById("denunciaAnonymousCheck");
+    if (anonEl) anonEl.checked = false;
     clearSelectedImage("denunciaImagemInput", "denunciaImgPreviewWrap", "denunciaImgPreview");
     updateDenunciaCounter();
     setBairroSelectValue("denunciaBairroSelect", "denunciaBairroOutroWrap", "denunciaBairroOutro", (currentUser && currentUser.bairro) || "Perequê");
@@ -4971,6 +5043,8 @@ function editDenuncia(id) {
     descInput.value = d.descricao || "";
     if (counterEl) counterEl.textContent = `${descInput.value.length} / 300`;
   }
+  const anonEl = document.getElementById("denunciaAnonymousCheck");
+  if (anonEl) anonEl.checked = Boolean(d.isAnonymous);
   lastCapturedDenunciaCoords = Array.isArray(d.coords) ? d.coords : null;
 
   if (d.imagem && imgPreview && imgWrap) {
@@ -5293,7 +5367,8 @@ async function handleDenunciaSubmit(e) {
             neighborhood: bairro,
             description: descricao,
             latitude: parsedCoords ? parsedCoords[0] : null,
-            longitude: parsedCoords ? parsedCoords[1] : null
+            longitude: parsedCoords ? parsedCoords[1] : null,
+            isAnonymous: Boolean(document.getElementById("denunciaAnonymousCheck")?.checked)
           })
         });
         if (!ok && status === 403) {
@@ -5308,6 +5383,7 @@ async function handleDenunciaSubmit(e) {
     existing.bairro = bairro;
     existing.descricao = descricao;
     existing.imagem = imagem;
+    existing.isAnonymous = Boolean(document.getElementById("denunciaAnonymousCheck")?.checked);
     if (parsedCoords) existing.coords = parsedCoords;
     lastCapturedDenunciaCoords = null;
 
@@ -5324,6 +5400,7 @@ async function handleDenunciaSubmit(e) {
 
   if (currentUser.token) {
     try {
+      const isAnonSubmit = Boolean(document.getElementById("denunciaAnonymousCheck")?.checked);
       const { ok, data } = await apiRequest("/api/v1/reports", {
         method: "POST",
         body: JSON.stringify({
@@ -5333,7 +5410,8 @@ async function handleDenunciaSubmit(e) {
           neighborhood: bairro,
           description: descricao,
           latitude: parsedCoords ? parsedCoords[0] : null,
-          longitude: parsedCoords ? parsedCoords[1] : null
+          longitude: parsedCoords ? parsedCoords[1] : null,
+          isAnonymous: isAnonSubmit
         })
       });
       if (ok && data && data.data) {
@@ -5354,6 +5432,7 @@ async function handleDenunciaSubmit(e) {
     coords: parsedCoords || null,
     descricao,
     imagem,
+    isAnonymous: Boolean(document.getElementById("denunciaAnonymousCheck")?.checked),
     status: "Protocolo Registrado",
     autor_id: getCurrentUserId(),
     autorEmail: currentUser.email
@@ -6621,6 +6700,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeMapProximityDropdown();
     closeIosInstallModal();
+    closeLgpdPolicyModal();
+    closeLgpdExportFallbackModal();
+    closeDeleteAccountModal();
     closeAdminMonitorSheet();
     closeAdminEditUserSheet();
     const denForm = document.getElementById("denunciaFormView");
@@ -7233,4 +7315,231 @@ function fallbackCopyText(text) {
     document.execCommand("copy");
     document.body.removeChild(ta);
   } catch (_) {}
+}
+
+/* ==========================================================================
+18. CONFORMIDADE LGPD (POLÍTICA, EXPORTAÇÃO JSON, AUTOEXCLUSÃO E AUDITORIA)
+   ========================================================================== */
+function openLgpdPolicyModal() {
+  const sheet = document.getElementById("lgpdPolicySheet");
+  if (sheet) sheet.classList.add("open");
+}
+
+function closeLgpdPolicyModal() {
+  const sheet = document.getElementById("lgpdPolicySheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+function openLgpdExportFallbackModal(jsonText) {
+  const ta = document.getElementById("lgpdExportJsonTextarea");
+  const sheet = document.getElementById("lgpdExportFallbackSheet");
+  if (ta) ta.value = jsonText;
+  if (sheet) sheet.classList.add("open");
+}
+
+function closeLgpdExportFallbackModal() {
+  const sheet = document.getElementById("lgpdExportFallbackSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+function copyLgpdExportJson() {
+  const ta = document.getElementById("lgpdExportJsonTextarea");
+  if (!ta || !ta.value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value)
+      .then(() => showToast("JSON dos seus dados copiado!"))
+      .catch(() => {
+        fallbackCopyText(ta.value);
+        showToast("JSON dos seus dados copiado!");
+      });
+  } else {
+    fallbackCopyText(ta.value);
+    showToast("JSON dos seus dados copiado!");
+  }
+}
+
+async function exportMyLgpdData() {
+  if (!currentUser || !currentUser.token) {
+    showToast("Faça login conectado ao servidor para exportar seus dados.");
+    return;
+  }
+  const btn = document.getElementById("btnExportLgpdData");
+  const origTxt = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Gerando JSON...";
+  }
+  try {
+    const res = await apiRequest("/api/v1/auth/export", { method: "GET" });
+    if (!res.ok || !res.data) {
+      showToast((res.data && res.data.message) || "Não foi possível exportar seus dados agora.");
+      return;
+    }
+    const jsonText = JSON.stringify(res.data, null, 2);
+    let downloaded = false;
+    if (!isRunningInsideInstalledApp()) {
+      try {
+        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "cuidacao-meus-dados-lgpd.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        downloaded = true;
+      } catch (_) {}
+    }
+    if (downloaded) {
+      showToast("Exportação concluída: arquivo cuidacao-meus-dados-lgpd.json baixado.");
+    } else {
+      openLgpdExportFallbackModal(jsonText);
+      showToast("Seus dados foram carregados para visualização e cópia.");
+    }
+  } catch (_) {
+    showToast("Erro de rede ao exportar seus dados.");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origTxt || "Exportar meus dados (JSON)";
+    }
+  }
+}
+
+function openDeleteAccountModal() {
+  if (!currentUser) return;
+  const pwd = document.getElementById("deleteAccountPassword");
+  if (pwd) pwd.value = "";
+  const sheet = document.getElementById("deleteAccountSheet");
+  if (sheet) sheet.classList.add("open");
+  setTimeout(() => pwd && pwd.focus(), 120);
+}
+
+function closeDeleteAccountModal() {
+  const sheet = document.getElementById("deleteAccountSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+async function handleDeleteOwnAccountSubmit(e) {
+  e.preventDefault();
+  if (!currentUser || !currentUser.token) {
+    showToast("É necessário estar conectado ao servidor para excluir a conta.");
+    return;
+  }
+  const pwdInput = document.getElementById("deleteAccountPassword");
+  const password = pwdInput ? pwdInput.value : "";
+  if (!password) {
+    showToast("Informe sua senha atual para confirmar.");
+    return;
+  }
+  const btn = document.getElementById("btnConfirmDeleteAccount");
+  const origTxt = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Excluindo conta...";
+  }
+  try {
+    const res = await apiRequest("/api/v1/auth/account", {
+      method: "DELETE",
+      body: JSON.stringify({ password })
+    });
+    if (!res.ok) {
+      showToast((res.data && res.data.message) || "Não foi possível excluir sua conta.");
+      return;
+    }
+    const key = getAccountKey(currentUser);
+    const profiles = getAllAccountProfiles();
+    if (key && profiles[key]) {
+      delete profiles[key];
+      setJsonStorage("cuidacao_account_profiles", profiles);
+    }
+    currentUser = null;
+    setStorage("cuidacao_user_session", "");
+    setJsonStorage("cuidacao_denuncias", []);
+    denunciasHistory = [];
+    closeDeleteAccountModal();
+    toggleEditProfileForm(false);
+    const adminCard = document.getElementById("adminUsersEntryCard");
+    if (adminCard) adminCard.style.display = "none";
+    applyAccountPreferencesToUI(DEFAULT_ACCOUNT_PREFS);
+    const overlay = document.getElementById("loginScreenOverlay");
+    if (overlay) overlay.classList.remove("hidden");
+    switchAuthTab("login");
+    showToast("Sua conta e seus dados pessoais foram excluídos conforme a LGPD.");
+  } catch (_) {
+    showToast("Erro de rede ao excluir a conta. Tente novamente.");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origTxt || "Excluir definitivamente";
+    }
+  }
+}
+
+function switchAdminSection(section) {
+  const usersPanel = document.getElementById("adminUsersSectionPanel");
+  const auditPanel = document.getElementById("adminAuditSectionPanel");
+  const usersBtn = document.getElementById("adminTabUsersBtn");
+  const auditBtn = document.getElementById("adminTabAuditBtn");
+  const isAudit = section === "audit";
+  if (usersPanel) usersPanel.style.display = isAudit ? "none" : "block";
+  if (auditPanel) auditPanel.style.display = isAudit ? "block" : "none";
+  if (usersBtn) usersBtn.classList.toggle("active", !isAudit);
+  if (auditBtn) auditBtn.classList.toggle("active", isAudit);
+  if (isAudit) {
+    loadAdminAuditLogs(false);
+  }
+}
+
+async function loadAdminAuditLogs(showFeedback = false) {
+  if (!isCurrentUserAdmin()) return;
+  const container = document.getElementById("adminAuditLogsContainer");
+  if (!container) return;
+  container.innerHTML = `<div class="app-card" style="text-align:center; padding:16px;">Carregando registros de auditoria LGPD...</div>`;
+  try {
+    const res = await apiRequest("/api/v1/admin/audit-logs", { method: "GET" });
+    if (!res.ok || !res.data) {
+      container.innerHTML = `<div class="app-card" style="text-align:center; color:#dc2626;">${escapeHtmlSafe((res.data && res.data.message) || "Não foi possível carregar os logs de auditoria.")}</div>`;
+      return;
+    }
+    const logs = Array.isArray(res.data.logs) ? res.data.logs : (Array.isArray(res.data.data) ? res.data.data : []);
+    renderAdminAuditLogs(logs);
+    if (showFeedback) showToast("Registros de auditoria LGPD atualizados.");
+  } catch (_) {
+    container.innerHTML = `<div class="app-card" style="text-align:center; color:#dc2626;">Erro de conexão ao consultar auditoria.</div>`;
+  }
+}
+
+function formatAdminDateTimePtBr(isoStr) {
+  if (!isoStr) return "—";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return String(isoStr).replace("T", " ").slice(0, 19);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mi = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+}
+
+function renderAdminAuditLogs(logs) {
+  const container = document.getElementById("adminAuditLogsContainer");
+  if (!container) return;
+  if (!Array.isArray(logs) || logs.length === 0) {
+    container.innerHTML = `<div class="app-card" style="text-align:center; padding:16px; color:var(--text-muted);">Nenhum evento de auditoria registrado ainda.</div>`;
+    return;
+  }
+  const cardsHtml = logs.map(log => `
+    <div class="app-card lgpd-audit-mobile-card">
+      <div class="lgpd-audit-mobile-top">
+        <span class="lgpd-audit-badge">${escapeHtmlSafe(log.action)}</span>
+        <span class="lgpd-audit-mobile-date">${escapeHtmlSafe(formatAdminDateTimePtBr(log.created_at))}</span>
+      </div>
+      <div class="lgpd-audit-mobile-meta"><strong>Ator:</strong> ${escapeHtmlSafe(log.actor_email || log.actor_user_id || "—")}</div>
+      <div class="lgpd-audit-mobile-meta"><strong>Alvo:</strong> ${escapeHtmlSafe([log.target_type, log.target_id].filter(Boolean).join(": ") || "—")}</div>
+      <div class="lgpd-audit-mobile-meta">${escapeHtmlSafe(log.details || "—")}</div>
+    </div>
+  `).join("");
+  container.innerHTML = `<div class="lgpd-audit-mobile-list">${cardsHtml}</div>`;
 }
