@@ -113,6 +113,8 @@ STATIC_MIME_TYPES = {
     ".json": "application/json; charset=utf-8",
     ".webmanifest": "application/manifest+json; charset=utf-8",
     ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
     ".webp": "image/webp",
@@ -1163,11 +1165,17 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             candidate = (icons_root / icon_match.group(1)).resolve()
             if candidate.parent == icons_root and candidate.is_file():
                 return candidate
+        team_match = re.fullmatch(r"/assets/equipe/([A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))", path)
+        if team_match:
+            equipe_root = (ROOT / "assets" / "equipe").resolve()
+            candidate = (equipe_root / team_match.group(1)).resolve()
+            if candidate.parent == equipe_root and candidate.is_file():
+                return candidate
         return None
 
     def static_cache_control(self, file_path):
         ext = file_path.suffix.lower()
-        if ext in {".png", ".svg", ".ico", ".webp"}:
+        if ext in {".png", ".jpg", ".jpeg", ".svg", ".ico", ".webp"}:
             return "public, max-age=86400"
         if ext in {".css", ".js"} or file_path.name == "medicamentos-anvisa.json":
             return "public, max-age=3600"

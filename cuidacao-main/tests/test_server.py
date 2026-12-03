@@ -318,8 +318,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn('href="manifest.json"', page)
         self.assertIn('id="denunciaCepDropdown"', page)
         self.assertIn("Perequê", page)
-        self.assertIn('style.css?v=20261202-v6', page)
-        self.assertIn('script.js?v=20261202-v6', page)
+        self.assertIn('style.css?v=20261202-v7', page)
+        self.assertIn('script.js?v=20261202-v7', page)
         self.assertNotIn('id="kaue-map-frame"', page)
         self.assertNotIn("Ecossistema Integrado", page)
         self.assertNotIn("mobile-device", page)
@@ -1752,6 +1752,25 @@ class ApiTests(unittest.TestCase):
         self_del_log = next(item for item in logs_body["logs"] if item["action"] == "user_self_delete")
         self.assertNotIn("export.delete@example.test", self_del_log["actor_email"])
         self.assertTrue(self_del_log["actor_email"].startswith("sha256:"))
+
+    def test_about_team_photos_are_served_safely_and_block_traversal(self):
+        opener = self.make_opener()
+        for photo_name in ("pedro.jpg", "jamily.jpg", "kaue.jpg", "yasmin.jpg"):
+            status, body, headers = self.request(opener, f"/assets/equipe/{photo_name}")
+            self.assertEqual(status, 200, f"Falha ao servir {photo_name}")
+            self.assertEqual(headers.get("Content-Type"), "image/jpeg")
+            self.assertTrue(body.startswith(b"\xff\xd8\xff"), f"Magic bytes JPEG inválidos em {photo_name}")
+            self.assertIn("max-age=86400", headers.get("Cache-Control", ""))
+
+        # Igor optou por privacidade (sem foto), e traversal deve ser bloqueado (404)
+        for blocked in (
+            "/assets/equipe/igor.jpg",
+            "/assets/equipe/../server.py",
+            "/assets/equipe/../../database.py",
+            "/assets/equipe/..%2fserver.py",
+        ):
+            status, _, _ = self.request(opener, blocked)
+            self.assertEqual(status, 404, f"Esperado 404 para {blocked}")
 
 
 class ImageValidationTests(unittest.TestCase):
