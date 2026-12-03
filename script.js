@@ -6698,9 +6698,19 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    const memberSheet = document.getElementById("teamMemberSheet");
+    if (memberSheet && memberSheet.classList.contains("open")) {
+      closeTeamMemberModal();
+      return;
+    }
+    const lgpdSheet = document.getElementById("lgpdPolicySheet");
+    if (lgpdSheet && lgpdSheet.classList.contains("open")) {
+      closeLgpdPolicyModal();
+      return;
+    }
     closeMapProximityDropdown();
+    closeAboutProjectModal();
     closeIosInstallModal();
-    closeLgpdPolicyModal();
     closeLgpdExportFallbackModal();
     closeDeleteAccountModal();
     closeAdminMonitorSheet();
@@ -7543,3 +7553,123 @@ function renderAdminAuditLogs(logs) {
   `).join("");
   container.innerHTML = `<div class="lgpd-audit-mobile-list">${cardsHtml}</div>`;
 }
+
+/* ==========================================================================
+19. MODAL "SOBRE O PROJETO" E EQUIPE INTERATIVA (MOBILE)
+   ========================================================================== */
+const PROJECT_TEAM_MEMBERS = [
+  {
+    id: "jamily",
+    name: "Jamily de Carvalho Campos",
+    initials: "JC",
+    photo: "assets/equipe/jamily.jpg",
+    role: "Organização, Identidade Visual & Web Mobile",
+    bio: "Responsável pela organização geral do projeto, direção visual, criação da apresentação e slides oficiais, além do desenvolvimento do site mobile cuidacao.netlify.app em parceria com Yasmin.",
+    privacyNote: ""
+  },
+  {
+    id: "yasmin",
+    name: "Yasmin Basílio de França",
+    initials: "YF",
+    photo: "assets/equipe/yasmin.jpg",
+    role: "Organização, Visual & Web Mobile",
+    bio: "Responsável pela organização do projeto, elaboração da identidade visual, apresentação e slides, além da criação e desenvolvimento do site mobile cuidacao.netlify.app junto com Jamily.",
+    privacyNote: ""
+  },
+  {
+    id: "kaue",
+    name: "Kauê Silva do Nascimento",
+    initials: "KN",
+    photo: "assets/equipe/kaue.jpg",
+    role: "Desenvolvimento do Portal Web & Aplicativo",
+    bio: "Atuou no desenvolvimento técnico do portal web e do aplicativo cuidAÇÃO em conjunto com Igor e Pedro, integrando funcionalidades, estruturação do sistema e evolução da plataforma.",
+    privacyNote: ""
+  },
+  {
+    id: "igor",
+    name: "Igor Ferreira Guedes",
+    initials: "IG",
+    photo: "",
+    role: "Desenvolvimento do Portal Web & Aplicativo",
+    bio: "Atuou no desenvolvimento técnico do portal web e do aplicativo cuidAÇÃO em conjunto com Kauê e Pedro, contribuindo na construção das funcionalidades e testes da plataforma.",
+    privacyNote: "Foto não exibida por opção de privacidade do integrante."
+  },
+  {
+    id: "pedro",
+    name: "Pedro Lucas Laureano Félix",
+    initials: "PF",
+    photo: "assets/equipe/pedro.jpg",
+    role: "Desenvolvimento do Portal Web & Aplicativo",
+    bio: "Atuou no desenvolvimento técnico do portal web e do aplicativo cuidAÇÃO em conjunto com Kauê e Igor, trabalhando na arquitetura full-stack, integração de APIs, versionamento e builds multiplataforma.",
+    privacyNote: ""
+  }
+];
+
+function handleTeamPhotoError(imgEl, initials) {
+  if (!imgEl || !imgEl.parentNode) return;
+  const fallback = document.createElement("span");
+  fallback.className = "team-avatar-initials";
+  fallback.setAttribute("aria-hidden", "true");
+  fallback.textContent = initials || "CA";
+  imgEl.parentNode.replaceChild(fallback, imgEl);
+}
+
+function renderAboutTeamGrid() {
+  const grid = document.getElementById("aboutTeamGrid");
+  if (!grid) return;
+  grid.innerHTML = PROJECT_TEAM_MEMBERS.map(member => {
+    const avatarHtml = member.photo
+      ? `<img src="${escapeHtmlSafe(member.photo)}" alt="Foto de ${escapeHtmlSafe(member.name)}" class="team-avatar-img" loading="lazy" onerror="handleTeamPhotoError(this, '${escapeHtmlSafe(member.initials)}')" />`
+      : `<span class="team-avatar-initials" aria-hidden="true">${escapeHtmlSafe(member.initials)}</span>`;
+    return `
+      <button type="button" class="team-member-card" onclick="openTeamMemberModal('${escapeHtmlSafe(member.id)}')" aria-label="Ver detalhes de ${escapeHtmlSafe(member.name)}">
+        <div class="team-avatar-wrap">${avatarHtml}</div>
+        <div class="team-card-info">
+          <span class="team-card-name">${escapeHtmlSafe(member.name)}</span>
+          <span class="team-card-role">${escapeHtmlSafe(member.role)}</span>
+          <span class="team-card-cta">Ver detalhes →</span>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function openAboutProjectModal() {
+  renderAboutTeamGrid();
+  const sheet = document.getElementById("aboutProjectSheet");
+  if (sheet) sheet.classList.add("open");
+}
+
+function closeAboutProjectModal() {
+  const sheet = document.getElementById("aboutProjectSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+function openTeamMemberModal(memberId) {
+  const member = PROJECT_TEAM_MEMBERS.find(m => m.id === memberId);
+  const body = document.getElementById("teamMemberDetailBody");
+  const sheet = document.getElementById("teamMemberSheet");
+  if (!member || !body || !sheet) return;
+  const avatarHtml = member.photo
+    ? `<img src="${escapeHtmlSafe(member.photo)}" alt="Foto ampliada de ${escapeHtmlSafe(member.name)}" class="team-avatar-img" onerror="handleTeamPhotoError(this, '${escapeHtmlSafe(member.initials)}')" />`
+    : `<span class="team-avatar-initials" aria-hidden="true">${escapeHtmlSafe(member.initials)}</span>`;
+  const privacyHtml = member.privacyNote
+    ? `<p class="team-detail-privacy-note">${escapeHtmlSafe(member.privacyNote)}</p>`
+    : "";
+  body.innerHTML = `
+    <div class="team-detail-wrap">
+      <div class="team-detail-avatar">${avatarHtml}</div>
+      <h4 class="team-detail-name">${escapeHtmlSafe(member.name)}</h4>
+      <span class="team-detail-role">${escapeHtmlSafe(member.role)}</span>
+      <p class="team-detail-bio">${escapeHtmlSafe(member.bio)}</p>
+      ${privacyHtml}
+    </div>
+  `;
+  sheet.classList.add("open");
+}
+
+function closeTeamMemberModal() {
+  const sheet = document.getElementById("teamMemberSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+

@@ -2424,7 +2424,7 @@ html[data-theme="dark"] .apk-install-link {
 }
 
 .lgpd-modal-backdrop {
-  z-index: 125 !important;
+  z-index: 128 !important;
 }
 
 .lgpd-policy-body {
@@ -2498,4 +2498,314 @@ html[data-theme="dark"] .apk-install-link {
   color: var(--text-secondary);
   word-break: break-word;
 }
+
+/* ==========================================================================
+   17. MODAL "SOBRE O PROJETO" E CARDS INTERATIVOS DA EQUIPE (MOBILE)
+   ========================================================================== */
+.about-modal-backdrop {
+  z-index: 124 !important;
+}
+
+.team-member-backdrop {
+  z-index: 127 !important;
+}
+
+.about-modal-sheet {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.about-sheet-header {
+  align-items: flex-start !important;
+  gap: 10px;
+}
+
+.about-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-logo-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--brand-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(21, 153, 71, 0.24);
+}
+
+.about-main-title {
+  margin: 0;
+  font-size: calc(1.02rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.about-subtitle {
+  margin: 2px 0 0 0;
+  font-size: calc(0.72rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.38;
+}
+
+.about-school-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(21, 153, 71, 0.10);
+  border: 1px solid rgba(21, 153, 71, 0.30);
+  color: var(--text-primary);
+  font-size: calc(0.72rem * var(--font-scale));
+  line-height: 1.38;
+}
+
+.about-school-pill svg {
+  color: var(--brand-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.about-sections-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-section-card {
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.about-section-title {
+  margin: 0 0 7px 0;
+  font-size: calc(0.85rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.about-body-text {
+  margin: 0;
+  font-size: calc(0.75rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.about-features-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.about-feature-item {
+  background: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.about-feature-item strong {
+  display: block;
+  font-size: calc(0.77rem * var(--font-scale));
+  color: var(--brand-primary);
+  margin-bottom: 3px;
+}
+
+.about-feature-item p {
+  margin: 0;
+  font-size: calc(0.72rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.42;
+}
+
+.about-bullet-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(0.74rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.about-bullet-list code {
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--card-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.about-team-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.team-member-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--card-surface);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  font-family: inherit;
+}
+
+.team-member-card:active,
+.team-member-card:focus-visible {
+  border-color: var(--brand-primary);
+  box-shadow: 0 3px 10px rgba(21, 153, 71, 0.16);
+  outline: none;
+}
+
+.team-avatar-wrap {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(21, 153, 71, 0.35);
+  background: rgba(21, 153, 71, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.team-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.team-avatar-initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: calc(0.92rem * var(--font-scale));
+  color: var(--brand-primary);
+  background: linear-gradient(135deg, rgba(21, 153, 71, 0.18), rgba(6, 78, 59, 0.12));
+  letter-spacing: 0.04em;
+}
+
+.team-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.team-card-name {
+  display: block;
+  font-size: calc(0.81rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.team-card-role {
+  display: block;
+  font-size: calc(0.7rem * var(--font-scale));
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.28;
+}
+
+.team-card-cta {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: calc(0.68rem * var(--font-scale));
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.team-detail-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  padding: 4px 0;
+}
+
+.team-detail-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--brand-primary);
+  background: rgba(21, 153, 71, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.team-detail-avatar .team-avatar-initials {
+  font-size: calc(1.9rem * var(--font-scale));
+}
+
+.team-detail-name {
+  margin: 0;
+  font-size: calc(0.98rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.team-detail-role {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 153, 71, 0.12);
+  border: 1px solid rgba(21, 153, 71, 0.30);
+  color: var(--brand-primary);
+  font-size: calc(0.71rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.team-detail-bio {
+  margin: 4px 0 0 0;
+  font-size: calc(0.78rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.5;
+  text-align: left;
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.team-detail-privacy-note {
+  margin: 0;
+  font-size: calc(0.69rem * var(--font-scale));
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+html[data-high-contrast="true"] .about-section-card,
+html[data-high-contrast="true"] .about-feature-item,
+html[data-high-contrast="true"] .team-member-card,
+html[data-high-contrast="true"] .team-detail-bio {
+  border-width: 2px;
+}
+
 

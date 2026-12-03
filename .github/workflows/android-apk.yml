@@ -47,6 +47,10 @@ jobs:
           grep -q 'CUIDACAO_API_BASE = "https://cuidacao-api.onrender.com"' cap-build/dist/script.js
           test -f cap-build/dist/manifest.json
           test -f cap-build/dist/icons/apple-touch-icon.png
+          test -f cap-build/dist/assets/equipe/jamily.jpg
+          test -f cap-build/dist/assets/equipe/yasmin.jpg
+          test -f cap-build/dist/assets/equipe/kaue.jpg
+          test -f cap-build/dist/assets/equipe/pedro.jpg
           node -e 'const fs=require("fs"); let h=fs.readFileSync("cap-build/dist/index.html","utf8"); h=h.replace("</head>","<style>#apk-download-box, a[href$=\".apk\"], a[href*=\"cuidacao.apk\"]{display:none!important;}</style></head>"); fs.writeFileSync("cap-build/dist/index.html",h);'
           node -e 'const fs=require("fs"); fs.writeFileSync("cap-build/package.json", JSON.stringify({name:"cuidacao-android",version:"1.0.0",private:true,dependencies:{"@capacitor/core":"^8.6.3"},devDependencies:{"@capacitor/android":"^8.6.3","@capacitor/cli":"^8.6.3"}}, null, 2));'
           node -e 'const fs=require("fs"); fs.writeFileSync("cap-build/capacitor.config.json", JSON.stringify({appId:"br.com.cuidacao.app",appName:"CuidAção",webDir:"dist",backgroundColor:"#064E3B",server:{androidScheme:"https"},android:{allowMixedContent:false}}, null, 2));'
