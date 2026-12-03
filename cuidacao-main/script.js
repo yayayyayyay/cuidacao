@@ -6650,6 +6650,8 @@ function showToast(message) {
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", () => {
   fetch(`${CUIDACAO_API_BASE}/api/health`).catch(() => {});
+  updateAppInstallButtonsVisibility();
+  setTimeout(updateAppInstallButtonsVisibility, 150);
   applyAdminMedsState();
   loadAdminFarmaciasOverrides();
   // Carrega catálogo completo ANVISA (~8.753 itens) de forma assíncrona sem travar o primeiro render
@@ -6693,6 +6695,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeMapProximityDropdown();
+    closeIosInstallModal();
     closeAdminMonitorSheet();
     closeAdminEditUserSheet();
     const denForm = document.getElementById("denunciaFormView");
@@ -7228,4 +7231,102 @@ async function deleteAdminUser(userId) {
   await loadAdminUsers(false);
   await syncBackendDenuncias();
   await syncBackendMural();
+}
+
+/* ==========================================================================
+17. INSTALAÇÃO iOS (MODAL PWA + SWIFT/XCODE) E DETECÇÃO DE APP INSTALADO
+   ========================================================================== */
+const IOS_SAFARI_INSTALL_URL = "https://cuidacao.netlify.app/";
+
+function isRunningInsideInstalledApp() {
+  try {
+    if (window.Capacitor && (
+      (typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) ||
+      window.Capacitor.platform === "android" ||
+      window.Capacitor.platform === "ios"
+    )) {
+      return true;
+    }
+    if (window.location && (window.location.protocol === "capacitor:" || window.location.protocol === "ionic:")) {
+      return true;
+    }
+    if (window.navigator && window.navigator.standalone === true) {
+      return true;
+    }
+    if (window.matchMedia && (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches
+    )) {
+      return true;
+    }
+    const ua = String(navigator.userAgent || "");
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const hasSafariToken = /Safari\//i.test(ua);
+    const hasAltIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    if (isIOS && !hasSafariToken && !hasAltIOSBrowser) {
+      return true;
+    }
+    if (document.getElementById("cuidacao-ios-hide-apk")) {
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function updateAppInstallButtonsVisibility() {
+  const container = document.getElementById("appInstallButtons");
+  if (!container) return;
+  if (isRunningInsideInstalledApp()) {
+    container.style.display = "none";
+  }
+}
+
+function openIosInstallModal() {
+  const sheet = document.getElementById("iosInstallSheet");
+  if (sheet) sheet.classList.add("open");
+}
+
+function closeIosInstallModal() {
+  const sheet = document.getElementById("iosInstallSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+function copyIosSafariLink(btnEl) {
+  const finishFeedback = () => {
+    showToast("Link copiado! Abra no Safari do iPhone para instalar.");
+    if (btnEl) {
+      const span = btnEl.querySelector("span");
+      const orig = span ? span.textContent : "";
+      if (span) span.textContent = "Link copiado! ✓";
+      setTimeout(() => {
+        if (span && orig) span.textContent = orig;
+      }, 2200);
+    }
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(IOS_SAFARI_INSTALL_URL)
+      .then(finishFeedback)
+      .catch(() => {
+        fallbackCopyText(IOS_SAFARI_INSTALL_URL);
+        finishFeedback();
+      });
+  } else {
+    fallbackCopyText(IOS_SAFARI_INSTALL_URL);
+    finishFeedback();
+  }
+}
+
+function fallbackCopyText(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch (_) {}
 }

@@ -506,10 +506,19 @@ html[data-theme="high-contrast"] .login-logo-box {
   color: var(--text-muted);
 }
 
-.apk-download-bar {
+.app-install-actions {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apk-download-bar {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
   display: flex;
   justify-content: center;
 }
@@ -2305,7 +2314,7 @@ html[data-theme="dark"] .a11y-opt-btn.active {
   font-size: calc(0.82rem * var(--font-scale));
   font-weight: 600;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-  z-index: 110;
+  z-index: 130;
   display: none;
   align-items: center;
   justify-content: space-between;
@@ -2623,5 +2632,99 @@ html[data-theme="dark"] .a11y-opt-btn.active {
   font-weight: 800;
   color: var(--text-primary);
   margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   15. INSTALAÇÃO iOS (BOTÃO NA TELA DE LOGIN E MODAL PWA + SWIFT/XCODE)
+   ========================================================================== */
+.ios-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--card-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: calc(0.8rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ios-install-btn:hover {
+  border-color: var(--brand-primary);
+  background: var(--card-tertiary);
+}
+
+.ios-install-backdrop {
+  z-index: 120 !important;
+}
+
+.ios-modal-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ios-install-section {
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.ios-install-recommended {
+  border-color: rgba(21, 153, 71, 0.35);
+}
+
+.ios-steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(0.82rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.ios-tech-links {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .ios-tech-links {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ios-download-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.ios-tech-note {
+  margin-top: 8px;
+  font-size: calc(0.74rem * var(--font-scale));
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
