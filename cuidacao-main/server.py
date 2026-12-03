@@ -457,6 +457,81 @@ GEOCODE_CACHE = {}
 GEOCODE_CACHE_LOCK = threading.Lock()
 GEOCODE_USER_AGENT = "CuidacaoGuaruja/1.0 (+https://cuidacao-api.onrender.com)"
 GEOCODE_CITY_CONTEXT = "Guarujá, SP, Brasil"
+LGPD_CONSENT_VERSION = "2026-12-lgpd-v1"
+LGPD_DPO_EMAIL = "privacidade@cuidacao.org.br"
+_PUBLIC_ADDR_PREFIX_NUM_RE = re.compile(
+    r"(?:,?\s*pr[oó]x\.?\s*)?(?:,?\s*(?:n\s*[º°o]\.?|n\.|num(?:ero)?\.?|número\.?)\s*\d{1,5}[a-zA-Z]?)",
+    re.I,
+)
+_PUBLIC_ADDR_COMMA_NUM_RE = re.compile(r",\s*\d{1,5}[a-zA-Z]?(?=(?:\s*[-,—]|\s*$))")
+_PUBLIC_ADDR_INLINE_NUM_RE = re.compile(
+    r"(\b(?:rua|r\.|avenida|av\.?|travessa|tv\.?|alameda|al\.?|praça|praca|estrada|est\.?|rodovia|viela)\s+[^,—-]+?)\s+(\d{1,5}[a-zA-Z]?)(?=(?:\s*[-,—]|\s*$))",
+    re.I,
+)
+
+
+def _parse_bool_flag(value, default=False):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        norm = value.strip().lower()
+        if norm in {"1", "true", "yes", "sim", "on"}:
+            return True
+        if norm in {"0", "false", "no", "nao", "não", "off", ""}:
+            return False
+    return default
+
+
+def record_audit_log(
+    connection,
+    action,
+    actor_user_id="",
+    actor_email="",
+    target_type="",
+    target_id="",
+    details="",
+):
+    """Registra evento de conformidade/auditoria LGPD na tabela audit_logs."""
+    connection.execute(
+        """
+        INSERT INTO audit_logs(actor_user_id, actor_email, action, target_type, target_id, details, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(actor_user_id or ""),
+            str(actor_email or ""),
+            str(action or ""),
+            str(target_type or ""),
+            str(target_id or ""),
+            str(details or "")[:500],
+            utc_now(),
+        ),
+    )
+
+
+def mask_public_address_number(location):
+    """Mascara número exato de porta em endereços exibidos a terceiros (LGPD), mantendo rua, bairro e CEP."""
+    text = str(location or "").strip()
+    if not text:
+        return ""
+    masked = _PUBLIC_ADDR_PREFIX_NUM_RE.sub(" — número preservado (LGPD)", text)
+    if masked == text:
+        masked = _PUBLIC_ADDR_COMMA_NUM_RE.sub(" — número preservado (LGPD)", masked)
+    if masked == text:
+        masked = _PUBLIC_ADDR_INLINE_NUM_RE.sub(r"\1 — número preservado (LGPD)", masked)
+    masked = re.sub(r"\s*—\s*número preservado \(LGPD\)(?:\s*—\s*número preservado \(LGPD\))+", " — número preservado (LGPD)", masked)
+    return re.sub(r"\s{2,}", " ", masked).strip()
+
+
+def deterministic_public_jitter(latitude, longitude, seed_key, delta=0.0005):
+    """Aplica micro-deslocamento determinístico (~55 m) nas coordenadas públicas exibidas a terceiros."""
+    digest = hashlib.sha256(f"lgpd-public:{seed_key}".encode("utf-8")).digest()
+    angle = (int.from_bytes(digest[:4], "big") / 0xFFFFFFFF) * (2.0 * math.pi)
+    dlat = math.sin(angle) * delta
+    dlng = math.cos(angle) * delta
+    return round(float(latitude) + dlat, 6), round(float(longitude) + dlng, 6)
 ARCGIS_GEOCODE_BASE = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer"
 ARCGIS_OUT_FIELDS = "Match_addr,StAddr,AddNum,Nbrhd,City,Postal,Addr_type"
 ARCGIS_PRECISE_TYPES = {"PointAddress", "StreetAddress", "StreetAddressExt", "Subaddress"}
@@ -1234,7 +1309,9 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 SELECT s.token_hash, s.csrf_hash, s.expires_at,
                        u.id, u.name, u.email, u.neighborhood, u.role,
                        u.avatar_storage_key, u.avatar_content_type,
-                       u.accessibility_prefs
+                       u.accessibility_prefs,
+                       u.privacy_consent_version, u.privacy_consent_at,
+                       u.adult_declared, u.sync_accessibility_opt_in
                 FROM sessions s JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = ? AND s.expires_at > ?
                 """,
@@ -1278,13 +1355,20 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         return True
 
     def user_payload(self, session):
+        sync_opt_in = bool(session.get("sync_accessibility_opt_in"))
+        prefs = parse_accessibility_prefs(session.get("accessibility_prefs")) if sync_opt_in else parse_accessibility_prefs("{}")
         payload = {
             "id": session["id"],
             "name": session["name"],
             "email": session["email"],
             "neighborhood": session["neighborhood"],
             "role": session["role"],
-            "accessibility_prefs": parse_accessibility_prefs(session.get("accessibility_prefs")),
+            "accessibility_prefs": prefs,
+            "privacy_consent_version": session.get("privacy_consent_version") or "",
+            "privacy_consent_at": session.get("privacy_consent_at") or "",
+            "adult_declared": bool(session.get("adult_declared")),
+            "sync_accessibility_opt_in": sync_opt_in,
+            "syncAccessibilityOptIn": sync_opt_in,
         }
         if session.get("avatar_storage_key"):
             payload["avatarUrl"] = f"/api/v1/auth/avatar?v={session['avatar_storage_key']}"
@@ -1301,12 +1385,15 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 (hash_token(raw_token), user_id, hash_token(csrf_token), created_at, expires_at),
             )
             user = connection.execute(
-                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
+                """
+                SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type,
+                       accessibility_prefs, privacy_consent_version, privacy_consent_at,
+                       adult_declared, sync_accessibility_opt_in
+                FROM users WHERE id = ?
+                """,
                 (user_id,),
             ).fetchone()
-        user_dict = dict(user)
-        user_dict["accessibility_prefs"] = parse_accessibility_prefs(user_dict.get("accessibility_prefs"))
-        return raw_token, csrf_token, user_dict
+        return raw_token, csrf_token, self.user_payload(dict(user))
 
     def login_bucket_key(self, email):
         remote = self.client_address[0] if self.client_address else ""
@@ -1437,7 +1524,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     return None
         return fields, photo
 
-    def report_payload(self, connection, report):
+    def report_payload(self, connection, report, viewer=None):
         history = connection.execute(
             """
             SELECT h.previous_status, h.new_status, h.changed_at, u.name AS changed_by
@@ -1463,27 +1550,65 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             )
             result["latitude"] = fb_lat
             result["longitude"] = fb_lng
-        result["autor_id"] = report["user_id"]
-        result["author_name"] = author["name"] if author else ""
-        result["author_email"] = author["email"] if author else ""
+        is_anonymous = bool(result.get("is_anonymous", 0))
+        result["is_anonymous"] = is_anonymous
+        result["isAnonymous"] = is_anonymous
+
+        is_owner_or_admin = (
+            viewer is None
+            or viewer.get("role") == "admin"
+            or str(viewer.get("id", "")) == str(report["user_id"])
+        )
+        if is_owner_or_admin:
+            result["autor_id"] = report["user_id"]
+            result["author_name"] = author["name"] if author else ""
+            result["author_email"] = author["email"] if author else ""
+            result["location_masked"] = False
+            result["coords_approximate_lgpd"] = False
+        else:
+            # Terceiros (outros moradores): preserva privacidade (LGPD Arts. 6º e 17)
+            result["location"] = mask_public_address_number(result.get("location", ""))
+            result["location_masked"] = True
+            j_lat, j_lng = deterministic_public_jitter(
+                result["latitude"],
+                result["longitude"],
+                result.get("protocol") or report["id"],
+            )
+            result["latitude"] = j_lat
+            result["longitude"] = j_lng
+            result["coords_approximate_lgpd"] = True
+            result["author_email"] = ""
+            if is_anonymous:
+                result["user_id"] = ""
+                result["autor_id"] = ""
+                result["author_name"] = "Cidadão Anônimo"
+            else:
+                result["autor_id"] = report["user_id"]
+                result["author_name"] = author["name"] if author else ""
+
         result.setdefault("neighborhood", "")
         result.setdefault("updated_at", "")
         result["status_label"] = REPORT_STATUSES[result["status"]]
         result["history"] = [
             {
                 **dict(item),
+                "changed_by": "Cidadão Anônimo" if (not is_owner_or_admin and is_anonymous) else item["changed_by"],
                 "previous_status_label": REPORT_STATUSES.get(item["previous_status"]) if item["previous_status"] else None,
                 "new_status_label": REPORT_STATUSES[item["new_status"]],
             }
             for item in history
         ]
-        result["photos"] = [
-            {
-                **dict(photo),
-                "url": f"/api/v1/reports/{report['protocol']}/photos/{photo['id']}",
-            }
-            for photo in photos
-        ]
+        result["photos"] = (
+            [
+                {
+                    **dict(photo),
+                    "url": f"/api/v1/reports/{report['protocol']}/photos/{photo['id']}",
+                }
+                for photo in photos
+            ]
+            if is_owner_or_admin
+            else []
+        )
         return result
 
     def get_report_by_protocol(self, connection, protocol, user):
@@ -1507,6 +1632,23 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         email = normalized_email(str(payload.get("email", "")))
         neighborhood = str(payload.get("neighborhood", "")).strip()
         password = payload.get("password", "")
+        privacy_consent = payload.get("privacyConsent") is True or payload.get("privacy_consent") is True
+        adult_declared = payload.get("adultDeclared") is True or payload.get("adult_declared") is True
+        sync_a11y_opt_in = 1 if (
+            payload.get("syncAccessibilityOptIn") is True or payload.get("sync_accessibility_opt_in") is True
+        ) else 0
+        if not privacy_consent:
+            self.error_json(
+                400,
+                "É obrigatório ler e aceitar a Política de Privacidade (LGPD) para criar sua conta.",
+            )
+            return
+        if not adult_declared:
+            self.error_json(
+                400,
+                "É obrigatório declarar ter 18 anos ou mais, ou possuir autorização do responsável legal (Art. 14 da LGPD).",
+            )
+            return
         if not 2 <= len(name) <= 120:
             self.error_json(400, "Informe um nome com 2 a 120 caracteres.")
             return
@@ -1520,14 +1662,39 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             self.error_json(400, "A senha deve ter entre 6 e 128 caracteres.")
             return
         user_id = secrets.token_hex(16)
+        now = utc_now()
         try:
             with database_connection(DATABASE_PATH) as connection:
                 connection.execute(
                     """
-                    INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO users(
+                      id, name, email, neighborhood, password_hash, role,
+                      privacy_consent_version, privacy_consent_at, adult_declared,
+                      sync_accessibility_opt_in, created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
                     """,
-                    (user_id, name, email, neighborhood, hash_password(password), "admin" if email == "admin@cuidacao.org.br" else "citizen", utc_now()),
+                    (
+                        user_id,
+                        name,
+                        email,
+                        neighborhood,
+                        hash_password(password),
+                        "admin" if email == "admin@cuidacao.org.br" else "citizen",
+                        LGPD_CONSENT_VERSION,
+                        now,
+                        sync_a11y_opt_in,
+                        now,
+                    ),
+                )
+                record_audit_log(
+                    connection,
+                    action="user_register_consent",
+                    actor_user_id=user_id,
+                    actor_email=email,
+                    target_type="user",
+                    target_id=user_id,
+                    details=f"Cadastro com aceite LGPD ({LGPD_CONSENT_VERSION}) e declaração Art. 14.",
                 )
         except sqlite3.IntegrityError:
             self.error_json(409, "Já existe uma conta com este e-mail.")
@@ -1646,11 +1813,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 )
             if new_prefs is not None:
                 connection.execute(
-                    "UPDATE users SET accessibility_prefs = ? WHERE id = ?",
+                    "UPDATE users SET accessibility_prefs = ?, sync_accessibility_opt_in = 1 WHERE id = ?",
                     (json.dumps(new_prefs, ensure_ascii=False), session["id"]),
                 )
             updated_user = connection.execute(
-                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
+                """
+                SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type,
+                       accessibility_prefs, privacy_consent_version, privacy_consent_at,
+                       adult_declared, sync_accessibility_opt_in
+                FROM users WHERE id = ?
+                """,
                 (session["id"],),
             ).fetchone()
         self.send_json(200, {"status": "success", "user": self.user_payload(dict(updated_user))})
@@ -1661,28 +1833,193 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         payload = self.read_json()
         if payload is None:
             return
-        raw_prefs = payload.get("accessibility_prefs", payload)
-        if not isinstance(raw_prefs, dict):
-            self.error_json(400, "Envie um objeto JSON válido de preferências.")
-            return
-        updated_prefs = sanitize_accessibility_prefs(raw_prefs, session.get("accessibility_prefs"))
+        has_opt_in_key = "syncAccessibilityOptIn" in payload or "sync_accessibility_opt_in" in payload
+        if has_opt_in_key:
+            raw_opt = payload.get("syncAccessibilityOptIn", payload.get("sync_accessibility_opt_in"))
+            if not isinstance(raw_opt, bool):
+                self.error_json(400, "O campo syncAccessibilityOptIn deve ser booleano.")
+                return
+            sync_opt_in = raw_opt
+        else:
+            sync_opt_in = True
+
         with database_connection(DATABASE_PATH) as connection:
-            connection.execute(
-                "UPDATE users SET accessibility_prefs = ? WHERE id = ?",
-                (json.dumps(updated_prefs, ensure_ascii=False), session["id"]),
-            )
+            if not sync_opt_in:
+                # Art. 11 LGPD: opt-out limpa preferências de acessibilidade no banco; permanece apenas localStorage
+                updated_prefs = parse_accessibility_prefs("{}")
+                connection.execute(
+                    "UPDATE users SET sync_accessibility_opt_in = 0, accessibility_prefs = '{}' WHERE id = ?",
+                    (session["id"],),
+                )
+            else:
+                raw_prefs = payload.get("accessibility_prefs", payload)
+                if not isinstance(raw_prefs, dict):
+                    self.error_json(400, "Envie um objeto JSON válido de preferências.")
+                    return
+                updated_prefs = sanitize_accessibility_prefs(raw_prefs, session.get("accessibility_prefs"))
+                connection.execute(
+                    "UPDATE users SET sync_accessibility_opt_in = 1, accessibility_prefs = ? WHERE id = ?",
+                    (json.dumps(updated_prefs, ensure_ascii=False), session["id"]),
+                )
             updated_user = connection.execute(
-                "SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type, accessibility_prefs FROM users WHERE id = ?",
+                """
+                SELECT id, name, email, neighborhood, role, avatar_storage_key, avatar_content_type,
+                       accessibility_prefs, privacy_consent_version, privacy_consent_at,
+                       adult_declared, sync_accessibility_opt_in
+                FROM users WHERE id = ?
+                """,
                 (session["id"],),
             ).fetchone()
         self.send_json(
             200,
             {
                 "status": "success",
+                "syncAccessibilityOptIn": sync_opt_in,
+                "sync_accessibility_opt_in": sync_opt_in,
                 "preferences": updated_prefs,
                 "accessibility_prefs": updated_prefs,
                 "user": self.user_payload(dict(updated_user)),
             },
+        )
+
+    def handle_export_data(self, session):
+        with database_connection(DATABASE_PATH) as connection:
+            user_row = connection.execute(
+                """
+                SELECT id, name, email, neighborhood, role, accessibility_prefs,
+                       privacy_consent_version, privacy_consent_at,
+                       adult_declared, sync_accessibility_opt_in, created_at
+                FROM users WHERE id = ?
+                """,
+                (session["id"],),
+            ).fetchone()
+            if not user_row:
+                self.error_json(404, "Conta não encontrada.")
+                return
+            report_rows = connection.execute(
+                "SELECT * FROM reports WHERE user_id = ? ORDER BY created_at DESC",
+                (session["id"],),
+            ).fetchall()
+            reports = [self.report_payload(connection, r, viewer=session) for r in report_rows]
+            mural_rows = connection.execute(
+                "SELECT * FROM community_posts WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+                (session["id"],),
+            ).fetchall()
+            mural_posts = [self.mural_payload(p) for p in mural_rows]
+            record_audit_log(
+                connection,
+                action="user_data_export",
+                actor_user_id=session["id"],
+                actor_email=session["email"],
+                target_type="user",
+                target_id=session["id"],
+                details=f"Exportação de dados LGPD ({len(reports)} denúncias, {len(mural_posts)} posts).",
+            )
+        sync_opt = bool(user_row["sync_accessibility_opt_in"])
+        export_payload = {
+            "status": "success",
+            "exported_at": utc_now(),
+            "controller": {
+                "name": "Portal cuidAÇÃO — Guarujá/SP",
+                "dpo_email": LGPD_DPO_EMAIL,
+                "legal_basis": "Lei nº 13.709/2018 (LGPD) — Arts. 18 e 19",
+            },
+            "profile": {
+                "id": user_row["id"],
+                "name": user_row["name"],
+                "email": user_row["email"],
+                "neighborhood": user_row["neighborhood"],
+                "role": user_row["role"],
+                "created_at": user_row["created_at"],
+            },
+            "consent": {
+                "privacy_consent_version": user_row["privacy_consent_version"] or "",
+                "privacy_consent_at": user_row["privacy_consent_at"] or "",
+                "adult_declared": bool(user_row["adult_declared"]),
+                "sync_accessibility_opt_in": sync_opt,
+            },
+            "accessibility_prefs": parse_accessibility_prefs(user_row["accessibility_prefs"]) if sync_opt else {},
+            "reports": reports,
+            "mural_posts": mural_posts,
+        }
+        self.send_json(
+            200,
+            export_payload,
+            headers=[
+                ("Content-Disposition", 'attachment; filename="cuidacao-meus-dados-lgpd.json"'),
+            ],
+        )
+
+    def handle_delete_own_account(self, session):
+        if not self.require_csrf(session):
+            return
+        payload = self.read_json()
+        if payload is None:
+            return
+        password = payload.get("password")
+        confirm_text = str(payload.get("confirmText") or payload.get("confirm_text") or "").strip().upper()
+        files_to_remove = []
+        with database_connection(DATABASE_PATH) as connection:
+            user_row = connection.execute(
+                "SELECT id, email, role, password_hash, avatar_storage_key FROM users WHERE id = ?",
+                (session["id"],),
+            ).fetchone()
+            if not user_row:
+                self.error_json(404, "Conta não encontrada.")
+                return
+            if password is not None:
+                if not isinstance(password, str) or not password or not verify_password(password, user_row["password_hash"]):
+                    self.error_json(400, "A senha atual informada está incorreta.")
+                    return
+            elif confirm_text != "EXCLUIR":
+                self.error_json(400, "Informe sua senha atual para confirmar a exclusão definitiva da conta.")
+                return
+
+            if user_row["role"] == "admin":
+                admin_count = connection.execute(
+                    "SELECT COUNT(*) FROM users WHERE role = 'admin'"
+                ).fetchone()[0]
+                if admin_count <= 1:
+                    self.error_json(400, "Não é possível excluir a conta pois você é o único administrador ativo do sistema.")
+                    return
+
+            if user_row["avatar_storage_key"]:
+                files_to_remove.append(user_row["avatar_storage_key"])
+            photo_rows = connection.execute(
+                """
+                SELECT rp.storage_key
+                FROM report_photos rp
+                JOIN reports r ON r.id = rp.report_id
+                WHERE r.user_id = ?
+                """,
+                (user_row["id"],),
+            ).fetchall()
+            for prow in photo_rows:
+                if prow["storage_key"]:
+                    files_to_remove.append(prow["storage_key"])
+
+            email_hash = hashlib.sha256(str(user_row["email"]).lower().encode("utf-8")).hexdigest()[:12]
+            connection.execute("DELETE FROM reports WHERE user_id = ?", (user_row["id"],))
+            connection.execute("DELETE FROM sessions WHERE user_id = ?", (user_row["id"],))
+            connection.execute("DELETE FROM community_posts WHERE user_id = ?", (user_row["id"],))
+            connection.execute("DELETE FROM notifications WHERE user_id = ?", (user_row["id"],))
+            connection.execute("DELETE FROM users WHERE id = ?", (user_row["id"],))
+            record_audit_log(
+                connection,
+                action="user_self_delete",
+                actor_user_id=user_row["id"],
+                actor_email=f"sha256:{email_hash}",
+                target_type="user",
+                target_id=user_row["id"],
+                details="Autoexclusão da conta e eliminação de dados pessoais solicitada pelo titular (Art. 18 LGPD).",
+            )
+        for storage_key in files_to_remove:
+            if storage_key and storage_key != DEMO_PHOTO_KEY:
+                (UPLOAD_ROOT / storage_key).unlink(missing_ok=True)
+        self.send_json(
+            200,
+            {"status": "success", "deleted": True, "message": "Sua conta e seus dados foram excluídos com sucesso."},
+            self.cookie_headers("", "", clear=True),
         )
 
     def handle_avatar_update(self, session):
@@ -1731,6 +2068,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 "description": str(payload.get("description") or payload.get("descricao") or "").strip(),
                 "latitude": "" if payload.get("latitude") is None else str(payload.get("latitude")).strip(),
                 "longitude": "" if payload.get("longitude") is None else str(payload.get("longitude")).strip(),
+                "is_anonymous": "1" if _parse_bool_flag(payload.get("isAnonymous", payload.get("is_anonymous", False))) else "0",
             }
             if fields["category"] in {"proteção animal", "protecao animal"}:
                 fields["category"] = "animal"
@@ -1746,6 +2084,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
         description = fields.get("description", "").strip()
         latitude_text = fields.get("latitude", "").strip()
         longitude_text = fields.get("longitude", "").strip()
+        is_anonymous = 1 if _parse_bool_flag(fields.get("isAnonymous", fields.get("is_anonymous", False))) else 0
         latitude = longitude = None
         if category not in INCIDENT_TYPES:
             self.error_json(400, "Selecione uma categoria válida.")
@@ -1814,9 +2153,9 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     """
                     INSERT INTO reports(
                       protocol, user_id, category, incident_type, location, neighborhood, description,
-                      latitude, longitude, created_at, updated_at, status
+                      latitude, longitude, is_anonymous, created_at, updated_at, status
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'recebida')
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'recebida')
                     """,
                     (
                         protocol,
@@ -1828,6 +2167,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                         description,
                         latitude,
                         longitude,
+                        is_anonymous,
                         created_at,
                         created_at,
                     ),
@@ -1856,7 +2196,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     (session["id"], report_id, f"Denúncia {protocol} recebida.", created_at),
                 )
                 report = connection.execute("SELECT * FROM reports WHERE id = ?", (report_id,)).fetchone()
-                result = self.report_payload(connection, report)
+                result = self.report_payload(connection, report, viewer=session)
         except sqlite3.IntegrityError:
             if photo_path:
                 photo_path.unlink(missing_ok=True)
@@ -1916,8 +2256,18 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     changed_at,
                 ),
             )
+            if session["role"] == "admin" and report["user_id"] != session["id"]:
+                record_audit_log(
+                    connection,
+                    action="admin_update_report_status",
+                    actor_user_id=session["id"],
+                    actor_email=session["email"],
+                    target_type="report",
+                    target_id=protocol,
+                    details=f"Status alterado de '{previous_status}' para '{new_status}'.",
+                )
             updated = connection.execute("SELECT * FROM reports WHERE id = ?", (report["id"],)).fetchone()
-            result = self.report_payload(connection, updated)
+            result = self.report_payload(connection, updated, viewer=session)
         self.send_json(200, {"status": "success", "data": result})
 
     def find_report_any(self, connection, identifier):
@@ -2007,12 +2357,18 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 if candidate_status in REPORT_STATUSES:
                     new_status = candidate_status
 
+            existing_anon = int(report["is_anonymous"]) if "is_anonymous" in report.keys() else 0
+            if "isAnonymous" in payload or "is_anonymous" in payload:
+                is_anonymous = 1 if _parse_bool_flag(payload.get("isAnonymous", payload.get("is_anonymous"))) else 0
+            else:
+                is_anonymous = existing_anon
+
             updated_at = utc_now()
             connection.execute(
                 """
                 UPDATE reports
                 SET category = ?, incident_type = ?, location = ?, neighborhood = ?,
-                    description = ?, latitude = ?, longitude = ?, updated_at = ?, status = ?
+                    description = ?, latitude = ?, longitude = ?, is_anonymous = ?, updated_at = ?, status = ?
                 WHERE id = ?
                 """,
                 (
@@ -2023,6 +2379,7 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     description,
                     latitude,
                     longitude,
+                    is_anonymous,
                     updated_at,
                     new_status,
                     report["id"],
@@ -2036,8 +2393,18 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                     """,
                     (report["id"], report["status"], new_status, session["id"], updated_at),
                 )
+            if session["role"] == "admin" and report["user_id"] != session["id"]:
+                record_audit_log(
+                    connection,
+                    action="admin_update_report",
+                    actor_user_id=session["id"],
+                    actor_email=session["email"],
+                    target_type="report",
+                    target_id=report["protocol"],
+                    details=f"Edição administrativa da denúncia {report['protocol']} (status={new_status}).",
+                )
             updated = connection.execute("SELECT * FROM reports WHERE id = ?", (report["id"],)).fetchone()
-            result = self.report_payload(connection, updated)
+            result = self.report_payload(connection, updated, viewer=session)
         self.send_json(200, {"status": "success", "data": result})
 
     def handle_delete_report(self, identifier, session):
@@ -2056,6 +2423,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 (report["id"],),
             ).fetchall()
             connection.execute("DELETE FROM reports WHERE id = ?", (report["id"],))
+            if session["role"] == "admin" and report["user_id"] != session["id"]:
+                record_audit_log(
+                    connection,
+                    action="admin_delete_report",
+                    actor_user_id=session["id"],
+                    actor_email=session["email"],
+                    target_type="report",
+                    target_id=report["protocol"],
+                    details=f"Exclusão administrativa da denúncia {report['protocol']}.",
+                )
         for photo in photos:
             if photo["storage_key"] and photo["storage_key"] != DEMO_PHOTO_KEY:
                 (UPLOAD_ROOT / photo["storage_key"]).unlink(missing_ok=True)
@@ -2194,6 +2571,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 """,
                 (topic, neighborhood, content, image_data, updated_at, int(post_id)),
             )
+            if session["role"] == "admin" and row["user_id"] != session["id"]:
+                record_audit_log(
+                    connection,
+                    action="admin_update_mural",
+                    actor_user_id=session["id"],
+                    actor_email=session["email"],
+                    target_type="mural_post",
+                    target_id=str(post_id),
+                    details=f"Edição administrativa do post #{post_id} no mural.",
+                )
             updated = connection.execute(
                 "SELECT * FROM community_posts WHERE id = ?",
                 (int(post_id),),
@@ -2215,6 +2602,16 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 self.error_json(403, "Apenas o autor da publicação ou um administrador pode excluí-la.")
                 return
             connection.execute("DELETE FROM community_posts WHERE id = ?", (int(post_id),))
+            if session["role"] == "admin" and row["user_id"] != session["id"]:
+                record_audit_log(
+                    connection,
+                    action="admin_delete_mural",
+                    actor_user_id=session["id"],
+                    actor_email=session["email"],
+                    target_type="mural_post",
+                    target_id=str(post_id),
+                    details=f"Exclusão administrativa do post #{post_id} no mural.",
+                )
         self.send_json(200, {"status": "success", "deleted": int(post_id)})
 
     def handle_like_mural(self, post_id, session):
@@ -2526,6 +2923,15 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 """,
                 (name, email, neighborhood, role, user_id),
             )
+            record_audit_log(
+                connection,
+                action="admin_update_user",
+                actor_user_id=session["id"],
+                actor_email=session["email"],
+                target_type="user",
+                target_id=user_id,
+                details=f"Atualização administrativa: perfil={role}, bairro={neighborhood}.",
+            )
             updated = connection.execute(
                 """
                 SELECT
@@ -2581,10 +2987,41 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
             connection.execute("DELETE FROM community_posts WHERE user_id = ?", (user_id,))
             connection.execute("DELETE FROM notifications WHERE user_id = ?", (user_id,))
             connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            target_hash = hashlib.sha256(str(existing["email"]).lower().encode("utf-8")).hexdigest()[:12]
+            record_audit_log(
+                connection,
+                action="admin_delete_user",
+                actor_user_id=session["id"],
+                actor_email=session["email"],
+                target_type="user",
+                target_id=user_id,
+                details=f"Exclusão administrativa da conta (hash={target_hash}, role={existing['role']}).",
+            )
         for storage_key in files_to_remove:
             if storage_key and storage_key != DEMO_PHOTO_KEY:
                 (UPLOAD_ROOT / storage_key).unlink(missing_ok=True)
         self.send_json(200, {"status": "success", "deleted": user_id})
+
+    def handle_admin_audit_logs(self, session):
+        with database_connection(DATABASE_PATH) as connection:
+            rows = connection.execute(
+                """
+                SELECT id, actor_user_id, actor_email, action, target_type, target_id, details, created_at
+                FROM audit_logs
+                ORDER BY id DESC
+                LIMIT 100
+                """
+            ).fetchall()
+        logs = [dict(row) for row in rows]
+        self.send_json(
+            200,
+            {
+                "status": "success",
+                "count": len(logs),
+                "logs": logs,
+                "data": logs,
+            },
+        )
 
     def do_OPTIONS(self):
         path = unquote(urlsplit(self.path).path)
@@ -2657,14 +3094,26 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                 return
             self.send_json(200, {"status": "success", "user": self.user_payload(session)})
             return
+        if path == "/api/v1/auth/export":
+            session = self.require_session()
+            if session:
+                self.handle_export_data(session)
+            return
         if path == "/api/v1/auth/preferences":
             session = self.require_session()
             if not session:
                 return
-            prefs = parse_accessibility_prefs(session.get("accessibility_prefs"))
+            sync_opt = bool(session.get("sync_accessibility_opt_in"))
+            prefs = parse_accessibility_prefs(session.get("accessibility_prefs")) if sync_opt else parse_accessibility_prefs("{}")
             self.send_json(
                 200,
-                {"status": "success", "preferences": prefs, "accessibility_prefs": prefs},
+                {
+                    "status": "success",
+                    "syncAccessibilityOptIn": sync_opt,
+                    "sync_accessibility_opt_in": sync_opt,
+                    "preferences": prefs,
+                    "accessibility_prefs": prefs,
+                },
             )
             return
         if path == "/api/v1/auth/avatar":
@@ -2725,42 +3174,41 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
                         return
                     self.send_json(
                         200,
-                        {"status": "success", "data": self.report_payload(connection, report)},
+                        {"status": "success", "data": self.report_payload(connection, report, viewer=session)},
                     )
                     return
                 if path != "/api/v1/reports":
                     self.error_json(404, "Endpoint não encontrado.")
                     return
-                if session["role"] == "admin":
-                    query = parse_qs(urlsplit(self.path).query)
-                    clauses = []
-                    params = []
-                    if query.get("status", [""])[0] in REPORT_STATUSES:
-                        clauses.append("status = ?")
-                        params.append(query["status"][0])
-                    if query.get("category", [""])[0] in INCIDENT_TYPES:
-                        clauses.append("category = ?")
-                        params.append(query["category"][0])
-                    if query.get("search", [""])[0].strip():
-                        search = "%" + query["search"][0].strip()[:100] + "%"
-                        clauses.append("(protocol LIKE ? OR location LIKE ?)")
-                        params.extend((search, search))
-                    if query.get("neighborhood", [""])[0].strip():
-                        neighborhood = "%" + query["neighborhood"][0].strip()[:100] + "%"
-                        clauses.append("(location LIKE ? OR neighborhood LIKE ?)")
-                        params.extend((neighborhood, neighborhood))
-                    where = " WHERE " + " AND ".join(clauses) if clauses else ""
-                    reports = connection.execute(
-                        f"SELECT * FROM reports{where} ORDER BY created_at DESC LIMIT 500",
-                        params,
-                    ).fetchall()
-                else:
-                    reports = connection.execute(
-                        "SELECT * FROM reports WHERE user_id = ? ORDER BY created_at DESC",
-                        (session["id"],),
-                    ).fetchall()
-                result = [self.report_payload(connection, report) for report in reports]
+                query = parse_qs(urlsplit(self.path).query)
+                clauses = []
+                params = []
+                if query.get("status", [""])[0] in REPORT_STATUSES:
+                    clauses.append("status = ?")
+                    params.append(query["status"][0])
+                if query.get("category", [""])[0] in INCIDENT_TYPES:
+                    clauses.append("category = ?")
+                    params.append(query["category"][0])
+                if query.get("search", [""])[0].strip():
+                    search = "%" + query["search"][0].strip()[:100] + "%"
+                    clauses.append("(protocol LIKE ? OR location LIKE ?)")
+                    params.extend((search, search))
+                if query.get("neighborhood", [""])[0].strip():
+                    neighborhood = "%" + query["neighborhood"][0].strip()[:100] + "%"
+                    clauses.append("(location LIKE ? OR neighborhood LIKE ?)")
+                    params.extend((neighborhood, neighborhood))
+                where = " WHERE " + " AND ".join(clauses) if clauses else ""
+                reports = connection.execute(
+                    f"SELECT * FROM reports{where} ORDER BY created_at DESC LIMIT 500",
+                    params,
+                ).fetchall()
+                result = [self.report_payload(connection, report, viewer=session) for report in reports]
             self.send_json(200, {"status": "success", "count": len(result), "data": result})
+            return
+        if path == "/api/v1/admin/audit-logs":
+            session = self.require_session(roles={"admin"})
+            if session:
+                self.handle_admin_audit_logs(session)
             return
         if path == "/api/v1/admin/users":
             session = self.require_session(roles={"admin"})
@@ -2932,6 +3380,11 @@ class CuidacaoRequestHandler(SimpleHTTPRequestHandler):
 
     def do_DELETE(self):
         path = unquote(urlsplit(self.path).path)
+        if path == "/api/v1/auth/account":
+            session = self.require_session()
+            if session:
+                self.handle_delete_own_account(session)
+            return
         report_match = re.fullmatch(r"/api/v1/reports/([A-Za-z0-9-]+)", path)
         if report_match:
             session = self.require_session()

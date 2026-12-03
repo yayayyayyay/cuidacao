@@ -191,6 +191,8 @@ class ApiTests(unittest.TestCase):
                 "email": email,
                 "neighborhood": "Perequê",
                 "password": "senha-segura-123",
+                "privacyConsent": True,
+                "adultDeclared": True,
             },
         )
         self.assertEqual(status, 201, payload)
@@ -316,8 +318,8 @@ class ApiTests(unittest.TestCase):
         self.assertIn('href="manifest.json"', page)
         self.assertIn('id="denunciaCepDropdown"', page)
         self.assertIn("Perequê", page)
-        self.assertIn('style.css?v=20261202-v5', page)
-        self.assertIn('script.js?v=20261202-v5', page)
+        self.assertIn('style.css?v=20261202-v6', page)
+        self.assertIn('script.js?v=20261202-v6', page)
         self.assertNotIn('id="kaue-map-frame"', page)
         self.assertNotIn("Ecossistema Integrado", page)
         self.assertNotIn("mobile-device", page)
@@ -445,6 +447,8 @@ class ApiTests(unittest.TestCase):
                 "email": "CITIZEN@example.test",
                 "neighborhood": "Perequê",
                 "password": "senha-segura-123",
+                "privacyConsent": True,
+                "adultDeclared": True,
             },
         )
         self.assertEqual(status, 409)
@@ -505,6 +509,8 @@ class ApiTests(unittest.TestCase):
                 "email": "eight-char@example.test",
                 "neighborhood": "Perequê",
                 "password": "12345678",
+                "privacyConsent": True,
+                "adultDeclared": True,
             },
         )
         self.assertEqual(status, 201, response)
@@ -518,6 +524,8 @@ class ApiTests(unittest.TestCase):
                 "email": "short-pass@example.test",
                 "neighborhood": "Perequê",
                 "password": "12345",
+                "privacyConsent": True,
+                "adultDeclared": True,
             },
         )
         self.assertEqual(status, 400)
@@ -582,7 +590,11 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 404)
         status, second_reports, _ = self.request(second_opener, "/api/v1/reports")
         self.assertEqual(status, 200)
-        self.assertEqual(second_reports["count"], 0)
+        # Outros moradores veem ocorrências públicas no mapa com máscara LGPD e sem fotos privadas
+        self.assertEqual(second_reports["count"], 1)
+        self.assertEqual(second_reports["data"][0]["author_email"], "")
+        self.assertEqual(second_reports["data"][0]["photos"], [])
+        self.assertTrue(second_reports["data"][0]["location_masked"])
         self.assertNotEqual(second_user["user"]["id"], registration["user"]["id"])
 
         server.create_admin("admin-photo@example.test", "admin-safe-password-123")
@@ -704,6 +716,8 @@ class ApiTests(unittest.TestCase):
                 "email": "origin@example.test",
                 "neighborhood": "Perequê",
                 "password": "senha-segura-123",
+                "privacyConsent": True,
+                "adultDeclared": True,
             },
             headers={"Origin": "https://malicious.example"},
         )
@@ -1508,6 +1522,236 @@ class ApiTests(unittest.TestCase):
 
         with server.GEOCODE_CACHE_LOCK:
             server.GEOCODE_CACHE.clear()
+
+    def test_lgpd_register_consent_and_audit_log(self):
+        # Missing privacyConsent -> 400
+        status, body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/register",
+            method="POST",
+            payload={
+                "name": "Sem Consentimento",
+                "email": "sem.consent@example.test",
+                "neighborhood": "Perequê",
+                "password": "senha-segura-123",
+                "privacyConsent": False,
+                "adultDeclared": True,
+            },
+        )
+        self.assertEqual(status, 400, body)
+        self.assertIn("Política de Privacidade", body["message"])
+
+        # Missing adultDeclared -> 400
+        status, body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/register",
+            method="POST",
+            payload={
+                "name": "Sem Maioridade",
+                "email": "sem.maior@example.test",
+                "neighborhood": "Perequê",
+                "password": "senha-segura-123",
+                "privacyConsent": True,
+                "adultDeclared": False,
+            },
+        )
+        self.assertEqual(status, 400, body)
+        self.assertIn("Art. 14", body["message"])
+
+        # Valid registration persists consent metadata and writes audit_logs
+        status, reg, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/register",
+            method="POST",
+            payload={
+                "name": "Titular LGPD",
+                "email": "titular.lgpd@example.test",
+                "neighborhood": "Perequê",
+                "password": "senha-segura-123",
+                "privacyConsent": True,
+                "adultDeclared": True,
+            },
+        )
+        self.assertEqual(status, 201, reg)
+        self.assertEqual(reg["user"]["privacy_consent_version"], server.LGPD_CONSENT_VERSION)
+        self.assertTrue(reg["user"]["privacy_consent_at"])
+        self.assertTrue(reg["user"]["adult_declared"])
+        self.assertFalse(reg["user"]["sync_accessibility_opt_in"])
+
+        with database.database_connection(self.db_path) as conn:
+            audit_row = conn.execute(
+                "SELECT action, target_id FROM audit_logs WHERE action = 'user_register_consent' AND target_id = ?",
+                (reg["user"]["id"],),
+            ).fetchone()
+        self.assertIsNotNone(audit_row)
+
+    def test_lgpd_accessibility_opt_out_clears_server_prefs(self):
+        reg = self.register_user(email="optout.a11y@example.test", name="OptOut Teste")
+        headers = {
+            "Authorization": f"Bearer {reg['token']}",
+            "X-CSRF-Token": reg["csrfToken"],
+        }
+        # Opt-in saves accessibility prefs in DB
+        status, body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/preferences",
+            method="PUT",
+            headers=headers,
+            payload={"syncAccessibilityOptIn": True, "fontSize": "xlarge", "theme": "high-contrast"},
+        )
+        self.assertEqual(status, 200, body)
+        self.assertTrue(body["syncAccessibilityOptIn"])
+        self.assertEqual(body["accessibility_prefs"]["fontSize"], "xlarge")
+
+        # Opt-out clears accessibility_prefs in DB
+        status, out_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/preferences",
+            method="PUT",
+            headers=headers,
+            payload={"syncAccessibilityOptIn": False},
+        )
+        self.assertEqual(status, 200, out_body)
+        self.assertFalse(out_body["syncAccessibilityOptIn"])
+        with database.database_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT accessibility_prefs, sync_accessibility_opt_in FROM users WHERE id = ?",
+                (reg["user"]["id"],),
+            ).fetchone()
+        self.assertEqual(row["accessibility_prefs"], "{}")
+        self.assertEqual(row["sync_accessibility_opt_in"], 0)
+
+    def test_lgpd_export_and_self_delete_and_admin_audit_logs(self):
+        database.initialize_database(self.db_path, seed_defaults=True)
+        cit = self.register_user(email="export.delete@example.test", name="Titular Direitos")
+        cit_headers = {
+            "Authorization": f"Bearer {cit['token']}",
+            "X-CSRF-Token": cit["csrfToken"],
+        }
+        # Create one report and one mural post
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/reports",
+            method="POST",
+            headers=cit_headers,
+            payload={
+                "category": "ambiental",
+                "incident_type": "Descarte irregular de resíduos sólidos ou entulho",
+                "location": "Avenida Oswaldo Cruz, 862 - Parque Estuário",
+                "neighborhood": "Parque Estuário",
+                "description": "Entulho acumulado obstruindo a calçada do bairro.",
+                "latitude": -23.94626,
+                "longitude": -46.29231,
+                "isAnonymous": True,
+            },
+        )
+        self.assertEqual(status, 201)
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/mural",
+            method="POST",
+            headers=cit_headers,
+            payload={
+                "tema": "Ação Comunitária",
+                "bairro": "Perequê",
+                "texto": "Mutirão comunitário de limpeza.",
+            },
+        )
+        self.assertEqual(status, 201)
+
+        # 1. GET /api/v1/auth/export returns all personal data WITHOUT password_hash
+        status, export_body, export_headers = self.request(
+            self.make_opener(),
+            "/api/v1/auth/export",
+            headers=cit_headers,
+        )
+        self.assertEqual(status, 200, export_body)
+        self.assertIn("attachment", export_headers.get("Content-Disposition", ""))
+        self.assertEqual(export_body["profile"]["email"], "export.delete@example.test")
+        self.assertNotIn("password_hash", export_body["profile"])
+        self.assertEqual(export_body["consent"]["privacy_consent_version"], server.LGPD_CONSENT_VERSION)
+        self.assertEqual(len(export_body["reports"]), 1)
+        self.assertEqual(len(export_body["mural_posts"]), 1)
+
+        # 2. Citizen cannot access /api/v1/admin/audit-logs -> 403
+        status, _, _ = self.request(self.make_opener(), "/api/v1/admin/audit-logs", headers=cit_headers)
+        self.assertEqual(status, 403)
+        status, _, _ = self.request(self.make_opener(), "/api/v1/admin/audit-logs")
+        self.assertEqual(status, 401)
+
+        # 3. Third party sees masked house number, jittered coords, and "Cidadão Anônimo"
+        other = self.register_user(email="terceiro@example.test", name="Outro Morador")
+        other_headers = {"Authorization": f"Bearer {other['token']}"}
+        status, third_list, _ = self.request(self.make_opener(), "/api/v1/reports", headers=other_headers)
+        self.assertEqual(status, 200)
+        anon_rep = next(r for r in third_list["data"] if r["neighborhood"] == "Parque Estuário" and r["is_anonymous"])
+        self.assertEqual(anon_rep["author_name"], "Cidadão Anônimo")
+        self.assertEqual(anon_rep["author_email"], "")
+        self.assertEqual(anon_rep["autor_id"], "")
+        self.assertNotIn("862", anon_rep["location"])
+        self.assertIn("número preservado (LGPD)", anon_rep["location"])
+        self.assertNotEqual(anon_rep["latitude"], -23.94626)
+
+        # Author still sees exact address + exact coords
+        status, own_list, _ = self.request(self.make_opener(), "/api/v1/reports", headers=cit_headers)
+        own_rep = next(r for r in own_list["data"] if r["neighborhood"] == "Parque Estuário" and r["is_anonymous"])
+        self.assertIn("862", own_rep["location"])
+        self.assertAlmostEqual(own_rep["latitude"], -23.94626, places=5)
+
+        # 4. Self-delete rejects wrong password (400), succeeds with valid password (200)
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/account",
+            method="DELETE",
+            headers=cit_headers,
+            payload={"password": "senha-errada"},
+        )
+        self.assertEqual(status, 400)
+
+        status, del_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/account",
+            method="DELETE",
+            headers=cit_headers,
+            payload={"password": "senha-segura-123"},
+        )
+        self.assertEqual(status, 200, del_body)
+        self.assertTrue(del_body["deleted"])
+
+        # 5. Admin sees exact report (even anonymous), cannot self-delete last admin (400), and reads audit-logs (200)
+        status, admin_login, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/login",
+            method="POST",
+            payload={"email": "admin@cuidacao.org.br", "password": "cuidacao2026"},
+        )
+        self.assertEqual(status, 200, admin_login)
+        admin_headers = {
+            "Authorization": f"Bearer {admin_login['token']}",
+            "X-CSRF-Token": admin_login["csrfToken"],
+        }
+        status, _, _ = self.request(
+            self.make_opener(),
+            "/api/v1/auth/account",
+            method="DELETE",
+            headers=admin_headers,
+            payload={"password": "cuidacao2026"},
+        )
+        self.assertEqual(status, 400)
+
+        status, logs_body, _ = self.request(
+            self.make_opener(),
+            "/api/v1/admin/audit-logs",
+            headers=admin_headers,
+        )
+        self.assertEqual(status, 200, logs_body)
+        actions = [item["action"] for item in logs_body["logs"]]
+        self.assertIn("user_register_consent", actions)
+        self.assertIn("user_data_export", actions)
+        self.assertIn("user_self_delete", actions)
+        self_del_log = next(item for item in logs_body["logs"] if item["action"] == "user_self_delete")
+        self.assertNotIn("export.delete@example.test", self_del_log["actor_email"])
+        self.assertTrue(self_del_log["actor_email"].startswith("sha256:"))
 
 
 class ImageValidationTests(unittest.TestCase):

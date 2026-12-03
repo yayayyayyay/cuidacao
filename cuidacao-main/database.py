@@ -76,23 +76,37 @@ def _hash_seed_password(password):
 def ensure_startup_seed(db_path=DATABASE_PATH):
     """Garante contas padrão e conteúdo inicial mínimo de forma idempotente no startup."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    consent_version = "2026-12-lgpd-v1"
     admin_password = os.environ.get("CUIDACAO_ADMIN_PASSWORD", "cuidacao2026")
     morador_password = os.environ.get("CUIDACAO_DEMO_PASSWORD", "cuidacao2026")
 
     with database_connection(db_path) as connection:
         # 1. Conta morador@cuidacao.org.br (credenciais de teste do botão no frontend)
         morador_row = connection.execute(
-            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
+            "SELECT id, privacy_consent_version FROM users WHERE email = ? COLLATE NOCASE",
             ("morador@cuidacao.org.br",),
         ).fetchone()
         if morador_row:
             morador_id = morador_row["id"]
+            if not morador_row["privacy_consent_version"]:
+                connection.execute(
+                    """
+                    UPDATE users
+                    SET privacy_consent_version = ?, privacy_consent_at = ?, adult_declared = 1
+                    WHERE id = ?
+                    """,
+                    (consent_version, now, morador_id),
+                )
         else:
             morador_id = "seed-morador-001"
             connection.execute(
                 """
-                INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
-                VALUES (?, ?, ?, ?, ?, 'citizen', ?)
+                INSERT INTO users(
+                  id, name, email, neighborhood, password_hash, role,
+                  privacy_consent_version, privacy_consent_at, adult_declared,
+                  sync_accessibility_opt_in, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, 'citizen', ?, ?, 1, 0, ?)
                 """,
                 (
                     morador_id,
@@ -100,13 +114,15 @@ def ensure_startup_seed(db_path=DATABASE_PATH):
                     "morador@cuidacao.org.br",
                     "Vicente de Carvalho",
                     _hash_seed_password(morador_password),
+                    consent_version,
+                    now,
                     now,
                 ),
             )
 
         # 2. Conta admin@cuidacao.org.br (role admin garantida)
         admin_row = connection.execute(
-            "SELECT id, role FROM users WHERE email = ? COLLATE NOCASE",
+            "SELECT id, role, privacy_consent_version FROM users WHERE email = ? COLLATE NOCASE",
             ("admin@cuidacao.org.br",),
         ).fetchone()
         if admin_row:
@@ -116,12 +132,25 @@ def ensure_startup_seed(db_path=DATABASE_PATH):
                     "UPDATE users SET role = 'admin' WHERE id = ?",
                     (admin_id,),
                 )
+            if not admin_row["privacy_consent_version"]:
+                connection.execute(
+                    """
+                    UPDATE users
+                    SET privacy_consent_version = ?, privacy_consent_at = ?, adult_declared = 1
+                    WHERE id = ?
+                    """,
+                    (consent_version, now, admin_id),
+                )
         else:
             admin_id = "seed-admin-001"
             connection.execute(
                 """
-                INSERT INTO users(id, name, email, neighborhood, password_hash, role, created_at)
-                VALUES (?, ?, ?, ?, ?, 'admin', ?)
+                INSERT INTO users(
+                  id, name, email, neighborhood, password_hash, role,
+                  privacy_consent_version, privacy_consent_at, adult_declared,
+                  sync_accessibility_opt_in, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, 'admin', ?, ?, 1, 0, ?)
                 """,
                 (
                     admin_id,
@@ -129,6 +158,8 @@ def ensure_startup_seed(db_path=DATABASE_PATH):
                     "admin@cuidacao.org.br",
                     "Centro",
                     _hash_seed_password(admin_password),
+                    consent_version,
+                    now,
                     now,
                 ),
             )
@@ -252,6 +283,10 @@ def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
                 "TEXT CHECK (avatar_content_type IS NULL OR avatar_content_type IN ('image/jpeg', 'image/png', 'image/webp'))",
             ),
             ("accessibility_prefs", "TEXT NOT NULL DEFAULT '{}'"),
+            ("privacy_consent_version", "TEXT NOT NULL DEFAULT ''"),
+            ("privacy_consent_at", "TEXT NOT NULL DEFAULT ''"),
+            ("adult_declared", "INTEGER NOT NULL DEFAULT 0"),
+            ("sync_accessibility_opt_in", "INTEGER NOT NULL DEFAULT 0"),
         ):
             if column not in user_columns:
                 connection.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
@@ -263,6 +298,7 @@ def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
             ("longitude", "REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)"),
             ("neighborhood", "TEXT NOT NULL DEFAULT ''"),
             ("updated_at", "TEXT NOT NULL DEFAULT ''"),
+            ("is_anonymous", "INTEGER NOT NULL DEFAULT 0"),
         ):
             if column not in report_columns:
                 connection.execute(f"ALTER TABLE reports ADD COLUMN {column} {definition}")
@@ -284,6 +320,7 @@ def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
                   description TEXT NOT NULL CHECK (length(description) BETWEEN 3 AND 2000),
                   latitude REAL CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
                   longitude REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+                  is_anonymous INTEGER NOT NULL DEFAULT 0,
                   created_at TEXT NOT NULL,
                   updated_at TEXT NOT NULL DEFAULT '',
                   status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
@@ -294,11 +331,11 @@ def initialize_database(db_path=DATABASE_PATH, seed_defaults=None):
                 """
                 INSERT INTO reports_migrated (
                   id, protocol, user_id, category, incident_type, location,
-                  neighborhood, description, latitude, longitude, created_at, updated_at, status
+                  neighborhood, description, latitude, longitude, is_anonymous, created_at, updated_at, status
                 )
                 SELECT
                   id, protocol, user_id, category, incident_type, location,
-                  COALESCE(neighborhood, ''), description, latitude, longitude, created_at,
+                  COALESCE(neighborhood, ''), description, latitude, longitude, COALESCE(is_anonymous, 0), created_at,
                   COALESCE(updated_at, ''), status
                 FROM reports
                 """

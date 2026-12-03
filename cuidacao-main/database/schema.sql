@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_storage_key TEXT,
   avatar_content_type TEXT CHECK (avatar_content_type IS NULL OR avatar_content_type IN ('image/jpeg', 'image/png', 'image/webp')),
   accessibility_prefs TEXT NOT NULL DEFAULT '{}',
+  privacy_consent_version TEXT NOT NULL DEFAULT '',
+  privacy_consent_at TEXT NOT NULL DEFAULT '',
+  adult_declared INTEGER NOT NULL DEFAULT 0,
+  sync_accessibility_opt_in INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 
@@ -67,6 +71,7 @@ CREATE TABLE IF NOT EXISTS reports (
   description TEXT NOT NULL CHECK (length(description) BETWEEN 3 AND 2000),
   latitude REAL CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
   longitude REAL CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+  is_anonymous INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL CHECK (status IN ('recebida', 'em_analise', 'encaminhada', 'em_atendimento', 'concluida'))
@@ -167,3 +172,15 @@ CREATE TABLE IF NOT EXISTS community_posts (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_community_posts_created ON community_posts(created_at DESC, id DESC);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_user_id TEXT,
+  actor_email TEXT,
+  action TEXT NOT NULL,
+  target_type TEXT,
+  target_id TEXT,
+  details TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at DESC, id DESC);

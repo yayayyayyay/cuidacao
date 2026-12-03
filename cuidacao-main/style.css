@@ -2728,3 +2728,147 @@ html[data-theme="dark"] .a11y-opt-btn.active {
   line-height: 1.45;
 }
 
+/* ==========================================================================
+   16. CONFORMIDADE LGPD (CONSENTIMENTO, PRIVACIDADE, EXPORTAÇÃO E AUDITORIA)
+   ========================================================================== */
+.nav-tab-lgpd-footer {
+  margin-top: auto;
+  opacity: 0.88;
+  font-size: calc(0.78rem * var(--font-scale));
+}
+
+@media (max-width: 1023px) {
+  .nav-tab-lgpd-footer {
+    display: none !important;
+  }
+}
+
+.lgpd-consent-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.lgpd-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: calc(0.76rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.42;
+  cursor: pointer;
+}
+
+.lgpd-check-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.lgpd-inline-box {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.lgpd-inline-note {
+  margin: 0;
+  font-size: calc(0.74rem * var(--font-scale));
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.lgpd-a11y-optin-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1px solid rgba(21, 153, 71, 0.28);
+}
+
+.lgpd-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lgpd-consent-status {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.lgpd-profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lgpd-danger-btn {
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.42) !important;
+}
+
+.lgpd-danger-btn:hover {
+  background: rgba(220, 38, 38, 0.08) !important;
+}
+
+.lgpd-danger-solid {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+.lgpd-modal-backdrop {
+  z-index: 125 !important;
+}
+
+.lgpd-policy-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lgpd-policy-block {
+  background: var(--card-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.lgpd-policy-block h4 {
+  font-size: calc(0.84rem * var(--font-scale));
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+}
+
+.lgpd-policy-block p {
+  margin: 0;
+  font-size: calc(0.78rem * var(--font-scale));
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.lgpd-audit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(0.69rem * var(--font-scale));
+  font-weight: 700;
+  background: var(--card-secondary);
+  color: var(--brand-primary);
+  border: 1px solid rgba(21, 153, 71, 0.30);
+  white-space: nowrap;
+}
+
