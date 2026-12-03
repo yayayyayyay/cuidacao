@@ -3212,4 +3212,61 @@ html[data-high-contrast="true"] .team-detail-bio {
   border-width: 2px;
 }
 
+/* ==========================================================================
+   18. MODAL DE ACEITE DE TERMOS E PRIVACIDADE NO CADASTRO
+   ========================================================================== */
+.register-terms-backdrop {
+  z-index: 126 !important;
+}
+
+.register-terms-sheet {
+  max-width: 640px !important;
+  width: 94%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.register-terms-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  max-height: 48vh;
+  padding-right: 4px;
+  margin-bottom: 12px;
+}
+
+.register-terms-confirm-box {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--card-secondary);
+  border: 1.5px solid rgba(21, 153, 71, 0.35);
+  margin-bottom: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.register-terms-confirm-box.terms-check-highlight {
+  border-color: #dc2626 !important;
+  background: rgba(220, 38, 38, 0.08) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.register-terms-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.register-terms-actions .btn-main {
+  flex: 1.4;
+  min-width: 180px;
+}
+
+.register-terms-actions .btn-outline {
+  flex: 1;
+  min-width: 130px;
+}
+
+
 

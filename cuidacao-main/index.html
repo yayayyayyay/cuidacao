@@ -29,7 +29,7 @@
   <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <!-- Estilos do Portal Web (cache busting) -->
-  <link rel="stylesheet" href="style.css?v=20261202-v7" />
+  <link rel="stylesheet" href="style.css?v=20261202-v8" />
 </head>
 <body>
 
@@ -179,22 +179,10 @@
                   <input type="password" id="regPassword" class="form-input" placeholder="Mínimo de 6 caracteres" minlength="6" required />
                 </div>
 
-                <div class="lgpd-consent-group">
-                  <label class="lgpd-check-row">
-                    <input type="checkbox" id="regPrivacyConsent" required />
-                    <span>
-                      Li e concordo com a
-                      <button type="button" class="text-link-btn" style="font-size:inherit; display:inline; padding:0;" onclick="openLgpdPolicyModal()">Política de Privacidade</button>
-                      e o tratamento dos meus dados conforme a LGPD (Lei nº 13.709/2018).
-                    </span>
-                  </label>
-                  <label class="lgpd-check-row">
-                    <input type="checkbox" id="regAdultDeclared" required />
-                    <span>Declaro ter 18 anos ou mais, ou possuir autorização de meu responsável legal (Art. 14 da LGPD).</span>
-                  </label>
-                </div>
+                <input type="hidden" id="regPrivacyConsent" value="false" />
+                <input type="hidden" id="regAdultDeclared" value="false" />
 
-                <button type="submit" class="btn-main">Concluir Cadastro e Entrar</button>
+                <button type="submit" class="btn-main">Criar Conta</button>
               </form>
 
               <div id="appInstallButtons" class="app-install-actions">
@@ -1692,6 +1680,62 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL ACEITE DE TERMOS E LGPD NO CADASTRO ==================== -->
+    <div id="registerTermsSheet" class="inapp-sheet-backdrop register-terms-backdrop" onclick="rejectRegisterTerms()">
+      <div class="inapp-sheet register-terms-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-top-bar">
+          <div>
+            <h3 style="font-size:calc(1.04rem * var(--font-scale)); font-weight:800;">Termos de Uso e Política de Privacidade (LGPD)</h3>
+            <span style="font-size:calc(0.74rem * var(--font-scale)); color:var(--text-secondary);">Leia e confirme antes de criar sua conta no cuidAÇÃO</span>
+          </div>
+          <button type="button" class="sheet-close-btn" onclick="rejectRegisterTerms()" aria-label="Cancelar cadastro e fechar Termos">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="register-terms-scroll">
+          <div class="lgpd-policy-block">
+            <h4>1. Termos e Condições de Uso do cuidAÇÃO</h4>
+            <ul class="about-bullet-list">
+              <li><strong>Uso responsável da plataforma:</strong> utilize o portal cuidAÇÃO exclusivamente para fins legítimos de consulta pública, proteção animal, zeladoria ambiental e apoio comunitário em Guarujá/SP.</li>
+              <li><strong>Veracidade nas denúncias:</strong> forneça informações verdadeiras e objetivas ao registrar ocorrências ambientais ou de proteção animal, evitando relatos falsos ou de má-fé.</li>
+              <li><strong>Respeito no mural comunitário:</strong> mantenha uma comunicação respeitosa, sem ofensas, discriminação, spam ou conteúdo inadequado.</li>
+              <li><strong>Proibição de expor terceiros:</strong> não publique nomes completos, CPF, telefones particulares, documentos ou placas de veículos de terceiros sem autorização.</li>
+              <li><strong>Caráter informativo do catálogo SUS/ANVISA:</strong> a consulta de medicamentos tem finalidade informativa e orientativa, não substituindo prescrição médica, orientação farmacêutica ou atendimento de urgência.</li>
+            </ul>
+          </div>
+
+          <div class="lgpd-policy-block">
+            <h4>2. Política de Privacidade (LGPD — Lei nº 13.709/2018)</h4>
+            <ul class="about-bullet-list">
+              <li><strong>Coleta mínima (Privacy by Design):</strong> coletamos apenas nome, e-mail, bairro e senha criptografada (hash <em>scrypt</em>). <strong>Não coletamos CPF nem prontuário médico.</strong></li>
+              <li><strong>Finalidade dos dados:</strong> os dados são utilizados para autenticação na plataforma, acompanhamento das suas denúncias, participação no mural comunitário e preferências de acessibilidade (sincronização na nuvem apenas mediante opt-in explícito no Perfil — Art. 11).</li>
+              <li><strong>Seus direitos no Perfil (Art. 18):</strong> você pode, a qualquer momento, editar seus dados, exportar uma cópia completa em <strong>JSON</strong> e solicitar a <strong>autoexclusão imediata e definitiva</strong> da sua conta.</li>
+            </ul>
+            <div style="margin-top:8px;">
+              <button type="button" class="text-link-btn" style="padding:0;" onclick="openLgpdPolicyModal()">Ler Política de Privacidade completa →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="registerTermsAgreeBox" class="register-terms-confirm-box">
+          <label class="lgpd-check-row">
+            <input type="checkbox" id="registerTermsAgreeCheck" onchange="clearRegisterTermsHighlight()" />
+            <span>
+              <strong>Li e concordo com os Termos de Uso e a Política de Privacidade (LGPD)</strong> e declaro ter 18 anos ou mais (ou possuir autorização de meu responsável legal — Art. 14).
+            </span>
+          </label>
+        </div>
+
+        <div class="register-terms-actions">
+          <button type="button" id="btnAcceptRegisterTerms" class="btn-main" onclick="confirmRegisterTermsAccept()">Aceitar e Criar Conta</button>
+          <button type="button" id="btnRejectRegisterTerms" class="btn-outline lgpd-danger-btn" onclick="rejectRegisterTerms()">Não aceitar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== MODAL INSTALAÇÃO iOS (PWA + SWIFT/XCODE) ==================== -->
     <div id="iosInstallSheet" class="inapp-sheet-backdrop ios-install-backdrop" onclick="closeIosInstallModal()">
       <div class="inapp-sheet ios-install-sheet" onclick="event.stopPropagation()">
@@ -1779,6 +1823,6 @@
   </div>
 
   <!-- Lógica do Portal Web (cache busting + defer) -->
-  <script defer src="script.js?v=20261202-v7"></script>
+  <script defer src="script.js?v=20261202-v8"></script>
 </body>
 </html>
