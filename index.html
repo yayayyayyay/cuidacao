@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light" data-font="default">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="cuidAÇÃO" />
@@ -23,15 +23,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet & MarkerCluster CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
   <!-- Estilos do Aplicativo -->
-  <link rel="stylesheet" href="style.css?v=20261202-m6" />
+  <link rel="stylesheet" href="style.css?v=20261202-m7" />
 </head>
 <body>
 
@@ -338,14 +331,14 @@
             <span class="service-name">Comunidade</span>
           </div>
 
-          <!-- 6. Mapa de ONGs -->
-          <div class="service-card" data-keywords="mapa ongs organizacoes protecao animal meio ambiente saude apoio" onclick="openAppScreen('mapa')">
+          <!-- 6. Farmácias Próximas (Farmácia Popular) -->
+          <div class="service-card" data-keywords="farmacia popular proximidade cep bairro ubs remedio gratuito" onclick="openAppScreen('saude'); switchSaudeSubTab('popular')">
             <div class="service-icon-wrap">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
               </svg>
             </div>
-            <span class="service-name">Mapa</span>
+            <span class="service-name">Farmácia Popular</span>
           </div>
         </div>
 
@@ -842,160 +835,7 @@
         </div>
       </section>
 
-      <!-- ==================== TELA 5: MAPA INTERATIVO (SATÉLITE ESRI + CLUSTERS) ==================== -->
-      <section id="screen-mapa" class="app-screen">
-        <div class="screen-header-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <h2>Mapa Interativo — Guarujá</h2>
-          <span id="mapVisibleCounter" style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--brand-primary);"></span>
-        </div>
-
-        <div class="app-card map-toolbar-card">
-          <!-- Duas barras de pesquisa empilhadas para celular -->
-          <div class="map-dual-search-grid">
-            <!-- Barra 1: Buscar local específico -->
-            <div class="map-search-field">
-              <label for="mapSearchInput" class="map-search-label">Buscar local específico</label>
-              <div class="search-box" style="margin-bottom:0;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input
-                  type="search"
-                  id="mapSearchInput"
-                  class="search-input"
-                  placeholder="Buscar farmácia, ONG, UBS ou serviço específico..."
-                  aria-label="Buscar farmácia, ONG, UBS ou serviço específico"
-                  oninput="handleMapSearchInput(this.value)"
-                />
-                <button type="button" id="clearMapSearchBtn" class="clear-search-btn" onclick="clearMapSearch()" aria-label="Limpar busca de local">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Barra 2: Perto de um endereço ou CEP (+ GPS) -->
-            <div class="map-search-field">
-              <label for="mapProximityInput" class="map-search-label">Perto de um endereço ou CEP</label>
-              <div class="cep-autocomplete-wrap" style="width:100%;">
-                <div class="search-box" style="margin-bottom:0;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
-                  </svg>
-                  <input
-                    type="search"
-                    id="mapProximityInput"
-                    class="search-input"
-                    placeholder="Seu endereço ou CEP (com número) para ver os mais próximos"
-                    aria-label="Seu endereço ou CEP com número para ver os locais mais próximos"
-                    autocomplete="off"
-                    oninput="handleMapProximityInput(this.value)"
-                    onkeydown="handleMapProximityKeydown(event)"
-                  />
-                </div>
-                <div id="mapProximityDropdown" class="cep-autocomplete-dropdown" style="display:none;" role="listbox" aria-label="Sugestões de endereço ou CEP no mapa"></div>
-              </div>
-              <div class="map-proximity-actions">
-                <button type="button" id="btnMapMyLocation" class="btn-main map-gps-btn" onclick="locateUserOnMap()">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-                  </svg>
-                  <span>Usar meu GPS</span>
-                </button>
-                <button type="button" id="btnMapClearProximity" class="btn-outline map-clear-prox-btn" onclick="clearMapProximity()" style="display:none;">
-                  Limpar
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Barra ativa de proximidade (Ponto de referência + Raio) -->
-          <div id="mapProximityBar" class="map-proximity-active-bar" style="display:none;">
-            <div class="map-proximity-ref-text">
-              <span class="map-ref-dot"></span>
-              <span id="mapProximityRefLabel">Ponto de referência ativo</span>
-            </div>
-            <div class="map-radius-pills" role="group" aria-label="Raio de proximidade no mapa">
-              <span style="font-size:calc(0.7rem * var(--font-scale)); font-weight:700; color:var(--text-secondary);">Raio:</span>
-              <button type="button" class="pill-btn active" data-mapradius="2000" onclick="setMapProximityRadius(2000, this)">2 km</button>
-              <button type="button" class="pill-btn" data-mapradius="5000" onclick="setMapProximityRadius(5000, this)">5 km</button>
-              <button type="button" class="pill-btn" data-mapradius="0" onclick="setMapProximityRadius(0, this)">Todos</button>
-            </div>
-          </div>
-
-          <!-- Filtro compacto de Bairro -->
-          <div class="map-bairro-filter-wrap">
-            <label for="mapBairroFilter" class="map-search-label" style="margin-bottom:0;">Bairro:</label>
-            <select id="mapBairroFilter" class="form-input map-bairro-select" onchange="handleMapBairroFilterChange()">
-              <option value="">Todos os bairros</option>
-              <option value="Perequê">Perequê</option>
-              <option value="Parque Estuário">Parque Estuário</option>
-              <option value="Pitangueiras">Pitangueiras</option>
-              <option value="Centro">Centro</option>
-              <option value="Enseada">Enseada</option>
-              <option value="Vicente de Carvalho">Vicente de Carvalho</option>
-              <option value="Paecara">Paecara</option>
-              <option value="Vila Maia">Vila Maia</option>
-              <option value="Astúrias">Astúrias</option>
-              <option value="Tombo">Tombo</option>
-              <option value="Santa Rosa">Santa Rosa</option>
-              <option value="Santo Antônio">Santo Antônio</option>
-              <option value="Morrinhos">Morrinhos</option>
-              <option value="Pernambuco">Pernambuco</option>
-              <option value="Jardim Boa Esperança">Jardim Boa Esperança</option>
-              <option value="Vila Lígia">Vila Lígia</option>
-              <option value="Vila Júlia">Vila Júlia</option>
-              <option value="Outros">Outros</option>
-            </select>
-            <div id="mapBairroFilterOutroWrap" style="display:none; width:100%;">
-              <input type="text" id="mapBairroFilterOutro" class="form-input" placeholder="Digite o nome do seu bairro" maxlength="80" oninput="handleMapBairroOutroInput()" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Controles inteligentes: Aberto agora, Farmácias visíveis, Satélite/Ruas -->
-        <div class="map-controls-toolbar">
-          <button type="button" id="btnMapOpenNow" class="map-ctrl-chip" onclick="toggleMapOpenNow()" aria-pressed="false">
-            <span class="map-ctrl-dot" style="background:#16a34a;"></span>
-            <span>Aberto agora</span>
-          </button>
-          <button type="button" id="btnMapTogglePharmacies" class="map-ctrl-chip active" onclick="toggleMapPharmaciesVisible()" aria-pressed="true">
-            <span class="map-ctrl-dot" style="background:#059669;"></span>
-            <span>Farmácias visíveis</span>
-          </button>
-          <button type="button" id="btnMapBaseLayer" class="map-ctrl-chip active" onclick="toggleMapBaseLayer()" title="Alternar entre Satélite Esri e Mapa de Ruas">
-            <span id="mapBaseLayerLabel">Satélite HD</span>
-          </button>
-        </div>
-
-        <!-- Filtros por categoria -->
-        <div class="pill-row" style="margin-bottom:10px;">
-          <button type="button" class="pill-btn active" data-mapfilter="todos" onclick="filterMapPoints('todos', this)">Todos</button>
-          <button type="button" class="pill-btn" data-mapfilter="saude" onclick="filterMapPoints('saude', this)">Saúde Pública</button>
-          <button type="button" class="pill-btn" data-mapfilter="popular" onclick="filterMapPoints('popular', this)">Farmácia Popular</button>
-          <button type="button" class="pill-btn" data-mapfilter="ambiental" onclick="filterMapPoints('ambiental', this)">Meio Ambiente</button>
-          <button type="button" class="pill-btn" data-mapfilter="animal" onclick="filterMapPoints('animal', this)">Proteção Animal</button>
-          <button type="button" class="pill-btn" data-mapfilter="ocorrencias" onclick="filterMapPoints('ocorrencias', this)">Denúncias</button>
-        </div>
-
-        <!-- Contentor do Leaflet (Satélite Esri + Clusters Numerados) -->
-        <div class="map-stage-wrap">
-          <div id="mobile-map"></div>
-          <div class="map-legend-bar" aria-label="Legenda de categorias do mapa">
-            <span><i style="background:#159947;"></i>Saúde</span>
-            <span><i style="background:#059669;"></i>Farmácia</span>
-            <span><i style="background:#0d9488;"></i>Ambiental</span>
-            <span><i style="background:#d97706;"></i>Animal</span>
-            <span><i style="background:#dc2626;"></i>Denúncia</span>
-          </div>
-        </div>
-
-        <!-- Lista de pontos sincronizada -->
-        <div id="mapLocationsContainer"></div>
-      </section>
-
-      <!-- ==================== TELA 6: CONFIGURAÇÕES E ACESSIBILIDADE ==================== -->
+      <!-- ==================== TELA 5: CONFIGURAÇÕES E ACESSIBILIDADE ==================== -->
       <section id="screen-configuracoes" class="app-screen">
         <div class="screen-header-bar">
           <h2>Configurações do Sistema</h2>
@@ -1347,11 +1187,6 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
         <span>Comunidade</span>
       </button>
-
-      <button type="button" class="nav-tab" data-tab="mapa" onclick="openAppScreen('mapa')">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span>Mapa</span>
-      </button>
     </nav>
 
     <!-- ==================== PAINEL DESLIZANTE DE NOTIFICAÇÕES ==================== -->
@@ -1624,8 +1459,8 @@
                 <p>Catálogo com ~8.000 medicamentos (SUS/ANVISA), busca rápida, cards expansíveis e farmácias credenciadas de Guarujá ordenadas por proximidade.</p>
               </div>
               <div class="about-feature-item">
-                <strong>Mapa Interativo de Guarujá</strong>
-                <p>Visualização em mapa e satélite, busca em duas barras (por serviço ou por endereço/CEP com número exato via ArcGIS/ViaCEP/Nominatim), cálculo de distância real (Haversine), filtro por bairro (incluindo Perequê e Outros) e sincronização de ocorrências.</p>
+                <strong>Mapa Interativo de Guarujá (Portal Web)</strong>
+                <p>O Mapa Interativo completo (satélite, busca por endereço/CEP com número exato via ArcGIS/ViaCEP/Nominatim e ocorrências georreferenciadas) está disponível no Portal Web Desktop do cuidAÇÃO.</p>
               </div>
               <div class="about-feature-item">
                 <strong>Denúncias e Mural Comunitário</strong>
@@ -1848,6 +1683,6 @@
   </div>
 
   <!-- Lógica do Aplicativo -->
-  <script src="script.js?v=20261202-m6"></script>
+  <script src="script.js?v=20261202-m7"></script>
 </body>
 </html>

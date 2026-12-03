@@ -134,7 +134,8 @@ body {
   z-index: 90;
   display: flex;
   flex-direction: column;
-  padding-top: 26px;
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
@@ -323,7 +324,7 @@ body {
 4. CABEÇALHO DO APLICATIVO
    ========================================================================== */
 .app-header {
-  padding: 10px 16px 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -419,7 +420,7 @@ html[data-theme="dark"] .circle-btn.green-a11y {
 .app-scroll-content {
   flex: 1;
   overflow-y: auto;
-  padding: 6px 16px 24px;
+  padding: 6px 16px calc(30px + env(safe-area-inset-bottom, 0px));
   scrollbar-width: thin;
 }
 
@@ -1497,8 +1498,8 @@ html[data-theme="dark"] .theme-card-btn.active {
   background: var(--nav-bg);
   border-top: 1px solid var(--border-color);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 7px 4px 10px;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 7px 6px calc(10px + env(safe-area-inset-bottom, 0px));
   flex-shrink: 0;
 }
 
@@ -1533,6 +1534,7 @@ html[data-theme="dark"] .theme-card-btn.active {
   display: none;
   align-items: flex-end;
   justify-content: center;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .inapp-sheet-backdrop.open {
@@ -1541,11 +1543,11 @@ html[data-theme="dark"] .theme-card-btn.active {
 
 .inapp-sheet {
   width: 100%;
-  max-height: 82%;
+  max-height: calc(88dvh - env(safe-area-inset-top, 0px));
   background: var(--card-bg);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
-  padding: 16px 16px 22px;
+  padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
   animation: slideUp 0.18s ease-out;
@@ -1578,7 +1580,7 @@ html[data-theme="dark"] .theme-card-btn.active {
 
 .inapp-toast {
   position: absolute;
-  bottom: 72px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   left: 16px;
   right: 16px;
   background: #112418;

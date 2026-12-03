@@ -76,6 +76,101 @@ jobs:
         run: |
           node -e 'const fs=require("fs"); const p="android/app/src/main/AndroidManifest.xml"; let m=fs.readFileSync(p,"utf8"); const perms=["android.permission.POST_NOTIFICATIONS","android.permission.ACCESS_FINE_LOCATION","android.permission.ACCESS_COARSE_LOCATION","android.permission.CAMERA"].map(x=>"    <uses-permission android:name=\""+x+"\" />").join("\n"); m=m.replace("<application", perms+"\n\n    <application"); fs.writeFileSync(p,m);'
 
+      - name: Configurar WindowInsets e barras do sistema (Android 14/15/16)
+        working-directory: cap-build
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+
+          // 1. MainActivity.java com WindowCompat + OnApplyWindowInsetsListener + ícones escuros
+          const mainActivityPath = path.join("android", "app", "src", "main", "java", "br", "com", "cuidacao", "app", "MainActivity.java");
+          const mainActivitySource = `package br.com.cuidacao.app;
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.Window;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  Window window = getWindow();
+                  WindowCompat.setDecorFitsSystemWindows(window, true);
+                  window.setStatusBarColor(Color.parseColor("#F5F7F5"));
+                  window.setNavigationBarColor(Color.parseColor("#FFFFFF"));
+
+                  WindowInsetsControllerCompat controller =
+                      WindowCompat.getInsetsController(window, window.getDecorView());
+                  if (controller != null) {
+                      controller.setAppearanceLightStatusBars(true);
+                      controller.setAppearanceLightNavigationBars(true);
+                  }
+
+                  View contentView = findViewById(android.R.id.content);
+                  if (contentView != null) {
+                      contentView.setBackgroundColor(Color.parseColor("#F5F7F5"));
+                      ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
+                          Insets insets = windowInsets.getInsets(
+                              WindowInsetsCompat.Type.systemBars()
+                                  | WindowInsetsCompat.Type.displayCutout()
+                                  | WindowInsetsCompat.Type.ime()
+                          );
+                          v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                      ViewCompat.requestApplyInsets(contentView);
+                  }
+              }
+          }
+          `.replace(/^          /gm, "");
+          fs.writeFileSync(mainActivityPath, mainActivitySource, "utf8");
+
+          // 2. styles.xml com cores claras das barras e opt-out de edge-to-edge no targetSdk 35+
+          const varsPath = path.join("android", "variables.gradle");
+          let compileSdk = 35;
+          if (fs.existsSync(varsPath)) {
+            const varsTxt = fs.readFileSync(varsPath, "utf8");
+            const m = varsTxt.match(/compileSdkVersion\s*=\s*(\d+)/);
+            if (m) compileSdk = parseInt(m[1], 10);
+          }
+
+          const stylesPath = path.join("android", "app", "src", "main", "res", "values", "styles.xml");
+          if (fs.existsSync(stylesPath)) {
+            let stylesXml = fs.readFileSync(stylesPath, "utf8");
+            const extraItems = [
+              '        <item name="android:statusBarColor">#F5F7F5</item>',
+              '        <item name="android:navigationBarColor">#FFFFFF</item>',
+              '        <item name="android:windowLightStatusBar">true</item>',
+              '        <item name="android:windowLightNavigationBar">true</item>'
+            ];
+            if (compileSdk >= 35) {
+              extraItems.push('        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>');
+            }
+            const injectBlock = extraItems.join("\n");
+            if (!stylesXml.includes("windowLightStatusBar")) {
+              stylesXml = stylesXml.replace(
+                /(<style name="AppTheme\.NoActionBar"[^>]*>)/,
+                `$1\n${injectBlock}`
+              );
+              stylesXml = stylesXml.replace(
+                /(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/,
+                `$1\n${injectBlock}`
+              );
+              fs.writeFileSync(stylesPath, stylesXml, "utf8");
+            }
+          }
+          console.log("Android WindowInsets configured (compileSdk=" + compileSdk + ")");
+          EOF
+
       - name: Compilar APK debug
         working-directory: cap-build/android
         run: |

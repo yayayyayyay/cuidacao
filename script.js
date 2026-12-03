@@ -3506,7 +3506,7 @@ function renderFarmaciaPopularResults() {
             onclick="focusFarmaciaPopularOnMap(${fp.id})"
           >
             ${ICONS.pin}
-            <span>Visualizar no Mapa</span>
+            <span>Abrir no Google Maps</span>
           </button>
           ${isCurrentUserAdmin() ? `
             <button type="button" class="pill-btn" onclick="adminEditFarmacia(${fp.id})">Editar</button>
@@ -3824,24 +3824,12 @@ function focusFarmaciaPopularOnMap(id) {
   const unit = allUnits.find(u => u.id === id);
   if (!unit) return;
 
-  openAppScreen("mapa");
-  mapShowPharmacies = true;
-  const phBtn = document.getElementById("btnMapTogglePharmacies");
-  if (phBtn) {
-    phBtn.classList.add("active");
-    phBtn.setAttribute("aria-pressed", "true");
-  }
-  const popFilterBtn = document.querySelector('[data-mapfilter="popular"]');
-  filterMapPoints("popular", popFilterBtn);
-
-  setTimeout(() => {
-    const coords = getPharmacyCoords(unit);
-    if (leafletMapInstance && coords) {
-      leafletMapInstance.invalidateSize();
-      leafletMapInstance.setView(coords, 16, { animate: true });
-    }
-    showToast(`Localização destacada: ${unit.nome}`);
-  }, 260);
+  const query = encodeURIComponent(`${unit.nome}, ${unit.endereco || ""}, ${unit.bairro || ""}, Guarujá - SP`);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+  try {
+    window.open(mapsUrl, "_blank", "noopener,noreferrer");
+  } catch (_) {}
+  showToast(`Abrindo rota para ${unit.nome} no Google Maps.`);
 }
 
 /* ==========================================================================
@@ -6580,6 +6568,10 @@ function openAppScreen(screenId) {
     return;
   }
 
+  if (screenId === "mapa") {
+    screenId = "inicio";
+  }
+
   if (screenId === "admin-usuarios" && !isCurrentUserAdmin()) {
     showToast("Acesso restrito a contas administrativas.");
     screenId = "inicio";
@@ -6602,14 +6594,6 @@ function openAppScreen(screenId) {
 
   if (screenId === "denuncias") {
     syncBackendDenuncias();
-  }
-
-  if (screenId === "mapa") {
-    initMobileLeaflet();
-    syncBackendDenuncias();
-    invalidateMapSizeSafe();
-    setTimeout(invalidateMapSizeSafe, 150);
-    setTimeout(invalidateMapSizeSafe, 380);
   }
 
   if (screenId === "admin-usuarios") {
@@ -6769,7 +6753,6 @@ window.addEventListener("DOMContentLoaded", () => {
   populateDenunciaOptions("ambiental");
   renderDenunciasHistory();
   renderCommunityFeed();
-  renderMapPoints("todos");
   setupCharacterCounters();
 
   // Garante retorno à tela de Início após inicializar o seletor de denúncias
