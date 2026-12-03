@@ -1286,27 +1286,81 @@ async function handleLoginSubmit(e) {
   completeAuthentication(`Bem-vindo(a), ${currentUser.nome} (modo offline).`);
 }
 
+let pendingRegisterPayload = null;
+
+function clearRegisterTermsHighlight() {
+  const box = document.getElementById("registerTermsAgreeBox");
+  if (box) box.classList.remove("terms-check-highlight");
+}
+
+function resetRegisterFormFields() {
+  const nameEl = document.getElementById("regName");
+  const docEl = document.getElementById("regDoc");
+  const passEl = document.getElementById("regPassword");
+  const bairroSel = document.getElementById("regBairro");
+  const outroEl = document.getElementById("regBairroOutro");
+  const outroWrap = document.getElementById("regBairroOutroWrap");
+  const privEl = document.getElementById("regPrivacyConsent");
+  const adultEl = document.getElementById("regAdultDeclared");
+  const agreeChk = document.getElementById("registerTermsAgreeCheck");
+  if (nameEl) nameEl.value = "";
+  if (docEl) docEl.value = "";
+  if (passEl) passEl.value = "";
+  if (bairroSel) bairroSel.selectedIndex = 0;
+  if (outroEl) outroEl.value = "";
+  if (outroWrap) outroWrap.style.display = "none";
+  if (privEl) privEl.value = "false";
+  if (adultEl) adultEl.value = "false";
+  if (agreeChk) agreeChk.checked = false;
+  clearRegisterTermsHighlight();
+}
+
+function openRegisterTermsModal() {
+  const agreeChk = document.getElementById("registerTermsAgreeCheck");
+  if (agreeChk) agreeChk.checked = false;
+  clearRegisterTermsHighlight();
+  const sheet = document.getElementById("registerTermsSheet");
+  if (sheet) sheet.classList.add("open");
+}
+
+function closeRegisterTermsModalOnly() {
+  const sheet = document.getElementById("registerTermsSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+function rejectRegisterTerms() {
+  pendingRegisterPayload = null;
+  closeRegisterTermsModalOnly();
+  resetRegisterFormFields();
+  switchAuthTab("login");
+  showToast("Cadastro cancelado. É necessário aceitar os Termos e Condições para criar uma conta.");
+}
+
 async function handleRegisterSubmit(e) {
   e.preventDefault();
-  const nome = document.getElementById("regName").value.trim();
-  const doc = document.getElementById("regDoc").value.trim();
+  const nome = (document.getElementById("regName")?.value || "").trim();
+  const doc = (document.getElementById("regDoc")?.value || "").trim();
   const bairro = getBairroSelectValue("regBairro", "regBairroOutro");
   const regPass = (document.getElementById("regPassword")?.value || "").trim();
-  const privacyConsent = Boolean(document.getElementById("regPrivacyConsent")?.checked);
-  const adultDeclared = Boolean(document.getElementById("regAdultDeclared")?.checked);
 
-  if (!nome || !doc || !bairro || regPass.length < 6) {
-    showToast("Preencha todos os campos (incluindo bairro) e use uma senha de pelo menos 6 caracteres.");
+  if (!nome) {
+    showToast("Informe seu nome completo para criar a conta.");
+    document.getElementById("regName")?.focus();
     return;
   }
-  if (!privacyConsent) {
-    showToast("É necessário ler e aceitar a Política de Privacidade (LGPD) para criar sua conta.");
-    document.getElementById("regPrivacyConsent")?.focus();
+  if (!doc || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(doc)) {
+    showToast("Informe um endereço de e-mail válido.");
+    document.getElementById("regDoc")?.focus();
     return;
   }
-  if (!adultDeclared) {
-    showToast("Declare ter 18 anos ou mais, ou possuir autorização legal (Art. 14 da LGPD).");
-    document.getElementById("regAdultDeclared")?.focus();
+  if (!bairro) {
+    showToast("Selecione ou informe o seu bairro de residência.");
+    document.getElementById("regBairro")?.focus();
+    return;
+  }
+  if (regPass.length < 6) {
+    showToast("A senha deve ter pelo menos 6 caracteres.");
+    document.getElementById("regPassword")?.focus();
     return;
   }
   if (contemLinguagemInadequada(nome) || contemLinguagemInadequada(doc) || contemLinguagemInadequada(bairro)) {
@@ -1314,12 +1368,38 @@ async function handleRegisterSubmit(e) {
     return;
   }
 
-  const submitBtn = e.target ? e.target.querySelector('button[type="submit"]') : null;
-  const origBtnText = submitBtn ? submitBtn.textContent : "";
-  if (submitBtn) {
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Criando conta...";
+  pendingRegisterPayload = { nome, doc, bairro, regPass };
+  openRegisterTermsModal();
+}
+
+async function confirmRegisterTermsAccept() {
+  const agreeChk = document.getElementById("registerTermsAgreeCheck");
+  const agreeBox = document.getElementById("registerTermsAgreeBox");
+  if (!agreeChk || !agreeChk.checked) {
+    if (agreeBox) agreeBox.classList.add("terms-check-highlight");
+    agreeChk?.focus();
+    showToast("Marque a caixa de confirmação para aceitar os Termos de Uso e a Política de Privacidade (LGPD).");
+    return;
   }
+  if (!pendingRegisterPayload) {
+    closeRegisterTermsModalOnly();
+    return;
+  }
+
+  const { nome, doc, bairro, regPass } = pendingRegisterPayload;
+  const privEl = document.getElementById("regPrivacyConsent");
+  const adultEl = document.getElementById("regAdultDeclared");
+  if (privEl) privEl.value = "true";
+  if (adultEl) adultEl.value = "true";
+
+  const acceptBtn = document.getElementById("btnAcceptRegisterTerms");
+  const rejectBtn = document.getElementById("btnRejectRegisterTerms");
+  const origBtnText = acceptBtn ? acceptBtn.textContent : "";
+  if (acceptBtn) {
+    acceptBtn.disabled = true;
+    acceptBtn.textContent = "Criando conta...";
+  }
+  if (rejectBtn) rejectBtn.disabled = true;
 
   let backendUser = null;
   let backendToken = "";
@@ -1338,6 +1418,8 @@ async function handleRegisterSubmit(e) {
       reachedBackend = true;
       const data = await resp.json();
       if (!resp.ok) {
+        closeRegisterTermsModalOnly();
+        pendingRegisterPayload = null;
         showToast(data.message || data.error || "Não foi possível concluir o cadastro.");
         if (resp.status === 409) switchAuthTab("login");
         return;
@@ -1351,20 +1433,27 @@ async function handleRegisterSubmit(e) {
   } catch (_) {
     // Fallback offline apenas se sem internet
   } finally {
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = origBtnText || "Concluir Cadastro e Entrar";
+    if (acceptBtn) {
+      acceptBtn.disabled = false;
+      acceptBtn.textContent = origBtnText || "Aceitar e Criar Conta";
     }
+    if (rejectBtn) rejectBtn.disabled = false;
   }
 
   if (!reachedBackend) {
     const profiles = getAllAccountProfiles();
     if (profiles[doc.toLowerCase()] && profiles[doc.toLowerCase()].password) {
+      closeRegisterTermsModalOnly();
+      pendingRegisterPayload = null;
       showToast("Já existe uma conta cadastrada com este e-mail. Faça login.");
       switchAuthTab("login");
       return;
     }
   }
+
+  pendingRegisterPayload = null;
+  closeRegisterTermsModalOnly();
+  resetRegisterFormFields();
 
   const isAdminEmail = ADMIN_EMAILS.includes(doc.toLowerCase());
   currentUser = {
@@ -6706,6 +6795,11 @@ document.addEventListener("keydown", (e) => {
     const lgpdSheet = document.getElementById("lgpdPolicySheet");
     if (lgpdSheet && lgpdSheet.classList.contains("open")) {
       closeLgpdPolicyModal();
+      return;
+    }
+    const regTermsSheet = document.getElementById("registerTermsSheet");
+    if (regTermsSheet && regTermsSheet.classList.contains("open")) {
+      rejectRegisterTerms();
       return;
     }
     closeMapProximityDropdown();
