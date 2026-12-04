@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel administrativo — cuidAÇÃO</title>
+  <style>
+    :root { --brand:#159947; --brand-dark:#0f7033; --ink:#112418; --muted:#688272; --line:#d5e5db; --bg:#f3f8f5; --surface:#fff; color-scheme:light; font-family:Inter,system-ui,-apple-system,sans-serif; color:var(--ink); background:var(--bg); }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    .admin-shell { max-width:1180px; margin:0 auto; padding:24px; }
+    .admin-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0 20px; border-bottom:1px solid var(--line); }
+    .admin-header h1 { margin:2px 0 4px; color:var(--brand-dark); font-size:1.5rem; }
+    .admin-header p { margin:0; color:var(--muted); font-size:.84rem; }
+    .back-link { color:var(--brand-dark); text-decoration:none; font-weight:700; min-height:44px; display:inline-flex; align-items:center; }
+    #message { min-height:24px; color:var(--muted); font-size:.82rem; }
+    .filters { display:grid; grid-template-columns:1.5fr 1fr .8fr .8fr auto; align-items:end; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin:16px 0; }
+    label { display:grid; gap:6px; color:var(--ink); font-size:.78rem; font-weight:700; }
+    input, select, button { min-height:44px; padding:9px 10px; border:1px solid #b8cbbf; border-radius:8px; font:inherit; }
+    input, select { width:100%; background:white; color:var(--ink); }
+    button { cursor:pointer; background:var(--brand-dark); color:white; border-color:var(--brand-dark); font-weight:700; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .admin-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0; }
+    .summary-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .summary-card strong { display:block; font-size:1.35rem; color:var(--brand-dark); }
+    .summary-card span { color:var(--muted); font-size:.78rem; }
+    #reports { display:grid; gap:12px; }
+    .report { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .report-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .report-head > div { min-width:220px; }
+    .report-head strong { color:var(--brand-dark); }
+    .report p { line-height:1.5; color:#3f5948; }
+    .report ol { border-left:2px solid var(--line); margin:12px 0 0 4px; padding-left:20px; color:var(--muted); }
+    .report ol li { margin:6px 0; }
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid #159947; outline-offset:2px; }
+    @media (max-width:800px) { .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .filters button { grid-column:1/-1; } }
+    @media (max-width:600px) { .admin-shell { padding:12px; } .admin-header { align-items:flex-start; } .filters,.admin-summary { grid-template-columns:1fr; } .filters button { grid-column:auto; } .report { padding:14px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <p><a class="back-link" href="/">← Voltar ao cuidAÇÃO</a></p>
+        <h1>Painel de denúncias</h1>
+        <p>Área restrita para consulta e alteração exclusiva do status das denúncias.</p>
+      </div>
+    </header>
+    <p id="message" role="status" aria-live="polite">Verificando sessão…</p>
+    <section id="adminContent" hidden>
+      <div id="adminSummary" class="admin-summary" aria-label="Resumo das denúncias carregadas"></div>
+      <form class="filters" id="filters">
+        <label>Protocolo ou local
+          <input type="search" id="search" maxlength="100" />
+        </label>
+        <label>Bairro ou localidade
+          <input type="search" id="neighborhood" maxlength="100" />
+        </label>
+        <label>Categoria
+          <select id="category">
+            <option value="">Todas</option>
+            <option value="ambiental">Ambiental</option>
+            <option value="animal">Proteção animal</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="status">
+            <option value="">Todos</option>
+            <option value="recebida">Recebida</option>
+            <option value="em_analise">Em análise</option>
+            <option value="encaminhada">Encaminhada</option>
+            <option value="em_atendimento">Em atendimento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+        </label>
+        <button type="submit">Aplicar filtros</button>
+      </form>
+      <section id="reports" aria-label="Denúncias"></section>
+    </section>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>
